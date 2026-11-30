@@ -83,11 +83,30 @@ Dernière revue : AAAA-MM-JJ
 | Couverture | lignes changées **≥ 80 %** | la commande du projet | fin de tranche |
 | Latence | réponse **≤ 200 ms** | banc de mesure | fin de tranche |
 
+## Règles de revue par chemin
+
+| Chemin | Ce que la revue exige | Qui approuve |
+|---|---|---|
+| `docs/api/**` | la doc d'usage mise à jour dans le même diff | l'utilisateur |
+
 ## Exceptions tracées
 
 | Réf | Ce qui est exempté | Pourquoi, et jusqu'à quand |
 |---|---|---|
 ```
+
+**Les règles de revue par chemin** disent ce qu'une revue doit vérifier quand
+un diff touche tel dossier — ce que les axes génériques ne savent pas : « une
+route modifiée exige son test d'intégration », « un frontmatter touché exige
+les index régénérés ». `revue-de-code` les lit avant les axes. La colonne
+« Qui approuve » dit qui doit voir passer ce chemin avant la fusion ; elle
+informe, elle ne remplace pas la relecture que le contrat exige (§6 de
+`VAULT-CONTRACT.md` : « Un changement qui touche la base se fait relire par
+l'utilisateur, le `visionnaire` (cap) et le `contradicteur` (relecture) »).
+Le garde lit toute ligne de tableau de ce fichier : retirer une règle se
+signale comme un seuil disparu, et demande un humain. La **vider** — garder le
+chemin, effacer l'exigence —, le garde ne le voit pas (il compare des
+chiffres) : c'est la revue de `CONSTRAINTS.md` qui doit le relever.
 
 **L'opérateur de comparaison n'est pas décoratif.** Un seuil qui baisse ne
 desserre pas toujours : une couverture qui passe de 80 à 50 % desserre, un

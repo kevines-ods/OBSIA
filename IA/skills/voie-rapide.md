@@ -46,7 +46,7 @@ parcours complet**, sans négociation en cours de route.
 ## Le verdict de voie — obligatoire, daté, révisable
 
 Il s'écrit avant la construction, dans la note de suivi de l'outil
-(`Mon coffre/0-PROJETS/<outil>/<outil> — résumé.md`) : la date, les quatre tests
+(`Mon coffre/PROJETS/<outil>/<outil> — résumé.md`) : la date, les quatre tests
 **recopiés et cochés** un par un, et la voie retenue. Un verdict non écrit ne se
 révise pas — et c'est lui qu'on rouvre à chaque séance qui retouche l'outil.
 

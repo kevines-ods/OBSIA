@@ -23,27 +23,27 @@ en direct, dans des zones limitées et tracées (7.4). Un patch est un détour f
 pour une revue ; la mémoire se relit dans l'historique du dépôt de données. Les
 écritures autorisées d'un agent `read_only: false` sont donc directes :
 
-- `0-EN-VRAC/` — remplir une note, poser tags et rétroliens, préparer le
+- `EN-VRAC/` — remplir une note, poser tags et rétroliens, préparer le
   classement ;
-- `0-SAVOIRS/` — compléter une note que l'utilisateur y a déposée (tags,
+- `SAVOIRS/` — compléter une note que l'utilisateur y a déposée (tags,
   rétroliens, corps manquant), sans en changer le sens ni la déplacer ;
 - `_MAINTENANCE/` — consigner previews, actions et registre des notes
   traitées ;
-- le **classement** : déplacer une note d'`0-EN-VRAC/` vers sa destination
-  (`0-PROJETS/`, `0-DOCUMENTS/`, `0-PERSONNELS/`, `0-SAVOIRS/`) une fois traitée ;
-- `0-PROJETS/<projet>/` — **le dossier d'un projet**, même
-  forme que `0-PROJETS/` (§6) : `<projet> — résumé.md` (la note de
+- le **classement** : déplacer une note d'`EN-VRAC/` vers sa destination
+  (`PROJETS/`, `DOCUMENTS/`, `PERSONNELS/`, `SAVOIRS/`) une fois traitée ;
+- `PROJETS/<projet>/` — **le dossier d'un projet**, même
+  forme que `PROJETS/` (§6) : `<projet> — résumé.md` (la note de
   suivi, créée et tenue par l'agent, **mise à jour sur place** : où en est le
   projet, ce qui a été décidé, ce qui reste à faire), `carnets/` du jour,
   `documents/`, et **un dossier par chantier** — `<chantier>/`, portant ses
   `carnets/`, ses `documents/` et son `<chantier> — résumé.md` ; un seul
   niveau. **Plus aucun `archives/`** : un
-  chantier clos part, dossier entier, dans `0-MEMOIRES/` (§6) ;
-- `0-PROJETS/tâches-planifiées/` — **le registre privé des tâches planifiées**
+  chantier clos part, dossier entier, dans `MEMOIRES/` (§6) ;
+- `PROJETS/tâches-planifiées/` — **le registre privé des tâches planifiées**
   propres à cette installation — une machine précise du parc de l'utilisateur,
   ou son mainteneur (§12 du contrat, `contrat-taches`) : un fichier par tâche,
   créé ou corrigé sur place, jamais publié ;
-- `0-PROJETS/<projet>/code/` — **le dépôt git d'un projet construit ici** :
+- `PROJETS/<projet>/code/` — **le dépôt git d'un projet construit ici** :
   l'agent y écrit le code et ses documents, y commite. C'est un dépôt à part
   entière, versionné pour lui-même, et la seule zone du coffre parent où du
   code vit. Le §3 s'y applique intégralement : patch revu, vérifications du
@@ -63,35 +63,35 @@ pour une revue ; la mémoire se relit dans l'historique du dépôt de données. 
   `/<chemin>/`, constatée par l'usage, **sans savoir si l'ancre `^` correspond
   au chemin qu'Obsidian compare**. La recette qui tranche est écrite dans
   `installation-et-publication.md` et affichée par `installer.py` : poser un
-  fichier sous `0-PROJETS/<projet>/code/`, puis chercher son nom dans Obsidian.
+  fichier sous `PROJETS/<projet>/code/`, puis chercher son nom dans Obsidian.
   L'unicité des noms de notes (§6) reste par conséquent
   **à surveiller** : l'exclusion allège l'index, elle ne garantit pas l'unicité ;
-- `0-PERSONNELS/profil-utilisateur.md` et `0-MEMOIRES/préférences/` —
+- `PERSONNELS/profil-utilisateur.md` et `MEMOIRES/préférences/` —
   **communs**, corrigés **directement, sur place** par tout agent
   `read_only: false`, **sans preview** (7.4) : un fait sur l'utilisateur se
   corrige, il ne se prévisualise pas ;
-- `0-MEMOIRES/<nom-agent>/expériences/` — les leçons d'un agent sur sa propre
+- `MEMOIRES/<nom-agent>/expériences/` — les leçons d'un agent sur sa propre
   manière de travailler ; il est le seul à y écrire ;
-- `0-PERSONNELS/` — **une note de référence dont l'agent est l'auteur**, créée
+- `PERSONNELS/` — **une note de référence dont l'agent est l'auteur**, créée
   et tenue par lui, **mise à jour sur place**, et marquée `auteur: <nom-agent>`
   dans son frontmatter : l'inventaire d'une infrastructure, par exemple, qui
   décrit l'utilisateur et doit rester vivant — une machine ajoutée, une adresse
   changée. Seul l'agent nommé dans ce champ y écrit, et chaque mise à jour
   passe par le preview du 7.4 ;
-- `0-PROJETS/<projet>/<projet> — vision.md` — **la vision d'un projet** :
+- `PROJETS/<projet>/<projet> — vision.md` — **la vision d'un projet** :
   finalité déclarée, finalités possibles validées ou rejetées, portes à garder
   ouvertes. Seul l'agent `visionnaire` l'écrit, **sur place**, après validation
   de l'utilisateur. Un chantier n'a pas de vision : il relève de celle de
   son projet. **Une vision ne s'archive pas** : un domaine dormant garde la
-  sienne dans `0-PROJETS/` (§6).
+  sienne dans `PROJETS/` (§6).
 
-Une **note** de `0-PROJETS/` que l'agent n'a pas écrite n'est pas à lui : elle reste protégée
+Une **note** de `PROJETS/` que l'agent n'a pas écrite n'est pas à lui : elle reste protégée
 comme le reste. Hors des dossiers de projet ci-dessus (note de suivi, vision, carnets,
-`code/`), du registre `0-PROJETS/tâches-planifiées/` et des
-notes de référence ci-dessus, une écriture dans `0-PROJETS/`, `0-DOCUMENTS/` ou `0-PERSONNELS/` se limite au
-**dépôt d'une note classée venue d'`0-EN-VRAC/`**, et à rien d'autre. On n'y
+`code/`), du registre `PROJETS/tâches-planifiées/` et des
+notes de référence ci-dessus, une écriture dans `PROJETS/`, `DOCUMENTS/` ou `PERSONNELS/` se limite au
+**dépôt d'une note classée venue d'`EN-VRAC/`**, et à rien d'autre. On n'y
 modifie **jamais** une note existante, même à la demande de l'utilisateur :
-une note à enrichir repasse d'abord par `0-EN-VRAC/`, puis est classée. On n'y
+une note à enrichir repasse d'abord par `EN-VRAC/`, puis est classée. On n'y
 déplace ni n'y supprime rien.
 
 La note de suivi, la note de vision, les carnets, le profil, les préférences,
@@ -103,15 +103,15 @@ protège les notes de l'utilisateur d'une réécriture silencieuse ; elle ne
 protège de rien quand l'agent corrige son propre texte, ou un fait sur son
 utilisateur. Ce qui rend la distinction visible sans ouvrir la note, c'est le
 suffixe ` — résumé` ou ` — vision`, le dossier `carnets/`, un chemin sous
-`0-PERSONNELS/`, le champ `auteur:`, ou un fichier à plat sous
-`0-PROJETS/tâches-planifiées/` : une note qui ne porte rien de tout cela
+`PERSONNELS/`, le champ `auteur:`, ou un fichier à plat sous
+`PROJETS/tâches-planifiées/` : une note qui ne porte rien de tout cela
 n'est pas à l'agent.
 
-**Dans `0-MEMOIRES/`, seule la moitié gelée fait exception à tout** : un dossier
+**Dans `MEMOIRES/`, seule la moitié gelée fait exception à tout** : un dossier
 de chantier clos n'y est modifié **jamais** — on y entre seulement par la
-clôture (§6), et rouvrir un chantier repasse par `0-PROJETS/`. La mémoire des
-agents y vit au contraire comme partout : `0-MEMOIRES/préférences/` et
-`0-MEMOIRES/<nom-agent>/expériences/` se corrigent **sur place**. C'est la même
+clôture (§6), et rouvrir un chantier repasse par `PROJETS/`. La mémoire des
+agents y vit au contraire comme partout : `MEMOIRES/préférences/` et
+`MEMOIRES/<nom-agent>/expériences/` se corrigent **sur place**. C'est la même
 zone, pas la même règle — et c'est écrit pour que personne ne les confonde.
 
 ### 7.3.1 Où va la note — le seul partage est « est-ce que ça décrit le produit ? »
@@ -121,7 +121,7 @@ Deux endroits portent des notes, et un seul test les sépare.
 | La note porte sur… | Elle va dans… | Visibilité |
 | --- | --- | --- |
 | le produit — un skill, un agent, une règle, une fiche MCP, une tâche | `OBSIA/`, sous `IA/` | dépôt produit, relu par PR, miroir public dérivé par `publier.py` (§13.5) |
-| tout le reste — une personne, un savoir, un projet, un chantier | le coffre parent, sous `0-…` | privée — le coffre parent n'est jamais publié |
+| tout le reste — une personne, un savoir, un projet, un chantier | le coffre parent, sous ses dossiers (`PROJETS/`, `MEMOIRES/`, …) | privée — le coffre parent n'est jamais publié |
 
 Le coffre parent et le dépôt produit ne se mélangent pas : une note qui décrit
 le produit vit dans le produit, et **tout projet du coffre passe par une PR**,
@@ -131,12 +131,12 @@ pas : il traite le dépôt produit, pas la mémoire. Un secret n'y entre pas
 davantage (§7.2).
 
 Le test, avant d'écrire : *est-ce que ça décrit le produit ?* Si oui, `OBSIA/`.
-Sinon, le coffre parent, sous `0-…`. **Dans le doute, le coffre parent** : une
+Sinon, le coffre parent, sous ses dossiers. **Dans le doute, le coffre parent** : une
 note qui atterrit dans le dépôt du produit se publie avec lui, et l'historique
 Git la garde même effacée.
 
-`0-PERSONNELS/` porte du contenu **personnel mais non critique** : configuration
-matérielle, CV. Les préférences, elles, vivent dans `0-MEMOIRES/préférences/`,
+`PERSONNELS/` porte du contenu **personnel mais non critique** : configuration
+matérielle, CV. Les préférences, elles, vivent dans `MEMOIRES/préférences/`,
 avec la mémoire des agents. Le dossier **participe au graphe de liens** comme les
 autres dossiers — ces notes doivent être reliées au reste, sinon elles ne
 servent à rien. Un agent le lit donc librement pour établir des rétroliens et

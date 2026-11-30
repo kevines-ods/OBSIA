@@ -38,11 +38,13 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 
-# Le 2026-10-17, dans un worktree neuf depuis 18ed66e : 5 183 processus enfants
-# pour 1 098 tests. Le plafond est cette mesure plus 2 %, arrondie vers le haut :
-# de la place pour une tranche normale, pas pour une dérive.
-MESURE = 5_183
-PLAFOND = 5_287
+# Le 2026-11-29 : 5 910 processus enfants pour 1 412 tests. Le plafond est cette
+# mesure plus 2 %, arrondie vers le haut : de la place pour une tranche normale,
+# pas pour une dérive. La mesure a bondi depuis 2026-10-17 (5 183 → 5 910) surtout
+# parce que la suite a gagné 314 tests sans re-mesure intermédiaire ; la tranche
+# Phase 0 (--sonder --json) n'y ajoute que 7 tests (~13 processus).
+MESURE = 5_910
+PLAFOND = 6_029
 
 
 class Compteur:
@@ -144,7 +146,7 @@ def main(argv=None):
 
     print()
     print(compteur.rapport())
-    print("banc-de-processus : plafond %d, mesuré le 2026-10-17 : %d."
+    print("banc-de-processus : plafond %d, mesuré le 2026-11-29 : %d."
           % (PLAFOND, MESURE))
 
     if not resultat.wasSuccessful():

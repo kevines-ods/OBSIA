@@ -113,7 +113,7 @@ def charge_machine():
     """Rend le nom du poste que cette tâche concerne, ou None.
 
     Le nom réel de la machine reste dans l'inventaire du parc, note de
-    référence sous `0-PERSONNELS/` : il n'a rien à faire dans un dépôt
+    référence sous `PERSONNELS/` : il n'a rien à faire dans un dépôt
     publié. Il est donc lu à l'exécution dans un fichier plat, hors dépôt,
     sur le modèle de la clé `commande_agent` (voir
     `IA/skills/cron/scripts/appliquer_taches.py`).

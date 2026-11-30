@@ -17,30 +17,30 @@ module: noyau
 > contrat est suivie dans `registre.md`, document de travail non normatif.
 
 - **Clôture.** À la clôture d'un chantier, son **dossier entier** quitte
-  `0-PROJETS/<projet>/<chantier>/` pour `0-MEMOIRES/<projet>/<chantier>/`, tel
+  `PROJETS/<projet>/<chantier>/` pour `MEMOIRES/<projet>/<chantier>/`, tel
   quel : le `— résumé` devient un bilan avec une section « État » (pour pouvoir
   le rouvrir), les carnets passent `statut: clos`, les documents suivent. Ce qui
-  est durable a été distillé **avant** vers `0-SAVOIRS/` (un savoir détaché du
-  chantier), `0-MEMOIRES/préférences/` (une
-  règle qui vaut ailleurs) ou `0-MEMOIRES/<agent>/expériences/` (une manière
+  est durable a été distillé **avant** vers `SAVOIRS/` (un savoir détaché du
+  chantier), `MEMOIRES/préférences/` (une
+  règle qui vaut ailleurs) ou `MEMOIRES/<agent>/expériences/` (une manière
   de travailler de l'agent). Le dossier gelé ne se modifie plus.
 
-  **Rouvrir** un chantier clos le ramène dans `0-PROJETS/`, `statut: en cours`,
-  **sans copie laissée** dans `0-MEMOIRES/`.
+  **Rouvrir** un chantier clos le ramène dans `PROJETS/`, `statut: en cours`,
+  **sans copie laissée** dans `MEMOIRES/`.
 
   Un **carnet de séance sans chantier** clos suit la même logique en plus
   léger : pas de dossier, pas de bilan à coiffer — c'est déjà un fichier seul.
-  Son déplacement vers `0-MEMOIRES/<projet>/carnets/` se fait au même instant
+  Son déplacement vers `MEMOIRES/<projet>/carnets/` se fait au même instant
   que son passage `statut: clos`, pas en différé.
 
   **Un domaine dormant n'est pas clos** : sans chantier actif, son dossier reste
-  dans `0-PROJETS/` et **sa vision reste** — on n'archive pas un domaine vivant.
+  dans `PROJETS/` et **sa vision reste** — on n'archive pas un domaine vivant.
 
 - **Rien de ce qui décrit l'utilisateur ne vit chez un agent.**
-  `0-PERSONNELS/profil-utilisateur.md` décrit la personne,
-  `0-MEMOIRES/préférences/` décrit ses règles : ni l'un ni l'autre n'appartient à
+  `PERSONNELS/profil-utilisateur.md` décrit la personne,
+  `MEMOIRES/préférences/` décrit ses règles : ni l'un ni l'autre n'appartient à
   l'agent qui les a écrits — `préférences/` est un dossier **commun** de
-  `0-MEMOIRES/`, jamais un dossier d'agent. Les ranger chez
+  `MEMOIRES/`, jamais un dossier d'agent. Les ranger chez
   un agent obligeait les autres à passer par patch pour corriger un fait sur
   leur propre utilisateur — une exception dont la racine dispense. Tout agent
   `read_only: false` les corrige **directement, sur place** (§2), sans preview
@@ -50,12 +50,12 @@ module: noyau
   voit qu'après coup : un chantier ouvert par un agent et repris par un autre
   aurait vu son histoire coupée en deux dossiers, sans que rien ne le signale.
   Ce qu'un agent apprend sur **sa propre manière de travailler** reste, lui,
-  dans son `0-MEMOIRES/<nom-agent>/expériences/` : c'est la seule chose qui
+  dans son `MEMOIRES/<nom-agent>/expériences/` : c'est la seule chose qui
   lui appartienne vraiment.
 
 - **Un agent `read_only: true` n'a pas d'espace mémoire.** Le §5 lui interdit
   toute écriture, y compris par patch : il n'a donc pas de dossier sous
-  `0-MEMOIRES/<nom-agent>/`, et rien à y régénérer. Il **lit** en revanche
+  `MEMOIRES/<nom-agent>/`, et rien à y régénérer. Il **lit** en revanche
   toute la mémoire commune — profil, préférences, projets — comme n'importe quel
   agent. Ses constats, eux, vivent le temps de la conversation, et c'est à
   l'agent qui reprend le travail d'en écrire la leçon. La contrepartie est

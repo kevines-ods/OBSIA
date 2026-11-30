@@ -30,7 +30,7 @@ refuse, without writing anything.
 
 The rest of this guide calls this folder `Mon coffre/`, whatever its real name.
 If you use Obsidian, open it on the whole vault, not on `OBSIA/` alone. The note
-folders (`0-SAVOIRS/`, `0-EN-VRAC/`…) are created as you go.
+folders (`SAVOIRS/`, `EN-VRAC/`…) are created as you go.
 
 ## 2. See what your machine already has
 
@@ -57,8 +57,8 @@ yet. At the end, it has created:
 - **`Mon coffre/AGENTS.md`**: the instructions a harness reads at start-up, at
   the root of the vault. Do not edit it by hand: it is rebuilt at every
   installation;
-- **`Mon coffre/0-PERSONNELS/profil-utilisateur.md`** and
-  **`Mon coffre/0-MEMOIRES/`**: the start of your memory. Whatever is already
+- **`Mon coffre/PERSONNELS/profil-utilisateur.md`** and
+  **`Mon coffre/MEMOIRES/`**: the start of your memory. Whatever is already
   there is never overwritten;
 - **`OBSIA/obsia.local.yml`**: your answers, specific to your machine.
 
@@ -93,7 +93,7 @@ Ask the agent these two questions:
 
 1. "Which agents do you know, and where do the knowledge notes live?"
    It must name OBSIA's agents (assistant, administrateur, batisseur…) and the
-   `0-SAVOIRS/` folder.
+   `SAVOIRS/` folder.
 2. "What do you do if a skill you need cannot be found?"
    It must answer that it tells you, not that it improvises. That is the
    contract's rule "Un échec se dit" (a failure is said).

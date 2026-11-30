@@ -74,8 +74,8 @@ class BaseDepot(unittest.TestCase):
         git(self.vault, "init", "--quiet")
         git(self.vault, "config", "user.email", "test@exemple.invalid")
         git(self.vault, "config", "user.name", "Test")
-        (self.vault / "0-PROJETS").mkdir(parents=True, exist_ok=True)
-        (self.vault / "0-PROJETS" / "note.md").write_text("Corps.\n", encoding="utf-8")
+        (self.vault / "PROJETS").mkdir(parents=True, exist_ok=True)
+        (self.vault / "PROJETS" / "note.md").write_text("Corps.\n", encoding="utf-8")
         git(self.vault, "add", "-A")
         git(self.vault, "commit", "--quiet", "-m", "amorce")
         if distant is not None:
@@ -203,7 +203,7 @@ class TestPousseeSerializee(BaseDepot):
             poussees.append(branche)
             code = vrai(coffre, git_dir, branche)
             if len(poussees) == 1:      # un commit atterrit pendant la poussée
-                (self.vault / "0-PROJETS" / "note.md").write_text("Suite.\n",
+                (self.vault / "PROJETS" / "note.md").write_text("Suite.\n",
                                                                   encoding="utf-8")
                 git(self.vault, "add", "-A")
                 git(self.vault, "commit", "--quiet", "-m", "pendant la poussée")
@@ -244,7 +244,7 @@ class TestPousseeSerializee(BaseDepot):
         vraie = DD.pousser_vers_le_distant
 
         def pousse_et_avance(coffre, git_dir, branche):
-            (self.vault / "0-PROJETS" / "note.md").write_text("encore.\n",
+            (self.vault / "PROJETS" / "note.md").write_text("encore.\n",
                                                               encoding="utf-8")
             git(self.vault, "add", "-A")
             git(self.vault, "commit", "--quiet", "-m", "la pointe bouge encore")

@@ -111,7 +111,7 @@ Une tranche qui demande plusieurs agents de l'équipe se mène par
 
 ## Où vit un projet
 
-Dans son propre dépôt git, `Mon coffre/0-PROJETS/<projet>/code/`, créé à la
+Dans son propre dépôt git, `Mon coffre/PROJETS/<projet>/code/`, créé à la
 porte 3 — jamais dans le dépôt produit (§3). La création et l'exclusion de
 `code/` de l'index d'Obsidian : `cadrage-produit`, §1.
 <!-- phase: fin -->
@@ -196,7 +196,7 @@ corriger le cadrage **dans sa tête** et de continuer.
   avant la suivante — la discipline de `remediation-linux`. L'hôte Proxmox
   reste en lecture seule, sans exception.
 - Sa mémoire propre — piles décevantes, pièges d'intégration — vit dans
-  `0-MEMOIRES/batisseur/expériences/` ; le reste est commun (§6).
+  `MEMOIRES/batisseur/expériences/` ; le reste est commun (§6).
 - **Son carnet se tient avant d'agir**, à chaque porte, commité à chaque
   étape (§6, `cloture-de-session`).
 - **Le compte rendu en conversation** d'une porte, d'une tranche ou d'une

@@ -69,7 +69,7 @@ class BaseDuCoffreDeTest(unittest.TestCase):
     SUJET = "Ouverture"
     CORPS = "Premier jour du chantier.\n"
 
-    CHEMIN = ("0-PROJETS/obsia/mcp-outils-du-coffre/carnets/"
+    CHEMIN = ("PROJETS/obsia/mcp-outils-du-coffre/carnets/"
               "2026-10-09-mcp-outils-du-coffre-ouverture.md")
     COPIE = ("_MAINTENANCE/2026-10-09-apercu-"
              "2026-10-09-mcp-outils-du-coffre-ouverture.md")
@@ -115,10 +115,10 @@ class BaseDuCoffreDeTest(unittest.TestCase):
         git(coffre, "config", "init.defaultBranch", "main")
         git(coffre, "config", "user.email", "essai@exemple.invalid")
         git(coffre, "config", "user.name", "Essai")
-        (coffre / "0-PROJETS").mkdir(parents=True, exist_ok=True)
-        (coffre / "0-PROJETS" / "amorce.md").write_text("Amorce.\n",
+        (coffre / "PROJETS").mkdir(parents=True, exist_ok=True)
+        (coffre / "PROJETS" / "amorce.md").write_text("Amorce.\n",
                                                         encoding="utf-8")
-        git(coffre, "add", "--", "0-PROJETS/amorce.md")
+        git(coffre, "add", "--", "PROJETS/amorce.md")
         git(coffre, "commit", "--quiet", "-m", "amorce")
 
     def ecrire(self, **remplacements):
@@ -161,7 +161,7 @@ class TestLeCarnetCalcule(BaseDuCoffreDeTest):
     def test_hors_chantier_le_carnet_porte_le_nom_du_projet(self):
         acte = self.ecrire(chantier=None, projet=self.PROJET, sujet="Bilan")
         self.assertIsNone(acte.refus)
-        self.assertEqual("0-PROJETS/obsia/carnets/2026-10-09-obsia-bilan.md",
+        self.assertEqual("PROJETS/obsia/carnets/2026-10-09-obsia-bilan.md",
                          acte.chemin)
         contenu = (self.coffre / acte.chemin).read_text(encoding="utf-8")
         self.assertIn("projet: obsia", contenu)
@@ -181,7 +181,7 @@ class TestLeCarnetCalcule(BaseDuCoffreDeTest):
                                       corps=self.CORPS, chemin="ailleurs.md")
 
     def test_le_dossier_du_carnet_est_cree_s_il_manque(self):
-        self.assertFalse((self.coffre / "0-PROJETS" / "obsia").exists())
+        self.assertFalse((self.coffre / "PROJETS" / "obsia").exists())
         acte = self.ecrire()
         self.assertIsNone(acte.refus)
         self.assertTrue((self.coffre / acte.chemin).is_file())
@@ -240,14 +240,14 @@ class TestLAacteEstUnCommit(BaseDuCoffreDeTest):
         self.assertEqual(sorted([self.CHEMIN, self.COPIE]), sorted(portes))
 
     def test_un_fichier_etranger_modifie_n_entre_pas_dans_le_commit(self):
-        etranger = self.coffre / "0-PROJETS" / "amorce.md"
+        etranger = self.coffre / "PROJETS" / "amorce.md"
         etranger.write_text("Amorce modifiée à la main.\n", encoding="utf-8")
         acte = self.ecrire()
         self.assertIsNone(acte.refus, acte.trace())
         portes = git(self.coffre, "show", "--name-only", "--format=",
                      acte.commit).stdout
         self.assertNotIn("amorce.md", portes)
-        self.assertIn("M 0-PROJETS/amorce.md",
+        self.assertIn("M PROJETS/amorce.md",
                       git(self.coffre, "status", "--porcelain").stdout)
 
     def test_l_acte_se_pose_sur_la_branche_par_defaut(self):
@@ -461,36 +461,36 @@ class TestLeDossierEstPrisTelQuel(BaseDuCoffreDeTest):
             acte = self.ecrire(projet=dossier, chantier=None, sujet="Bilan")
             self.assertIsNone(acte.refus, "%s : %s" % (dossier, acte.trace()))
             self.assertTrue((self.coffre / acte.chemin).is_file(), dossier)
-            self.assertEqual("0-PROJETS/%s/carnets/" % dossier,
+            self.assertEqual("PROJETS/%s/carnets/" % dossier,
                              str(Path(acte.chemin).parent) + "/", acte.chemin)
 
     def test_un_dossier_de_chantier_garde_son_orthographe(self):
         acte = self.ecrire(projet="Homelab", chantier="Refonte-UI")
         self.assertIsNone(acte.refus, acte.trace())
-        self.assertEqual("0-PROJETS/Homelab/Refonte-UI/carnets/"
+        self.assertEqual("PROJETS/Homelab/Refonte-UI/carnets/"
                          "2026-10-09-Refonte-UI-ouverture.md", acte.chemin)
         contenu = (self.coffre / acte.chemin).read_text(encoding="utf-8")
         self.assertIn("projet: Refonte-UI", contenu)
 
     def test_un_dossier_jumeau_est_refuse_et_rien_n_est_ecrit(self):
-        (self.coffre / "0-PROJETS" / "Homelab" / "carnets").mkdir(parents=True)
-        (self.coffre / "0-PROJETS" / "Homelab" / "carnets" / "2026-10-08-homelab-x.md"
+        (self.coffre / "PROJETS" / "Homelab" / "carnets").mkdir(parents=True)
+        (self.coffre / "PROJETS" / "Homelab" / "carnets" / "2026-10-08-homelab-x.md"
          ).write_text("Déjà là.\n", encoding="utf-8")
         avant = git(self.coffre, "rev-parse", "HEAD").stdout.strip()
 
         acte = self.ecrire(projet="homelab", chantier=None, sujet="Bilan")
         self.assertIsNotNone(acte.refus)
         self.assertIn("Homelab", acte.refus)
-        self.assertFalse((self.coffre / "0-PROJETS" / "homelab").exists())
+        self.assertFalse((self.coffre / "PROJETS" / "homelab").exists())
         self.assertEqual(avant, git(self.coffre, "rev-parse", "HEAD").stdout.strip())
 
     def test_un_dossier_jumeau_de_chantier_est_refuse(self):
-        (self.coffre / "0-PROJETS" / "obsia" / "Refonte" / "carnets").mkdir(
+        (self.coffre / "PROJETS" / "obsia" / "Refonte" / "carnets").mkdir(
             parents=True)
         acte = self.ecrire(projet="obsia", chantier="refonte")
         self.assertIsNotNone(acte.refus)
         self.assertIn("Refonte", acte.refus)
-        self.assertFalse((self.coffre / "0-PROJETS" / "obsia" / "refonte").exists())
+        self.assertFalse((self.coffre / "PROJETS" / "obsia" / "refonte").exists())
 
     def test_le_dossier_existant_a_la_bonne_orthographe_reste_ouvert(self):
         premier = self.ecrire(projet="Homelab", chantier=None, sujet="Bilan")
@@ -500,15 +500,15 @@ class TestLeDossierEstPrisTelQuel(BaseDuCoffreDeTest):
 
     def test_un_dossier_qui_est_un_chemin_est_refuse(self):
         # Le refus doit venir du nom de dossier lui-même : la porte refuserait
-        # aussi `0-PROJETS/../carnets`, mais alors pour une autre raison, et le
+        # aussi `PROJETS/../carnets`, mais alors pour une autre raison, et le
         # dossier de test ne dirait plus ce qu'il prétend dire.
         for dossier in ("..", "../ailleurs", "a/b", "a\\b", "", " obsia"):
             acte = self.ecrire(projet=dossier, chantier=None, sujet="Bilan")
             self.assertIsNotNone(acte.refus, dossier)
             self.assertIn("un seul nom", acte.refus, dossier)
-            self.assertFalse((self.coffre / "0-PROJETS" / "a").exists(), dossier)
+            self.assertFalse((self.coffre / "PROJETS" / "a").exists(), dossier)
             self.assertFalse((self.coffre / "carnets").exists(), dossier)
-            self.assertFalse((self.coffre / "0-PROJETS").joinpath(
+            self.assertFalse((self.coffre / "PROJETS").joinpath(
                 "../ailleurs").resolve().exists(), dossier)
 
     def test_un_dossier_qui_porte_un_caractère_de_contrôle_est_refuse(self):
@@ -522,7 +522,7 @@ class TestLeDossierEstPrisTelQuel(BaseDuCoffreDeTest):
             self.assertIn("caractère de contrôle", acte.refus, dossier)
             self.assertNotIn("\n", acte.refus.strip(), dossier)
         self.assertEqual(["amorce.md"], sorted(p.name for p in
-                                               (self.coffre / "0-PROJETS").iterdir()))
+                                               (self.coffre / "PROJETS").iterdir()))
 
     def test_un_dossier_visuellement_jumeau_est_refuse(self):
         # `Cf` — format, invisible : largeur nulle, BOM, marque d'orientation. Un
@@ -532,9 +532,9 @@ class TestLeDossierEstPrisTelQuel(BaseDuCoffreDeTest):
             acte = self.ecrire(projet=dossier, chantier=None, sujet="Bilan")
             self.assertIsNotNone(acte.refus, dossier)
             self.assertIn("invisible", acte.refus, dossier)
-        self.assertFalse((self.coffre / "0-PROJETS" / "Homelab").exists())
+        self.assertFalse((self.coffre / "PROJETS" / "Homelab").exists())
         self.assertEqual(["amorce.md"], sorted(p.name for p in
-                                               (self.coffre / "0-PROJETS").iterdir()))
+                                               (self.coffre / "PROJETS").iterdir()))
 
 
 class TestUneEcritureQuiEchoueEstDefaite(BaseDuCoffreDeTest):
@@ -586,7 +586,7 @@ class TestLeCheminEstCeluiDeLaPorte(BaseDuCoffreDeTest):
         def ailleurs(candidat, contexte):
             verdict = vrai_juger(candidat, contexte)
             if verdict.refus is None:
-                verdict = verdict._replace(destination="0-PROJETS/ailleurs.md")
+                verdict = verdict._replace(destination="PROJETS/ailleurs.md")
             return verdict
 
         ECRIVAIN.PORTE.juger = ailleurs
@@ -594,9 +594,9 @@ class TestLeCheminEstCeluiDeLaPorte(BaseDuCoffreDeTest):
 
         acte = self.ecrire()
         self.assertIsNotNone(acte.refus, acte.trace())
-        self.assertIn("0-PROJETS/ailleurs.md", acte.refus)
+        self.assertIn("PROJETS/ailleurs.md", acte.refus)
         self.assertFalse((self.coffre / self.CHEMIN).exists())
-        self.assertFalse((self.coffre / "0-PROJETS" / "ailleurs.md").exists())
+        self.assertFalse((self.coffre / "PROJETS" / "ailleurs.md").exists())
 
 
 @unittest.skipUnless(GIT, "git est absent de cette machine")
@@ -637,14 +637,14 @@ class TestLEcritureAtomiqueDuSocle(BaseDuCoffreDeTest):
         et le remplacement n'a lieu qu'une fois le contenu complet. Le fichier visé garde
         donc ses octets, et aucun fichier temporaire ne reste derrière.
         """
-        dossier = self.coffre / "0-SAVOIRS"
+        dossier = self.coffre / "SAVOIRS"
         dossier.mkdir(parents=True, exist_ok=True)
-        SOCLE._ecrire(self.coffre, "0-SAVOIRS/note.md", "un contenu propre\n")
+        SOCLE._ecrire(self.coffre, "SAVOIRS/note.md", "un contenu propre\n")
         vise = dossier / "note.md"
         self.assertEqual(b"un contenu propre\n", vise.read_bytes())
 
         with self.assertRaises(UnicodeEncodeError):
-            SOCLE._ecrire(self.coffre, "0-SAVOIRS/note.md", "corps \ud800\n")
+            SOCLE._ecrire(self.coffre, "SAVOIRS/note.md", "corps \ud800\n")
 
         self.assertEqual(b"un contenu propre\n", vise.read_bytes(),
                          "une écriture ratée ne doit pas avoir tronqué le fichier")

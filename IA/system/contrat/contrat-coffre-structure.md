@@ -2,7 +2,7 @@
 schema: 1
 kind: contract
 name: contrat-coffre-structure
-description: La structure du coffre parent : dossiers et dépôt de données (7.1), lecture (7.2), accès du harness (7.6), cycle d'une note d'0-EN-VRAC (7.7).
+description: La structure du coffre parent : dossiers et dépôt de données (7.1), lecture (7.2), accès du harness (7.6), cycle d'une note d'EN-VRAC (7.7).
 module: noyau
 ---
 
@@ -22,7 +22,7 @@ Le dépôt OBSIA est cloné **à la racine du coffre parent**, côte à côte av
 les dossiers de connaissance. Ce coffre parent est la base de connaissances
 primordiale : il se lit, s'enrichit et s'administre — par l'utilisateur, et
 par les agents qui y accèdent selon ce paragraphe. La mémoire — les dossiers
-`0-…` et `_MAINTENANCE/` — y est versionnée dans un **dépôt de données** à part
+de premier niveau et `_MAINTENANCE/` — y est versionnée dans un **dépôt de données** à part
 (§7.1) ; `OBSIA/` a le sien, et les deux ne se couplent pas.
 
 **Le coffre parent s'écrit `Mon coffre/` partout dans ce dépôt.** C'est une
@@ -35,7 +35,7 @@ on le désigne :
 
 | Ce qu'on veut dire | Comment l'écrire |
 | --- | --- |
-| un dossier du coffre parent | `Mon coffre/0-SAVOIRS/` — jamais `../0-SAVOIRS/` |
+| un dossier du coffre parent | `Mon coffre/SAVOIRS/` — jamais `../SAVOIRS/` |
 | le dépôt lui-même | `Mon coffre/OBSIA/`, ou son chemin interne (`IA/skills/…`) |
 | un fichier du dépôt, depuis un autre fichier du dépôt | relatif au fichier qui cite — depuis cette annexe : `../VAULT-CONTRACT.md` |
 
@@ -45,22 +45,24 @@ deux choses selon la cible — relatif au fichier ici, relatif au répertoire de
 travail là — et c'est ainsi qu'un skill finit par pointer à côté.
 
 Une **commande** reste une exception assumée : lancée depuis la racine du
-dépôt, elle atteint le coffre parent par `..` (`rg "motif" ../0-SAVOIRS`). C'est
+dépôt, elle atteint le coffre parent par `..` (`rg "motif" ../SAVOIRS`). C'est
 du shell, pas une désignation — et c'est aussi la forme qui se moque du nom
 réel du dossier, ce qui la rend préférable au chemin absolu partout où elle
 suffit. Un chemin absolu, lui, contient une espace et
-se cite : `"$HOME/Mon coffre/0-SAVOIRS"`.
+se cite : `"$HOME/Mon coffre/SAVOIRS"`.
 
-**Le tiret initial a disparu.** Les dossiers du coffre parent commençaient
-auparavant par `-`, qu'un shell lisait comme une option : `rg "motif" -SAVOIRS`
-échouait, `ls -PROJETS` aussi. Le préfixe `0-` a supprimé le piège — un chemin
-de premier niveau s'écrit désormais tel quel, sans `./` ni guillemets pour le
-désamorcer.
+**Le préfixe a disparu.** Les dossiers du coffre parent portaient d'abord un
+tiret initial `-`, qu'un shell lisait comme une option : `rg "motif" -SAVOIRS`
+échouait, `ls -PROJETS` aussi. Le préfixe `0-` a un temps supprimé le piège,
+puis a disparu à son tour : il ne servait qu'à trier les dossiers en tête d'un
+gestionnaire de fichiers, et ne dit rien à qui installe OBSIA. Un chemin de
+premier niveau s'écrit désormais tel quel — `SAVOIRS`, `PROJETS` — sans `./` ni
+guillemets pour le désamorcer.
 
 La règle de désignation, elle, ne change pas : un chemin du coffre parent
 s'écrit `Mon coffre/…`, jamais `../…`, et une commande lancée depuis la racine
-du dépôt l'atteint par `..` (`rg "motif" ../0-SAVOIRS`). Un chemin absolu, qui
-contient une espace, se cite : `"$HOME/Mon coffre/0-SAVOIRS"`.
+du dépôt l'atteint par `..` (`rg "motif" ../SAVOIRS`). Un chemin absolu, qui
+contient une espace, se cite : `"$HOME/Mon coffre/SAVOIRS"`.
 
 ### 7.1 La structure et le dépôt de données — fixes
 
@@ -74,7 +76,7 @@ l'utilisateur ; le **dépôt de données** est le dépôt git qui la versionne, 
 racine ; le **dépôt produit** est `OBSIA/`, l'outil, versionné à part et publié.
 
 Les dossiers de premier niveau s'écrivent **en majuscules**, tels qu'ils sont
-sur le disque : `_MAINTENANCE/`, `0-PROJETS/`… Linux distingue la casse, et un
+sur le disque : `_MAINTENANCE/`, `PROJETS/`… Linux distingue la casse, et un
 agent qui cherche `_maintenance/` conclut à tort que le dossier manque.
 
 | Dossier | Rôle |
@@ -82,17 +84,17 @@ agent qui cherche `_maintenance/` conclut à tort que le dossier manque.
 | `Mon coffre/` | la racine — le coffre Obsidian lui-même, ouvert à ce niveau, et la racine du dépôt de données |
 | `OBSIA/` | le dépôt produit, versionné à part — agents, skills, tâches, scripts ; **hors** du dépôt de données |
 | `_MAINTENANCE/` | journaux, astuces de débogage, previews consignés, registre des notes traitées |
-| `0-PROJETS/` | les projets — notes, et le dépôt git du projet quand il en a un (7.3) |
-| `0-MEMOIRES/` | la mémoire des agents — `préférences/` et `<nom-agent>/expériences/`, **vivantes** — et les chantiers clos, **gelés** (7.3) |
-| `0-DOCUMENTS/` | revues, articles web, transcriptions YouTube |
-| `0-PERSONNELS/` | contexte personnel : profil, configuration matérielle/logicielle, CV… |
-| `0-SAVOIRS/` | les connaissances accumulées — un fichier Markdown = un concept |
-| `0-EN-VRAC/` | zone de dépôt : notes brutes, parfois un simple titre à traiter |
+| `PROJETS/` | les projets — notes, et le dépôt git du projet quand il en a un (7.3) |
+| `MEMOIRES/` | la mémoire des agents — `préférences/` et `<nom-agent>/expériences/`, **vivantes** — et les chantiers clos, **gelés** (7.3) |
+| `DOCUMENTS/` | revues, articles web, transcriptions YouTube |
+| `PERSONNELS/` | contexte personnel : profil, configuration matérielle/logicielle, CV… |
+| `SAVOIRS/` | les connaissances accumulées — un fichier Markdown = un concept |
+| `EN-VRAC/` | zone de dépôt : notes brutes, parfois un simple titre à traiter |
 
 **Un seul dépôt de données** versionne la mémoire, à la racine du coffre
 parent. Son `.gitignore` est une **liste blanche** : `/*` ignore tout, puis
 `!/0-*/`, `!/_MAINTENANCE/` et `!/.gitignore` ré-autorisent la mémoire, et
-`0-PROJETS/**/code/` laisse hors dépôt le dépôt git d'un projet construit ici.
+`PROJETS/**/code/` laisse hors dépôt le dépôt git d'un projet construit ici.
 `OBSIA/`, `AGENTS.md`, `CLAUDE.md`, `opencode.json`, `.obsidian/`, `.claude/`,
 `.aionrs/` sont donc ignorés — le dépôt produit et celui des données restent
 séparés, sans gitlink.
@@ -120,17 +122,17 @@ séparés, sans gitlink.
   légitimement.
   Mécanique et limites : `IA/system/depot-de-donnees/README.md`.
 
-Déplacer un dossier de premier niveau (ex. `OBSIA/` dans `0-PROJETS/`) est une
+Déplacer un dossier de premier niveau (ex. `OBSIA/` dans `PROJETS/`) est une
 décision de l'utilisateur, pas des agents.
 
 ### 7.2 Lecture
 
 Les agents `read_only: false` peuvent **lire tout le coffre parent** dès que
 le harness donne accès à sa racine (7.6) : la recherche couvre
-`_MAINTENANCE/`, `0-PROJETS/`, `0-MEMOIRES/`, `0-DOCUMENTS/`, `0-PERSONNELS/`,
-`0-SAVOIRS/` et `0-EN-VRAC/`. Ces dossiers se désignent par leur nom complet
+`_MAINTENANCE/`, `PROJETS/`, `MEMOIRES/`, `DOCUMENTS/`, `PERSONNELS/`,
+`SAVOIRS/` et `EN-VRAC/`. Ces dossiers se désignent par leur nom complet
 depuis la racine
-(`Mon coffre/0-SAVOIRS/`) ; dans une commande lancée depuis la racine du dépôt,
+(`Mon coffre/SAVOIRS/`) ; dans une commande lancée depuis la racine du dépôt,
 ils s'atteignent par `..`.
 
 Le coffre parent n'est **pas** un « dépôt extérieur » au sens du §3 : ce
@@ -160,13 +162,13 @@ pas pour autant : un serveur de fichiers braqué sur la racine du coffre peut
 `IA/MCP/coffre-parent.md` qui porte cette limite, pas le serveur — d'où
 l'obligation de la lire avant d'appeler un de ses outils (§10.2).
 
-### 7.7 Cycle d'une note d'`0-EN-VRAC/`
+### 7.7 Cycle d'une note d'`EN-VRAC/`
 
-`0-EN-VRAC/` est un **dossier tampon**, pas une destination : il ne stocke rien
+`EN-VRAC/` est un **dossier tampon**, pas une destination : il ne stocke rien
 durablement. Une session de rangement le traite **en entier**, et il est vide
 quand elle se termine : c'est le critère d'achèvement, et ce qui y reste est ce
 qui n'a pas pu être tranché — le dire. Conséquence pratique : une note
-d'`0-EN-VRAC/` n'est jamais une cible de rétrolien stable, puisqu'elle aura
+d'`EN-VRAC/` n'est jamais une cible de rétrolien stable, puisqu'elle aura
 changé de dossier avant qu'on la relise.
 
 La procédure — lire, vérifier qu'un doublon n'existe pas, remplir, tagger,

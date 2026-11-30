@@ -1,5 +1,5 @@
 """Contrôles de la mémoire du coffre : unicité des noms, carnets, noms de
-`0-MEMOIRES/`, dépôt de données.
+`MEMOIRES/`, dépôt de données.
 
 Extraits de `verifier_coffre.py`, qui reste la porte d'entrée. Chaque contrôle
 reçoit un contexte `ctx` — `racine`, `coffre`, `erreur`, `avertir`,
@@ -12,6 +12,7 @@ import re
 import subprocess
 from pathlib import Path
 
+import modules as MOD
 from convention_des_notes import (COURRIER, EXPERIENCES, MEMOIRES, PREFERENCES,
                                   STATUTS_CARNET, carnet_a_la_forme,
                                   carnet_du_dossier, liste_des_agents)
@@ -66,29 +67,30 @@ def designation(ctx, chemin: Path) -> Path:
 
 def emplacements_de_projets(ctx):
     """Les dossiers de projets à contrôler, dans l'ordre : le coffre parent
-    (`0-PROJETS/`, et son ancien nom `-PROJETS/`), puis l'ancien
-    `mémoire/projets` du dépôt tant que la bascule dure (§6, transition).
+    (`PROJETS/`, et ses anciens noms `0-PROJETS/` puis `-PROJETS/`), puis
+    l'ancien `mémoire/projets` du dépôt tant que la bascule dure (§6, transition).
 
     Ne rend que ce qui existe : un clone de la CI n'a pas de coffre parent."""
-    candidats = [ctx.coffre / "0-PROJETS", ctx.coffre / "-PROJETS",
+    candidats = [ctx.coffre / "PROJETS", ctx.coffre / "0-PROJETS",
+                 ctx.coffre / "-PROJETS",
                  ctx.racine / "mémoire" / "projets"]
     return [c for c in candidats if c.is_dir()]
 
 def verifier_carnets(ctx):
     """§6 : forme des carnets, un seul niveau de chantier, transition.
 
-    - un carnet est `0-PROJETS/<projet>/carnets/AAAA-MM-JJ-<projet>-<sujet>.md`,
+    - un carnet est `PROJETS/<projet>/carnets/AAAA-MM-JJ-<projet>-<sujet>.md`,
       avec `agent:`, `projet:` et `statut:` — trois chaînes non vides, le
       `projet:` égal au nom du dossier, et un `statut:` dans
       `en cours | en attente | clos` ;
     - un chantier est un dossier de plus, avec **ses** `carnets/`, `documents/`
       et son résumé ; ses carnets portent son nom dans `projet:` — jamais de
       vision, jamais de chantier dans un chantier ;
-    - les carnets du jour hors chantier restent dans `0-PROJETS/<projet>/carnets/`,
+    - les carnets du jour hors chantier restent dans `PROJETS/<projet>/carnets/`,
       et s'y nomment du nom du projet ;
     - un sous-dossier dans un `carnets/` est refusé : un carnet est un fichier ;
     - la mémoire vit dans le coffre parent (§7.1) : on la contrôle là où elle
-      est — `0-PROJETS/` du coffre parent, son ancien nom `-PROJETS/`, et
+      est — `PROJETS/` du coffre parent, son ancien nom `-PROJETS/`, et
       l'ancien `mémoire/projets` du dépôt tant que la bascule dure. Un clone de
       la CI n'a aucun de ces dossiers : il n'y a alors rien à contrôler ;
     - tant que la bascule dure (§11), une note datée à plat et un dossier
@@ -126,7 +128,7 @@ def parcourir_projet(ctx, dossier: Path, projet: str, niveau: int):
         elif entree.name == "archives":
             ctx.signaler_bascule(designation(ctx, entree),
                     "`archives/` n'existe plus : un chantier clos part, dossier "
-                    "entier, dans `0-MEMOIRES/` (§6)")
+                    "entier, dans `MEMOIRES/` (§6)")
         elif entree.name in RESERVES_PROJET:
             continue
         elif niveau >= 1:
@@ -143,7 +145,7 @@ def verifier_carnets_dun_projet(ctx, dossier: Path, projet: str):
             if carnet.name == "archives":
                 ctx.signaler_bascule(designation(ctx, carnet),
                         "`carnets/archives/` n'existe plus : un chantier clos "
-                        "part dans `0-MEMOIRES/` (§6)")
+                        "part dans `MEMOIRES/` (§6)")
             else:
                 ctx.erreur(designation(ctx, carnet),
                        "sous-dossier dans `carnets/` — un carnet est un fichier (§6)")
@@ -184,10 +186,10 @@ def _git_dans(chemin: Path, *arguments: str) -> subprocess.CompletedProcess:
                           capture_output=True, text=True)
 
 
-# ------------------------------------------------------- noms de 0-MEMOIRES
+# ------------------------------------------------------- noms de MEMOIRES
 
 def noms_d_agents_declares(ctx) -> set:
-    """Le nom de chaque agent déclaré : sous `0-MEMOIRES/`, il est réservé (§6).
+    """Le nom de chaque agent déclaré : sous `MEMOIRES/`, il est réservé (§6).
 
     « Qui est un agent » n'a **qu'une** définition : `liste_des_agents` du moteur
     partagé, qui voit les deux formes de déclaration (§5) — un agent déclaré en
@@ -197,7 +199,7 @@ def noms_d_agents_declares(ctx) -> set:
 
 
 def verifier_noms_de_memoire(ctx):
-    """§6 : dans `0-MEMOIRES/`, la mémoire vivante et la mémoire gelée ne se confondent pas.
+    """§6 : dans `MEMOIRES/`, la mémoire vivante et la mémoire gelée ne se confondent pas.
 
     Le dossier porte la mémoire des agents — `préférences/` et
     `<nom-agent>/expériences/`, vivantes, plus les messages à plat de `courrier/`
@@ -211,10 +213,13 @@ def verifier_noms_de_memoire(ctx):
     agent n'a qu'un `expériences/` de notes, et tout autre dossier est un projet
     gelé — donc il
     porte au moins un chantier. Le contrôle ne tourne que sur le coffre parent
-    (§7.1) : un clone de la CI n'a pas de `0-MEMOIRES/`.
+    (§7.1) : un clone de la CI n'a pas de `MEMOIRES/`.
     """
-    racine_memoires = ctx.coffre / MEMOIRES
-    if not racine_memoires.is_dir():
+    for nom in (MEMOIRES, "0-MEMOIRES", "-MEMOIRES"):
+        racine_memoires = ctx.coffre / nom
+        if racine_memoires.is_dir() and MOD.porte_du_contenu(racine_memoires):
+            break     # la génération vivante : elle porte quelque chose
+    else:
         return
     reserves = {PREFERENCES} | noms_d_agents_declares(ctx)
     for entree in sorted(racine_memoires.iterdir()):

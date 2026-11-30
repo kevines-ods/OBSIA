@@ -61,14 +61,14 @@ class TestLePlafond(unittest.TestCase):
                       "le plafond du banc n'est pas écrit dans CONSTRAINTS.md")
 
     def test_le_plafond_est_la_mesure_plus_deux_pour_cent(self):
-        """5 183 processus mesurés le 2026-10-17, plus 2 % — arrondi vers le haut."""
-        self.assertEqual(BANC.PLAFOND, 5_287)
+        """5 910 processus mesurés le 2026-11-29, plus 2 % — arrondi vers le haut."""
+        self.assertEqual(BANC.PLAFOND, 6_029)
         self.assertGreaterEqual(BANC.PLAFOND, BANC.MESURE * 1.02)
         self.assertLess(BANC.PLAFOND, BANC.MESURE * 1.03)
 
     def test_depasser_le_plafond_se_voit(self):
-        self.assertFalse(BANC.depasse(5_287, 5_287))
-        self.assertTrue(BANC.depasse(5_288, 5_287))
+        self.assertFalse(BANC.depasse(6_029, 6_029))
+        self.assertTrue(BANC.depasse(6_030, 6_029))
 
 
 if __name__ == "__main__":

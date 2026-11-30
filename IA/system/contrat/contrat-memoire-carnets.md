@@ -24,7 +24,7 @@ module: noyau
   homonymes sous deux projets feraient deux carnets homonymes. Frontmatter
   `agent:`, `projet:` et `statut: en cours | en attente | clos`. Il vit dans le
   `carnets/` du **dossier de son chantier** —
-  `0-PROJETS/<projet>/<chantier>/carnets/` ; une séance sans chantier écrit dans
+  `PROJETS/<projet>/<chantier>/carnets/` ; une séance sans chantier écrit dans
   le `carnets/` du projet. Il porte la demande, le plan,
   l'**étape en cours écrite avant d'agir**, les actions horodatées — effets
   externes compris (§9) —, les worktrees et branches ouverts, les questions
@@ -38,14 +38,14 @@ module: noyau
   un carnet, et n'ouvre un **carnet du jour** que si elle laisse un travail
   **en suspens** : une PR ouverte, une question qui attend l'utilisateur, une
   étape à reprendre après une coupure. Ce carnet vit dans le projet qui la
-  porte : `0-PROJETS/obsia/` si elle touche le coffre, sinon le projet de
-  domaine tenu pour ce sujet (`0-PROJETS/<domaine>/`). S'il n'y en a aucun,
+  porte : `PROJETS/obsia/` si elle touche le coffre, sinon le projet de
+  domaine tenu pour ce sujet (`PROJETS/<domaine>/`). S'il n'y en a aucun,
   demander à l'utilisateur où l'écrire, plutôt que de rattacher la séance
   d'autorité au projet le plus proche.
 
   Dès qu'un carnet du jour passe `statut: clos` — le suspens qu'il portait est
-  levé —, il quitte au même instant `0-PROJETS/<projet>/carnets/` pour
-  `0-MEMOIRES/<projet>/carnets/`, gelé comme un chantier clos mais à l'écart des
+  levé —, il quitte au même instant `PROJETS/<projet>/carnets/` pour
+  `MEMOIRES/<projet>/carnets/`, gelé comme un chantier clos mais à l'écart des
   dossiers de chantier, pour ne pas faire passer une séance pour un chantier.
   Le dossier `carnets/` n'existe que si le projet a au moins un carnet de ce
   type.
@@ -60,8 +60,8 @@ module: noyau
     action, sous un titre daté de la séance : agent, quoi, où, résultat. Même
     règle de nature que le carnet (§9) : jamais d'IP privée, de nom d'hôte
     interne ni d'identifiant ;
-  - la **leçon**, s'il y en a une, dans `0-MEMOIRES/<nom-agent>/expériences/` ;
-  - un **savoir** réutilisable, par `0-EN-VRAC/` vers `0-SAVOIRS/` ;
+  - la **leçon**, s'il y en a une, dans `MEMOIRES/<nom-agent>/expériences/` ;
+  - un **savoir** réutilisable, par `EN-VRAC/` vers `SAVOIRS/` ;
   - un **fait** sur l'infrastructure de l'utilisateur, dans le profil.
 
   Le journal n'a ni `statut` ni reprise : il ne se relit que pour savoir ce qui
@@ -88,13 +88,14 @@ module: noyau
   (§7.1) : un worktree se perd (dossier temporaire vidé, `git worktree prune`),
   un commit non. Seul ce qui est commité survit à la coupure.
 
-- **Transition.** Tant que la bascule dure — chantier `souverainete-des-donnees`,
+- **Transition.** Tant que la bascule dure — chantier `renommage-dossiers`,
   au plus tard le 2026-12-31 (§11) — les carnets, les projets et les notes
   personnelles se cherchent à **tout emplacement qui existe**, dans cet ordre :
-  `0-PROJETS/`, l'ancien nom du coffre `-PROJETS/`, puis l'ancien
-  `mémoire/projets/` du dépôt ; le profil sous `0-PERSONNELS/`, `-PERSONNELS/`,
-  puis `mémoire/` ; les préférences, les expériences et le courrier sous `0-MEMOIRES/`
-  (`préférences/`, `<nom-agent>/expériences/`, `courrier/`), puis `0-PERSONNELS/`,
+  `PROJETS/`, `0-PROJETS/`, l'ancien nom `-PROJETS/`, puis l'ancien
+  `mémoire/projets/` du dépôt ; le profil sous `PERSONNELS/`, `0-PERSONNELS/`,
+  `-PERSONNELS/`, puis `mémoire/` ; les préférences, les expériences et le
+  courrier sous `MEMOIRES/` (`préférences/`, `<nom-agent>/expériences/`,
+  `courrier/`), puis `0-MEMOIRES/`, `PERSONNELS/`, `0-PERSONNELS/`,
   `-PERSONNELS/`, puis `mémoire/`. Des projets
   gardent l'ancienne forme — notes datées à plat dans le dossier du projet,
   vision ou résumé à plat à côté. Leur absence de `carnets/` ne veut pas dire
@@ -102,7 +103,7 @@ module: noyau
 
   `IA/system/session-log/` — des notes de séance, donc de la **mémoire** — suit
   `mémoire/` : il quitte le dépôt à la bascule, pour
-  `0-MEMOIRES/obsia/session-log/`, gelé. Passé le jour dit, ni lui ni `mémoire/`
+  `MEMOIRES/obsia/session-log/`, gelé. Passé le jour dit, ni lui ni `mémoire/`
   ne doivent rester dans le dépôt (§11, `verifier_coffre.py`).
 
 ## 9. Trace des séances — les limites du carnet

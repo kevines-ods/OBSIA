@@ -188,10 +188,10 @@ class BaseDuServeur(unittest.TestCase):
         git(coffre, "config", "init.defaultBranch", "main")
         git(coffre, "config", "user.email", "essai@exemple.invalid")
         git(coffre, "config", "user.name", "Essai")
-        (coffre / "0-PROJETS").mkdir(parents=True, exist_ok=True)
-        (coffre / "0-PROJETS" / "amorce.md").write_text("Amorce.\n",
+        (coffre / "PROJETS").mkdir(parents=True, exist_ok=True)
+        (coffre / "PROJETS" / "amorce.md").write_text("Amorce.\n",
                                                         encoding="utf-8")
-        git(coffre, "add", "--", "0-PROJETS/amorce.md")
+        git(coffre, "add", "--", "PROJETS/amorce.md")
         git(coffre, "commit", "--quiet", "-m", "amorce")
 
     def tete(self, coffre=None):
@@ -287,7 +287,7 @@ class TestUnActeParLeServeurEstUnCommit(BaseDuServeur):
         texte, en_erreur = appeler_un_outil("ecrire_un_carnet", self.carnet(),
                                             coffre=self.coffre)
         self.assertFalse(en_erreur, texte)
-        chemin = ("0-PROJETS/obsia/mcp-outils-du-coffre/carnets/"
+        chemin = ("PROJETS/obsia/mcp-outils-du-coffre/carnets/"
                   "2026-10-10-mcp-outils-du-coffre-essai-du-serveur.md")
         self.assertIn(chemin, texte)
         self.assertTrue((self.coffre / chemin).is_file())
@@ -352,7 +352,7 @@ class TestLeServeurRefuseEtLeDit(BaseDuServeur):
         texte, en_erreur = appeler_un_outil(
             "ranger_une_note",
             {"auteur": self.AUTEUR, "source": "note-qui-n-existe-pas.md",
-             "zone": "0-SAVOIRS", "date": self.DATE},
+             "zone": "SAVOIRS", "date": self.DATE},
             coffre=self.coffre)
         self.assertTrue(en_erreur, texte)
         self.assertIn("Refus", texte)
@@ -361,7 +361,7 @@ class TestLeServeurRefuseEtLeDit(BaseDuServeur):
     def test_un_refus_n_est_pas_ecrit_dans_un_fichier(self):
         appeler_un_outil("ecrire_un_carnet", self.carnet(), coffre=self.coffre)
         appeler_un_outil("ecrire_un_carnet", self.carnet(), coffre=self.coffre)
-        carnets = list((self.coffre / "0-PROJETS" / "obsia" /
+        carnets = list((self.coffre / "PROJETS" / "obsia" /
                         "mcp-outils-du-coffre" / "carnets").iterdir())
         self.assertEqual(1, len(carnets), [p.name for p in carnets])
 
@@ -419,7 +419,7 @@ class TestLInventaireDesNotes(BaseDuServeur):
         appeler_un_outil("ecrire_un_carnet", self.carnet(), coffre=self.coffre)
         texte, en_erreur = appeler_un_outil("notes_du_coffre", {}, coffre=self.coffre)
         self.assertFalse(en_erreur, texte)
-        self.assertIn("0-PROJETS/amorce.md", texte)
+        self.assertIn("PROJETS/amorce.md", texte)
         self.assertIn("2026-10-10-mcp-outils-du-coffre-essai-du-serveur.md", texte)
 
     def test_l_inventaire_ne_modifie_rien(self):
@@ -606,7 +606,7 @@ class TestLeCoffreDoitEtreUnCheminReel(BaseDuServeur):
         pas_un_depot.mkdir()
         texte, en_erreur = appeler_un_outil(
             "ranger_une_note",
-            {"auteur": "batisseur", "source": "0-EN-VRAC/x.md", "zone": "0-SAVOIRS"},
+            {"auteur": "batisseur", "source": "EN-VRAC/x.md", "zone": "SAVOIRS"},
             coffre=pas_un_depot)
         self.assertTrue(en_erreur, texte)
         self.assertIn("dépôt de données", texte)
@@ -630,7 +630,7 @@ class TestUnParametreMalTapeEstRefuse(BaseDuServeur):
     def test_un_texte_qui_n_est_pas_une_chaine_est_refuse(self):
         reponse = appeler_et_rendre(
             "completer_une_note",
-            {"auteur": "batisseur", "source": "0-EN-VRAC/x.md",
+            {"auteur": "batisseur", "source": "EN-VRAC/x.md",
              "texte": ["une", "liste"]},
             coffre=self.coffre)
         self.assertEqual(-32602, reponse["error"]["code"])
@@ -639,7 +639,7 @@ class TestUnParametreMalTapeEstRefuse(BaseDuServeur):
     def test_une_date_qui_n_est_pas_une_chaine_est_refusee(self):
         reponse = appeler_et_rendre(
             "ranger_une_note",
-            {"auteur": "batisseur", "source": "0-EN-VRAC/x.md", "zone": "0-SAVOIRS",
+            {"auteur": "batisseur", "source": "EN-VRAC/x.md", "zone": "SAVOIRS",
              "date": 20261010},
             coffre=self.coffre)
         self.assertEqual(-32602, reponse["error"]["code"])

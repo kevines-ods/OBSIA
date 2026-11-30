@@ -18,6 +18,7 @@ Deux modes, et la différence tient en une phrase :
                cohérentes. Le coffre obtenu est réellement minimal.
 
 Usage :
+    python3 scripts/installer.py --sonder --json      # verdict machine : une ligne JSON
     python3 scripts/installer.py --sonder             # ce que la machine dit, n'écrit rien
     python3 scripts/installer.py                      # aperçu en place (n'écrit rien)
     python3 scripts/installer.py --appliquer          # exécute en place
@@ -45,7 +46,8 @@ SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 
 import modules as MOD
-from convention_des_notes import dossier_hors_memoire, partie_hors_memoire
+from convention_des_notes import (ALIAS_DES_ZONES, dossier_hors_memoire,
+                                  nom_canonique, partie_hors_memoire)
 from commun import (MARQUEUR_AGENTS, MARQUEURS_AGENTS, contenu_agents,  # noqa: F401
                     est_un_coffre_parent)
 from generer_prompt import (RACINE_DEFAUT, fichiers_declaratifs, lire_frontmatter,
@@ -63,6 +65,25 @@ SOCLE = ("CLAUDE.md", "README.md", "README.fr.md", "DEMARRAGE.md",
 #: jamais à la distribution (§13). La mémoire n'y figure plus : elle vit dans le
 #: coffre parent (§7.1), et c'est `MOD.ecrire_memoire_du_coffre` qui la pose.
 PROPRES_A_LINSTANCE = ("brouillon", "IA/system/session-log")
+
+#: Le schéma de l'échange `--sonder --json` : une version propre à ce format,
+#: distincte du `SCHEMA` des modules — les deux évoluent indépendamment.
+SCHEMA_SONDAGE = 1
+
+
+def normaliser_requiert(valeur) -> list[str]:
+    """Normalise `requiert` en liste de chaînes, sans jamais lever.
+
+    Le frontmatter accepte deux écritures : liste à tirets (`requiert:\\n  - noyau`,
+    → ``list``) ou scalaire en ligne (`requiert: noyau`, → ``str``). Une valeur
+    inattendue (`requiert: true`, entier, ``None``) donne ``[]`` plutôt qu'un
+    ``TypeError`` ou une liste de caractères.
+    """
+    if isinstance(valeur, str):
+        return [valeur]
+    if not isinstance(valeur, (list, tuple)):
+        return []
+    return [v for v in valeur if isinstance(v, str)]
 
 
 # --------------------------------------------------------------- présentation
@@ -202,14 +223,14 @@ def apercu(modules: list[dict], actifs: set[str], racine: Path,
         print("    refusera d'installer. Placez OBSIA dans un dossier de coffre")
         print("    dédié (DEMARRAGE.md, étape 1).")
     reconnu = est_un_coffre_parent(coffre_parent)
-    for rel in ("0-PERSONNELS/profil-utilisateur.md", "0-MEMOIRES/README.md",
-                "0-MEMOIRES/préférences/", "0-MEMOIRES/courrier/"):
+    for rel in ("PERSONNELS/profil-utilisateur.md", "MEMOIRES/README.md",
+                "MEMOIRES/préférences/", "MEMOIRES/courrier/"):
         chemin = coffre_parent / rel
         print("      %-9s: %s" % ("conservé" if chemin.exists() else "créé", rel))
     # La boîte, elle, est conditionnelle, et l'aperçu le dit : `_MAINTENANCE/` est
     # un marqueur de coffre (§7.1), l'ouvrir sous un dossier qui n'en sera pas un
     # le ferait passer pour un coffre. Dans un dossier neutre, c'est la mémoire de
-    # ce passage qui l'y fait entrer — `0-PERSONNELS/` et `0-MEMOIRES/` sont des
+    # ce passage qui l'y fait entrer — `PERSONNELS/` et `MEMOIRES/` sont des
     # marqueurs —, et la boîte suit ; si cette mémoire est refusée, elle ne suit
     # pas. Annoncer « créé » tout court promettrait plus que l'installeur ne tient.
     boite = coffre_parent / "_MAINTENANCE" / "courrier"
@@ -398,9 +419,9 @@ def copier(racine: Path, cible: Path, emportes: list[Path]) -> None:
 #: coffre parent (§7.1). Un lien n'importe où sous l'une de ces racines ferait
 #: écrire — et lire — hors du coffre visé.
 DOSSIER_INDEX = "IA"
-#: Les deux noms d'un dossier de mémoire : `0-…` depuis la bascule, `-…` pour
-#: les coffres qui ne l'ont pas finie (§7.1).
-PREFIXES_DE_MEMOIRE = ("0-", "-")
+#: Les dossiers de mémoire du coffre parent (§7.1), sous leurs trois noms —
+#: canonique (`…`), `0-…` (depuis la bascule) et `-…` (coffres pas finis).
+ZONES_DE_MEMOIRE = frozenset(ALIAS_DES_ZONES.values())
 
 
 def dossiers_a_regenerer(racine: Path) -> list[Path]:
@@ -409,7 +430,7 @@ def dossiers_a_regenerer(racine: Path) -> list[Path]:
     parent = racine.parent
     if parent.is_dir():
         cibles += [parent / nom for nom in sorted(os.listdir(parent))
-                   if nom.startswith(PREFIXES_DE_MEMOIRE) and not nom.startswith(".")
+                   if nom_canonique(nom) in ZONES_DE_MEMOIRE and not nom.startswith(".")
                    and (parent / nom).is_dir()]
     return cibles
 
@@ -629,12 +650,12 @@ def ecrire_agents(coffre: Path) -> str:
 
 # Entrée des « Fichiers exclus » d'Obsidian : le `code/` de tout projet. Forme
 # regex entre barres obliques — la seule qui ait un sens sur le chemin complet
-# `0-PROJETS/<projet>/code/<…>`. Le joker au milieu d'un chemin
-# (`0-PROJETS/*/code`, essayé d'abord) n'est documenté nulle part, et la doc
+# `PROJETS/<projet>/code/<…>`. Le joker au milieu d'un chemin
+# (`PROJETS/*/code`, essayé d'abord) n'est documenté nulle part, et la doc
 # officielle d'Obsidian décrit l'effet du réglage sans en donner la syntaxe.
-MOTIF_CODE_OBSIDIAN = "/^0-PROJETS\\/[^\\/]+\\/code\\//"
+MOTIF_CODE_OBSIDIAN = "/^PROJETS\\/[^\\/]+\\/code\\//"
 # Motif écrit par la première version, retiré à la réinstallation.
-MOTIF_CODE_OBSIDIAN_ANCIEN = "0-PROJETS/*/code"
+MOTIF_CODE_OBSIDIAN_ANCIEN = "PROJETS/*/code"
 
 
 def exclure_code_d_obsidian(coffre: Path) -> None:
@@ -646,7 +667,7 @@ def exclure_code_d_obsidian(coffre: Path) -> None:
     suggestions de liens (§7.3) — c'est ce que promet le réglage « Fichiers
     exclus » (aide officielle Obsidian). Obsidian le range dans
     `.obsidian/app.json`, clé `userIgnoreFilters`. On ne crée rien sans coffre
-    Obsidian, on ne touche à rien si le parent ne porte pas de `0-PROJETS/` (il
+    Obsidian, on ne touche à rien si le parent ne porte pas de `PROJETS/` (il
     n'y a alors rien à exclure), on ne suit jamais un lien symbolique, et une
     configuration illisible ou d'un format inattendu est laissée telle quelle :
     un réglage d'éditeur ne doit pas faire tomber l'installation.
@@ -666,15 +687,19 @@ def exclure_code_d_obsidian(coffre: Path) -> None:
     garde son mode s'il existait déjà.
     """
     parent = coffre.parent
-    projets = parent / "0-PROJETS"
-    if not projets.is_dir():
-        projets = parent / "-PROJETS"           # coffre d'avant la bascule (§7.1)
+    projets = None
+    for nom in ("PROJETS", "0-PROJETS", "-PROJETS"):
+        candidat = parent / nom
+        if candidat.is_dir():
+            projets = candidat
+            break
     dossier = parent / ".obsidian"
     if not dossier.is_dir():
         return
-    if not projets.is_dir():
-        print("pas de 0-PROJETS/ : exclusion Obsidian non posée, relancer "
-              "l'installeur après le premier projet.")
+    if projets is None:
+        print("pas de PROJETS/ (ni 0-PROJETS/, ni -PROJETS/) : exclusion "
+              "Obsidian non posée, relancer l'installeur après le premier "
+              "projet.")
         return
     config = dossier / "app.json"
     if MOD.sous_un_lien(parent, config) is not None:
@@ -731,7 +756,7 @@ def exclure_code_d_obsidian(coffre: Path) -> None:
     print("  + Fichiers exclus d'Obsidian : `%s` dans %s."
           % (MOTIF_CODE_OBSIDIAN, config))
     print("    Vérification manuelle à faire une fois : poser un fichier sous")
-    print("    `0-PROJETS/<projet>/code/`, puis chercher son nom dans Obsidian ;")
+    print("    `PROJETS/<projet>/code/`, puis chercher son nom dans Obsidian ;")
     print("    s'il n'apparaît ni dans la recherche, ni dans le graphe, ni dans")
     print("    les suggestions de liens, le motif agit comme voulu.")
 
@@ -885,12 +910,12 @@ def poser_crochets_depot(coffre: Path, produit: Path) -> None:
 
 
 def preparer_memoire_du_coffre(produit: Path) -> None:
-    """Pose la mémoire du coffre parent : `0-PERSONNELS/` et `0-MEMOIRES/` (§7.1).
+    """Pose la mémoire du coffre parent : `PERSONNELS/` et `MEMOIRES/` (§7.1).
 
-    `0-PERSONNELS/` reçoit le profil, `0-MEMOIRES/` son README : il explique les
+    `PERSONNELS/` reçoit le profil, `MEMOIRES/` son README : il explique les
     deux mémoires qu'il porte — celle des agents, vivante (`préférences/`,
     `<nom-agent>/expériences/`, `courrier/`), et les chantiers clos, gelés.
-    `0-MEMOIRES/préférences/` et `0-MEMOIRES/courrier/` sont posés même vides
+    `MEMOIRES/préférences/` et `MEMOIRES/courrier/` sont posés même vides
     (§6, annexe `contrat-courrier.md`) ; `<nom-agent>/expériences/` naît à la
     première leçon.
 
@@ -899,7 +924,7 @@ def preparer_memoire_du_coffre(produit: Path) -> None:
     marqueur (§7.1), et l'ouvrir ailleurs ferait croire à un coffre. L'ordre
     compte pour le parcours documenté — dossier vide, un seul `--appliquer` : la
     reconnaissance faite avant ce passage ne trouve aucun marqueur, mais les
-    `0-PERSONNELS/` et `0-MEMOIRES/` que ce passage vient d'écrire en sont : le
+    `PERSONNELS/` et `MEMOIRES/` que ce passage vient d'écrire en sont : le
     dossier est un coffre à la sortie, et la boîte y a sa place. Reconnaître une
     fois pour toutes au début la ferait naître au deuxième passage seulement.
 
@@ -938,25 +963,41 @@ def main() -> int:
         description="Installe OBSIA en ne retenant que les modules utiles.")
     ap.add_argument("--racine", type=Path, default=RACINE_DEFAUT,
                     help="racine du coffre source (défaut : parent de ce script)")
-    ap.add_argument("--sonder", action="store_true",
-                    help="affiche la détection et le verdict des sondes, n'écrit rien")
+    selection = ap.add_mutually_exclusive_group()
+    selection.add_argument("--sonder", action="store_true",
+                           help="affiche la détection et le verdict des sondes, "
+                                "n'écrit rien ; avec --json, sort une ligne JSON")
+    selection.add_argument("--modules", metavar="a,b,c",
+                           help="sélection explicite, sans question")
+    selection.add_argument("--rejouer", action="store_true",
+                           help="reprend la sélection d'obsia.local.yml")
+    selection.add_argument("--tout", action="store_true",
+                           help="retient tout le catalogue et supprime le profil")
     ap.add_argument("--installer", type=Path, metavar="CIBLE",
                     help="mode copie : n'écrit dans CIBLE que les modules "
                          "retenus ; l'AGENTS.md, lui, va dans CIBLE/.. — un cran "
                          "au-dessus de la cible, là où Codex le lit")
-    ap.add_argument("--modules", metavar="a,b,c",
-                    help="sélection explicite, sans question")
-    ap.add_argument("--rejouer", action="store_true",
-                    help="reprend la sélection d'obsia.local.yml")
-    ap.add_argument("--tout", action="store_true",
-                    help="retient tout le catalogue et supprime le profil")
     ap.add_argument("--appliquer", action="store_true",
                     help="exécute ; sans lui, l'installeur n'affiche qu'un aperçu")
+    ap.add_argument("--json", action="store_true",
+                    help="avec --sonder, sort le verdict en une ligne JSON "
+                         "(schema_version, systeme, modules) sur stdout")
     ap.add_argument("--agents", action="store_true",
                     help="rafraîchit seulement l'AGENTS.md du coffre parent, puis "
                          "s'arrête — c'est ce que le crochet post-merge demande "
                          "après tout amendement du §4")
     args = ap.parse_args()
+
+    # --json n'a de sens que sur la sortie machine de --sonder ; sans lui,
+    # rien à sérialiser. --sonder sonde la machine et n'écrit rien : l'associer
+    # à --appliquer, --installer ou --agents (qui, lui, réécrit l'AGENTS.md)
+    # serait un « succès avec rien fait » muet, ou pire : une écriture suivie
+    # d'un stdout sans JSON alors que le code de sortie dit succès.
+    if args.json and not args.sonder:
+        ap.error("--json n'a de sens qu'avec --sonder")
+    if args.sonder and (args.appliquer or args.installer or args.agents):
+        ap.error("--sonder sonde la machine et n'écrit rien : "
+                 "incompatible avec --appliquer, --installer et --agents")
 
     # Un amendement du §4 change le prompt engendré, donc l'AGENTS.md lu par
     # l'agent : le rafraîchir sans rejouer l'installation entière. Le crochet
@@ -978,17 +1019,35 @@ def main() -> int:
         return 1
 
     systeme = MOD.detecter_systeme(racine)
-    afficher_systeme(systeme)
 
     if args.sonder:
-        titre("Verdict des sondes")
-        for m in modules:
-            print("  %-18s %s" % (m["name"],
-                                  "essentiel" if m.get("essentiel")
-                                  else etat_sonde(MOD.sonder(m, racine))))
-        print("\nRien n'a été écrit. Pour installer : "
-              "python3 scripts/installer.py --appliquer")
+        if args.json:
+            # Une ligne, une seule, rien d'autre sur stdout : la machine en
+            # amont (formulaire web, orchestration) lit ce JSON tel quel. Toute
+            # erreur est remontée plus haut par ap.error(), stdout reste vide.
+            print(json.dumps({
+                "schema_version": SCHEMA_SONDAGE,
+                "systeme": systeme,
+                "modules": [
+                    {"name": m["name"],
+                     "essentiel": bool(m.get("essentiel")),
+                     "requiert": normaliser_requiert(m.get("requiert")),
+                     "verdict": MOD.sonder(m, racine)}
+                    for m in modules
+                ],
+            }, ensure_ascii=True))
+        else:
+            afficher_systeme(systeme)
+            titre("Verdict des sondes")
+            for m in modules:
+                print("  %-18s %s" % (m["name"],
+                                      "essentiel" if m.get("essentiel")
+                                      else etat_sonde(MOD.sonder(m, racine))))
+            print("\nRien n'a été écrit. Pour installer : "
+                  "python3 scripts/installer.py --appliquer")
         return 0
+
+    afficher_systeme(systeme)
 
     # ------------------------------------------------------------- sélection
     mode = "copie" if args.installer else "en-place"
@@ -1093,7 +1152,7 @@ def main() -> int:
 
     # Le dépôt de données du coffre parent, puis la mémoire qu'il suivra (§7.1).
     # Dans cet ordre : le coffre est reconnu tel qu'il est, avant que
-    # `0-PERSONNELS/` et `0-MEMOIRES/` n'apparaissent sous lui. Rien n'est écrasé
+    # `PERSONNELS/` et `MEMOIRES/` n'apparaissent sous lui. Rien n'est écrasé
     # — la liste blanche surtout pas.
     preparer_depot_de_donnees(coffre, racine)
     preparer_memoire_du_coffre(coffre)

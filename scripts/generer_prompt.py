@@ -129,7 +129,7 @@ def regle_des_secrets(racine: Path = RACINE_DEFAUT) -> str:
 
 #: Ce qui introduit un chemin dans une phrase : le début de la ligne, ou un
 #: séparateur. Un `/` collé à autre chose est le plus souvent du texte : `>` d'un
-#: espace réservé (``0-PROJETS/<projet>/code/``), lettre d'un chemin relatif
+#: espace réservé (``PROJETS/<projet>/code/``), lettre d'un chemin relatif
 #: (`IA/skills/`), barre d'une adresse (`https://…`).
 _INTRODUCTEUR = r"(?:^|(?<=[\s(\[{`'\"=:,]))"
 
@@ -273,7 +273,7 @@ def construire_prompt(agents: list[dict], skills: list[dict],
     # §7.1 : deux racines distinctes — le coffre, où vit la mémoire, et le dépôt
     # OBSIA, où vivent les agents, les skills et le contrat. Les nommer toutes les
     # deux : un en-tête qui donnait le dépôt pour « racine du coffre » a fait
-    # écrire un `0-SAVOIRS/` dans le dépôt de code, sous Goose et DeepSeek Harness.
+    # écrire un `SAVOIRS/` dans le dépôt de code, sous Goose et DeepSeek Harness.
     #
     # Les nommer sans aucun chemin absolu : l'AGENTS.md est synchronisé
     # (Syncthing) entre des postes où le coffre n'a ni le même chemin ni le même

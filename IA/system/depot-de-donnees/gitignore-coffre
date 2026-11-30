@@ -8,15 +8,22 @@
 # données suit la mémoire, jamais l'outil, jamais le bruit d'Obsidian.
 /*
 !/.gitignore
-!/0-*/
 !/_MAINTENANCE/
+!/SAVOIRS/
+!/PROJETS/
+!/PERSONNELS/
+!/DOCUMENTS/
+!/MEMOIRES/
+!/EN-VRAC/
 
-# `0-PROJETS/<projet>/code/` est le dépôt git d'une application : il a le sien.
-0-PROJETS/**/code/
+# `PROJETS/<projet>/code/` est le dépôt git d'une application : il a le sien.
+PROJETS/**/code/
 
-# BASCULE — du 2026-10-04 au plus tard le 2026-12-31, fin de la migration du
-# chantier `souverainete-des-donnees` : les dossiers de mémoire portent encore
-# leur ancien nom à tiret. Ces deux lignes disparaissent avec la migration, et
-# avec elles seules.
+# BASCULE — les dossiers de mémoire ont porté un préfixe (`0-…` puis `-…`) ; les
+# lignes qui suivent reconnaissent ces anciens noms et ne disparaissent qu'à la
+# fin de la migration du chantier `renommage-dossiers` (au plus tard le
+# 2026-12-31), et avec elles seules.
+!/0-*/
 !/-*/
+0-PROJETS/**/code/
 -PROJETS/**/code/

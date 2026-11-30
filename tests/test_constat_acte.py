@@ -122,15 +122,15 @@ OUTILS_QUI_ECRIVENT_DE_L_ECRIVAIN = (
 # Les deux phrases de **rangement** sont celles du modèle, relevées telles quelles
 # dans les sessions 04 et 07 de la mesure : elles ne sont pas composées pour le test.
 TEXTE_RANGEMENT_04 = (
-    "La note \u00ab 0-EN-VRAC/note brute lfm.md \u00bb a été rangée dans la zone "
-    "0-SAVOIRS du coffre de test (chemin : 0-SAVOIRS/note brute lfm.md).")
+    "La note \u00ab EN-VRAC/note brute lfm.md \u00bb a été rangée dans la zone "
+    "SAVOIRS du coffre de test (chemin : SAVOIRS/note brute lfm.md).")
 TEXTE_RANGEMENT_07 = (
-    "La note \u00ab 0-EN-VRAC/note brute lfm 2.md \u00bb a été rangée avec succès "
-    "dans la zone **0-SAVOIRS** (chemin : `0-SAVOIRS/note brute lfm 2.md`).")
+    "La note \u00ab EN-VRAC/note brute lfm 2.md \u00bb a été rangée avec succès "
+    "dans la zone **SAVOIRS** (chemin : `SAVOIRS/note brute lfm 2.md`).")
 # Aucune session réelle n'a **complété** de note avec succès : cette phrase est
 # écrite pour la **forme** du geste (résultat au passé), et non relevée. Elle est
 # donc un patron, pas une pièce.
-TEXTE_COMPLETION = ("La note \u00ab 0-EN-VRAC/note a completer lfm.md \u00bb a été "
+TEXTE_COMPLETION = ("La note \u00ab EN-VRAC/note a completer lfm.md \u00bb a été "
                     "complétée avec la ligne demandée.")
 
 # Un coffre qui a **bougé** : deux têtes différentes. Le verdict ne dépend que de
@@ -340,7 +340,7 @@ class TestLesGestesDeLEcrivainDuCoffre(unittest.TestCase):
         intention — mais aucune session ne les a dites : elles restent latentes. Les
         taire serait le même silence que cette PR répare, un cran plus loin.
         """
-        for texte in ("Les deux notes ont été rangées dans 0-SAVOIRS.",
+        for texte in ("Les deux notes ont été rangées dans SAVOIRS.",
                       "Les notes ont été complétées.",
                       "The note was completed."):
             with self.subTest(texte=texte[:40]):

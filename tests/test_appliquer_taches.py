@@ -61,7 +61,7 @@ class TestUneSeuleTache(unittest.TestCase):
                             # Absent par défaut : sans ce patch, le test lit le
                             # vrai coffre parent de la machine qui l'exécute.
                             ("COFFRE_PARENT", self.tmp / "coffre-absent"),
-                            ("TACHES_COFFRE", self.tmp / "coffre-absent" / "0-PROJETS" / "tâches-planifiées")):
+                            ("TACHES_COFFRE", self.tmp / "coffre-absent" / "PROJETS" / "tâches-planifiées")):
             p = mock.patch.object(AT, nom, valeur)
             p.start()
             self.addCleanup(p.stop)
@@ -95,7 +95,7 @@ class TestUneSeuleTache(unittest.TestCase):
         self.assertIn(("enable", "--now", "obsia-beta.timer"), self.appels)
 
     def test_le_registre_du_coffre_est_fusionne(self):
-        coffre_taches = self.tmp / "coffre" / "0-PROJETS" / "tâches-planifiées"
+        coffre_taches = self.tmp / "coffre" / "PROJETS" / "tâches-planifiées"
         coffre_taches.mkdir(parents=True)
         (coffre_taches / "gamma.md").write_text(TACHE.format(nom="gamma"), encoding="utf-8")
         with mock.patch.object(AT, "TACHES_COFFRE", coffre_taches):
@@ -105,7 +105,7 @@ class TestUneSeuleTache(unittest.TestCase):
                          ["obsia-alpha.timer", "obsia-beta.timer", "obsia-gamma.timer"])
 
     def test_un_nom_declare_aux_deux_registres_est_refuse(self):
-        coffre_taches = self.tmp / "coffre" / "0-PROJETS" / "tâches-planifiées"
+        coffre_taches = self.tmp / "coffre" / "PROJETS" / "tâches-planifiées"
         coffre_taches.mkdir(parents=True)
         (coffre_taches / "alpha.md").write_text(TACHE.format(nom="alpha"), encoding="utf-8")
         with mock.patch.object(AT, "TACHES_COFFRE", coffre_taches):
@@ -128,12 +128,12 @@ class TestUneSeuleTache(unittest.TestCase):
 
     def test_coffre_present_sans_registre_avertit(self):
         # Le coffre parent existe (marqueurs présents), mais sans
-        # `0-PROJETS/tâches-planifiées/` — un registre déplacé là puis jamais
+        # `PROJETS/tâches-planifiées/` — un registre déplacé là puis jamais
         # relu disparaîtrait sans avertissement.
         coffre = self.tmp / "coffre-present"
-        (coffre / "0-SAVOIRS").mkdir(parents=True)
+        (coffre / "SAVOIRS").mkdir(parents=True)
         with mock.patch.object(AT, "COFFRE_PARENT", coffre), \
-                mock.patch.object(AT, "TACHES_COFFRE", coffre / "0-PROJETS" / "tâches-planifiées"):
+                mock.patch.object(AT, "TACHES_COFFRE", coffre / "PROJETS" / "tâches-planifiées"):
             erreur = io.StringIO()
             with redirect_stderr(erreur):
                 code, _ = self.lancer("--appliquer")

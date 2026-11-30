@@ -57,8 +57,8 @@ class TestLeMotifLaissePasser(unittest.TestCase):
             self.assertIsNone(CHEMIN_ABSOLU.search(texte), texte)
 
     def test_un_chemin_relatif_du_coffre(self):
-        for texte in ("IA/skills/", "0-SAVOIRS/", "`IA/system/VAULT-CONTRACT.md`",
-                      "0-PROJETS/<projet>/code/"):
+        for texte in ("IA/skills/", "SAVOIRS/", "`IA/system/VAULT-CONTRACT.md`",
+                      "PROJETS/<projet>/code/"):
             self.assertIsNone(CHEMIN_ABSOLU.search(texte), texte)
 
     def test_le_repere_du_sous_dossier(self):

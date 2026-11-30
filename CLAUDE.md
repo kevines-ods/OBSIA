@@ -2,7 +2,7 @@
 
 Ce dépôt est l'outil OBSIA : agents, skills, tâches planifiées et scripts y
 vivent comme fichiers Markdown. La mémoire, elle, vit dans le coffre parent
-(`Mon coffre/`), sous `0-PROJETS/`, `0-SAVOIRS/`, `0-PERSONNELS/`… (§6, §7.1).
+(`Mon coffre/`), sous `PROJETS/`, `SAVOIRS/`, `PERSONNELS/`… (§6, §7.1).
 Applique le contrat et l'index des agents ci-dessous à chaque demande, en plus de ton
 comportement habituel de Claude Code.
 

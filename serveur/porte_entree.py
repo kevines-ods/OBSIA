@@ -18,7 +18,7 @@ qu'un contrôle n'est pas satisfait :
 4. ``dépôt imbriqué`` — aucune part de la zone n'est un ``code/``, un
    ``node_modules/`` ou un dossier caché (§7.3) ;
 5. ``mémoire gelée`` — la destination ne tombe pas dans un chantier clos de
-   ``0-MEMOIRES/`` (§6) ;
+   ``MEMOIRES/`` (§6) ;
 6. ``zone du contrat`` — le §7.3 ouvre bien cette destination à cet **auteur**,
    pour cette **nature**. Sans auteur — ou sans coffre, pour lire le gel — la
    porte refuse : elle ne devine pas un « tout est ouvert » ;
@@ -40,7 +40,7 @@ qu'un contrôle n'est pas satisfait :
 15. ``tags du vocabulaire`` — chaque tag vient du registre (§7.5).
 
 Un acte peut aussi partir d'une note **déjà présente** (``source``) : ``ranger`` la
-déplace d'``0-EN-VRAC/`` vers sa zone, ``compléter`` la reprend **sur place**. Le
+déplace d'``EN-VRAC/`` vers sa zone, ``compléter`` la reprend **sur place**. Le
 nom n'est alors plus dérivé d'un sujet — c'est celui du fichier présent — et la
 porte refuse tout autre nom que le sien. Les **deux** chemins sont jugés : la
 source (``la note visée n'est pas là``, ``le vrac seul est une source``, ``le
@@ -121,7 +121,7 @@ class Candidat(NamedTuple):
     nom, comme pour une note ordinaire.
 
     ``source`` nomme le chemin, **relatif au coffre**, d'une note déjà présente :
-    ``ranger`` en déplace une d'``0-EN-VRAC/``, ``compléter`` reprend la sienne
+    ``ranger`` en déplace une d'``EN-VRAC/``, ``compléter`` reprend la sienne
     **sur place** (§7.4). Le nom reste alors celui du fichier — ``nom`` doit être
     exactement le sien, et la porte refuse un autre nom. ``avant`` porte le texte
     que la note portait **déjà** : ``None`` — le défaut — dit « pas donné », et la
@@ -308,7 +308,7 @@ def _refus_imbrique(zone: str):
 def _dossier_du_carnet(zone: str):
     """Le dossier d'un ``…/carnets`` — celui que **la zone** nomme, pas l'appelant.
 
-    ``0-PROJETS/obsia/carnets`` → ``obsia`` ; ``0-PROJETS/obsia/<chantier>/carnets``
+    ``PROJETS/obsia/carnets`` → ``obsia`` ; ``PROJETS/obsia/<chantier>/carnets``
     → ``<chantier>``. C'est la zone qui dit l'orthographe du dossier — le coffre
     peut porter ``Homelab`` — et c'est d'elle que la porte recalcule le nom d'un
     carnet quand un candidat en apporte un. Rend ``None`` hors d'un ``carnets/`` :
@@ -430,7 +430,7 @@ def _refus_matrice(zone: str, nom: str, candidat: Candidat, contexte: Contexte):
     La porte refuse une zone hors matrice, même fournie par l'appelant, et
     surtout un auteur que la règle ne nomme pas — une note « — vision » au
     visionnaire, les ``expériences/`` à l'agent dont le dossier porte le nom, et la
-    **note de référence** de ``0-PERSONNELS/`` à l'agent que son champ ``auteur:``
+    **note de référence** de ``PERSONNELS/`` à l'agent que son champ ``auteur:``
     nomme. Ce dernier ne se lit pas dans le chemin : la porte passe donc au moteur
     le texte **proposé** et le texte **déjà écrit**, pour qu'il exige le même nom
     dans les deux. La **nature** compte autant que l'auteur : une note neuve dans
@@ -465,7 +465,7 @@ def _refus_matrice(zone: str, nom: str, candidat: Candidat, contexte: Contexte):
 def _refus_gele(zone: str, nom: str, contexte: Contexte):
     """La destination tombe-t-elle dans une mémoire gelée du coffre ?
 
-    La règle vient du moteur partagé : un chantier clos de ``0-MEMOIRES/`` ne
+    La règle vient du moteur partagé : un chantier clos de ``MEMOIRES/`` ne
     s'écrit plus (§6), quand les préférences et les ``expériences/`` d'un agent
     restent vivantes.
 
@@ -665,7 +665,7 @@ def _refus_de_la_source(candidat: Candidat, contexte: Contexte):
     """Le chemin **source** qu'apporte l'acte est-il celui qu'il dit ? (§7.4)
 
     Un acte peut partir d'une note **déjà présente** : ``ranger`` en déplace une
-    d'``0-EN-VRAC/``, ``compléter`` reprend la sienne **sur place**. Alors le nom
+    d'``EN-VRAC/``, ``compléter`` reprend la sienne **sur place**. Alors le nom
     n'est plus dérivé d'un sujet — c'est celui du fichier — et la porte refuse tout
     autre nom que le sien : le §6 reste une porte, même quand l'acte cite un chemin.
 

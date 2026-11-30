@@ -48,17 +48,14 @@ def contenu_agents(prompt: str) -> str:
 
 def est_un_coffre_parent(chemin: Path) -> bool:
     """Vrai si `chemin` porte un marqueur de coffre (§7.1) — `.obsidian/`,
-    `_MAINTENANCE/`, une zone `0-…` ou son ancien nom `-…`.
+    `_MAINTENANCE/`, une zone — sous son nom (`SAVOIRS/`, …), `0-…` ou son
+    ancien nom `-…`.
 
     La mémoire s'installe là, et nulle part ailleurs : un clone de
     développement n'a pas de coffre parent autour de lui, et l'installeur ne
     doit pas y faire naître un dépôt git.
     """
-    try:
-        noms = set(os.listdir(chemin))
-    except OSError:
-        return False
-    return bool(noms & set(MOD.MARQUEURS_COFFRE))
+    return MOD.porte_les_marques_de_coffre(chemin)
 
 
 def depot_reel(source: Path) -> Path:

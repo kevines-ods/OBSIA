@@ -48,7 +48,7 @@ SUJETS = (
     "Homelab — vision",
     "Déjà-vu",
     "Noël",
-    "0-EN-VRAC",
+    "EN-VRAC",
     "Points de suspension…",
     "Réseau vlan",
     "Straße",

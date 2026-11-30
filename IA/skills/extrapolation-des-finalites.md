@@ -40,10 +40,10 @@ impossibles.
 ## La note — `<projet> — vision.md`
 
 Elle vit à la racine du dossier du projet, dans le coffre parent :
-`Mon coffre/0-PROJETS/<projet>/` (§7.1), pour un projet du coffre comme pour un
+`Mon coffre/PROJETS/<projet>/` (§7.1), pour un projet du coffre comme pour un
 projet de l'utilisateur. La vision **ne s'archive pas** : à la clôture d'un
-chantier, seul le dossier du chantier passe dans `0-MEMOIRES/`, la vision reste
-dans `0-PROJETS/` (§6). Un chantier n'en a pas.
+chantier, seul le dossier du chantier passe dans `MEMOIRES/`, la vision reste
+dans `PROJETS/` (§6). Un chantier n'en a pas.
 
 ```markdown
 ---

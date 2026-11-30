@@ -30,7 +30,7 @@ coffre en produit — sept en six mois. Plus fréquent, la tâche tournerait à
 vide ; plus rare, les revues échues s'empileraient.
 
 `exécutant: local` : elle lit les leçons du coffre parent
-(`Mon coffre/0-MEMOIRES/*/expériences/`) et écrit des patchs dans un clone du
+(`Mon coffre/MEMOIRES/*/expériences/`) et écrit des patchs dans un clone du
 dépôt produit. Un planificateur distant n'aurait rien sous la main.
 
 Activée le 2026-09-26 sur décision de l'utilisateur, **avant** que le skill
@@ -82,7 +82,7 @@ inventer est le seul vrai échec possible ici.
 
 **Rapport.** Quatre points : les revues statuées et comment, la leçon compilée
 et vers quel skill, ce qui reste en attente et pourquoi, et **l'état du stock** —
-combien de leçons jamais examinées dans `0-MEMOIRES/*/expériences/` (celles
+combien de leçons jamais examinées dans `MEMOIRES/*/expériences/` (celles
 qui ne figurent pas au registre), et l'âge de la plus ancienne. Sans compteur,
 « une par mois » ne draine rien : le flux d'entrée qui dépasse le rythme se
 voit ici, avant de se sentir.

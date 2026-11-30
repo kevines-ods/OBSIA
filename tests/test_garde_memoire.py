@@ -3,7 +3,7 @@
 
 La mémoire a quitté le dépôt produit. Ce qui doit être prouvé, c'est que la
 garde **refuse** les trois formes revenues : l'ancien `mémoire/`, une zone de
-coffre `0-…/`, et son ancien nom `-…/` (tolérance de bascule). Et qu'elle laisse
+coffre `…/`, `0-…/` et `-…/` (tolérance de bascule). Et qu'elle laisse
 passer le reste — un fichier de `IA/`, une suppression (par laquelle passera la
 migration), l'ancienne archive figée.
 
@@ -62,8 +62,8 @@ class GardeMemoire(unittest.TestCase):
         self.assertTrue(self.refus("mémoire/notes.md"))
 
     def test_une_zone_de_coffre_est_refusee(self):
-        self.ecrire("0-PROJETS/un-projet/carnets/carnet.md")
-        self.assertTrue(self.refus("0-PROJETS/un-projet/carnets/carnet.md"))
+        self.ecrire("PROJETS/un-projet/carnets/carnet.md")
+        self.assertTrue(self.refus("PROJETS/un-projet/carnets/carnet.md"))
 
     def test_l_ancien_nom_de_zone_est_refuse(self):
         self.ecrire("-SAVOIRS/note.md")
@@ -83,7 +83,7 @@ class GardeMemoire(unittest.TestCase):
         self.assertFalse(self.refus(".archive/mémoire/vieux.md"))
 
     def test_un_fichier_a_plat_prefixe_0_n_est_pas_une_zone(self):
-        """Une zone est un dossier : `0-note.md` n'est pas `0-PROJETS/`."""
+        """Une zone est un dossier : `0-note.md` n'est pas `PROJETS/`."""
         self.ecrire("0-note.md")
         self.assertFalse(self.refus("0-note.md"))
 

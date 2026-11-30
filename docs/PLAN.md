@@ -126,11 +126,11 @@ avant la phase 6.
       P3 étend le port d'un champ **`auteur`** (agent déclaré) et encode la
       matrice dans le **moteur partagé** comme exécution du contrat — les noms du
       §7.1/§7.3 sont des noms du **contrat**, pas d'un harnais ni d'un coffre
-      particulier. La matrice : `0-EN-VRAC/` + son classement ;
-      `0-PROJETS/<projet>/` carnets · documents · résumé ; ` — vision` **réservé
-      au visionnaire** ; `0-SAVOIRS/` compléter sans changer le sens ;
-      `0-DOCUMENTS/` et `0-PERSONNELS/` **dépôt d'une note classée seulement** ;
-      `profil-utilisateur` ; `préférences` ; `0-MEMOIRES/<agent>/expériences/` au
+      particulier. La matrice : `EN-VRAC/` + son classement ;
+      `PROJETS/<projet>/` carnets · documents · résumé ; ` — vision` **réservé
+      au visionnaire** ; `SAVOIRS/` compléter sans changer le sens ;
+      `DOCUMENTS/` et `PERSONNELS/` **dépôt d'une note classée seulement** ;
+      `profil-utilisateur` ; `préférences` ; `MEMOIRES/<agent>/expériences/` au
       **seul agent nommé**. `_MAINTENANCE/` est **ouvert à tous** : c'est la
       maintenance du coffre — aperçus et actions du §7.4, registre
       `notes_remplies.md` ; **tout autre dossier est refusé**, et une mémoire
@@ -207,7 +207,7 @@ l'**acte suivant remonte à l'agent**, à charge pour lui de le consigner à son
 Elle corrige aussi une omission du plan, exigée par la note `— vision` : la
 **tenue au fil de l'eau d'un carnet existant** — une étape s'ajoute à un carnet
 en cours **sans le réécrire**. La complétion, jusqu'ici bornée aux notes brutes et
-à `0-SAVOIRS/`, s'ouvre au carnet ; elle est livrée ici parce qu'elle touche le
+à `SAVOIRS/`, s'ouvre au carnet ; elle est livrée ici parce qu'elle touche le
 même geste que la sûreté d'écriture.
 
 **Coffre de travail** : le **coffre de test** seulement — jamais le coffre réel

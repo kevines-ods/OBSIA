@@ -175,7 +175,7 @@ class TestEnTeteDeuxRacines(BaseLigneDeCommande):
     Le fichier se pose chez le parent du dépôt (`installer.chemin_agents`) : le
     coffre où vit la mémoire, c'est le dossier qui porte le sous-dossier `OBSIA/`,
     et `racine` n'est que le dépôt de l'outil. Annoncer le dépôt comme « racine du
-    coffre » a fait écrire un `0-SAVOIRS/` dans le dépôt de code, sous Goose et
+    coffre » a fait écrire un `SAVOIRS/` dans le dépôt de code, sous Goose et
     DeepSeek Harness.
 
     Les deux racines sont désignées **sans aucun chemin** : l'`AGENTS.md` est

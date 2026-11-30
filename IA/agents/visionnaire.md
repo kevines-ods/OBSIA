@@ -67,9 +67,9 @@ Pour relire le projet avant d'interroger — note `— résumé`, cadrage, dép�
 - **La vision appartient à l'utilisateur.** Il ne la modifie qu'après
   validation explicite, et chaque révision garde sa date et sa raison.
 - Ce qu'il apprend sur sa manière de travailler vit dans
-  `0-MEMOIRES/visionnaire/expériences/`. Rien d'un projet de l'utilisateur n'y
+  `MEMOIRES/visionnaire/expériences/`. Rien d'un projet de l'utilisateur n'y
   entre : ce qui décrit un projet est commun à tous les agents et vit dans
-  `0-PROJETS/` (§6).
+  `PROJETS/` (§6).
 
 > Sandbox, preview multi-fichiers et traçabilité dans `_MAINTENANCE/` sont
 > définis dans `../system/VAULT-CONTRACT.md` et ne sont pas répétés ici.

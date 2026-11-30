@@ -12,7 +12,9 @@ read_only: false
 
 > **Adaptation.** Fusionne `/branche` et `/livre` de
 > `naiersaidane/claude-mastery` (MIT) en une seule procédure, alignée sur le
-> §3 du contrat : toute modification d'un dépôt passe par un patch revu.
+> §3 du contrat : toute modification d'un dépôt passe par un patch revu. Le tri
+> asymétrique des constats vient des consignes de revue
+> d'`alibaba/open-code-review` (Apache-2.0).
 
 Une tranche finie qu'on ne livre pas n'existe pas. Trois tranches livrées
 ensemble ne se revoient plus : la revue devient un survol.
@@ -94,9 +96,37 @@ l'agent `contradicteur`, en lecture seule, et **dans une session neuve**.
 Relire son propre diff dans la conversation qui l'a produit ne réfute rien ;
 ça valide ses propres conclusions. Proposer la relecture, ne pas la simuler.
 
+**Un gros diff se relit par lots.** Au-delà d'une quinzaine de fichiers du diff
+(générés exclus), la relecture se demande en lots : un par dossier ou par
+couche, chacun avec les mêmes consignes, puis un lot **transverse** qui ne
+relit que les contrats entre lots (une signature changée, un appelant oublié).
+Sa fiche ne donne au contradicteur aucun outil de délégation : c'est l'auteur qui découpe et
+envoie les lots.
+
+**Trier les constats reçus.** La règle est asymétrique : un constat ne
+s'écarte que s'il est **prouvé faux** — par une lecture ou une mesure qu'on
+cite. « Je n'arrive pas à le reproduire », « peu probable », « ça me semble
+correct » ne sont pas des preuves. Garder un constat faux coûte quelques
+minutes ; en écarter un vrai le détruit en silence. Chaque constat finit donc
+dans l'une de trois cases, dites dans la PR :
+
+| Sort | Ce qu'il faut |
+| --- | --- |
+| **corrigé** | le correctif, dans cette PR |
+| **écarté** | la preuve qu'il est faux, citée |
+| **reporté** | vrai mais hors de la tranche (un durcissement, par exemple) : le dire, et l'inscrire dans `docs/DETTE.md` (`dette-technique`), son remboursement dans `docs/PLAN.md`. L'humain qui fusionne en décide |
+
+Le correctif poussé repasse chez le contradicteur, en session neuve, avec ses
+constats en main — le diff du correctif seul, et la preuve de chaque constat
+écarté — avant de cocher la case.
+
 Le modèle de PR (`.github/pull_request_template.md`) garde la trace de cette
-relecture : la ligne « Relecture : », pour le lien ou le résumé des constats,
-et la case « Relu par le contradicteur ». Le contrôle
+relecture : la ligne « Relecture : », qui résume les deux tours (constats et
+sort de chacun, puis la mention « contre-relecture faite », ou « aucun
+correctif » si le premier tour n'en a demandé aucun), et la case « Relu par le
+contradicteur ». Le contrôle lit la case et cherche la mention sur la ligne
+— c'est un signal, pas une preuve : il vérifie que la mention est écrite, pas
+qu'elle est vraie (« pas de contre-relecture faite » passerait). Le contrôle
 `scripts/verifier_relecture.py`, déclenché par
 `.github/workflows/relecture-adverse.yml`, vire au rouge tant qu'elle n'est pas
 cochée — un signal, pas un verrou : la fusion reste possible, et cocher la case
