@@ -6,11 +6,10 @@
 # parent et se versionne dans son propre dépôt de données (cf. §7.1), pas ici.
 # Le dépôt produit ne porte que l'outil.
 #
-# Trois formes sont visées : l'ancien `mémoire/`, et les zones de coffre `0-…/`
-# avec leur ancien nom `-…/` (tolérance de bascule du chantier
-# `souverainete-des-donnees`, à retirer au plus tard le 2026-12-31 — §11). Un
-# coffre posé à la racine du dépôt produit est le symptôme : les notes n'y sont
-# plus au bon endroit.
+# Quatre formes sont visées : l'ancien `mémoire/`, et les zones de coffre sous
+# leurs trois noms — `…/` (canonique), `0-…/` et `-…/` (tolérance de bascule,
+# à retirer au plus tard fin 2026 — §11). Un coffre posé à la racine du dépôt
+# produit est le symptôme : les notes n'y sont plus au bon endroit.
 #
 # Seules les entrées sont contrôlées : ajout, copie, modification, renommage
 # vers l'une de ces zones. La suppression reste permise — c'est par elle que
@@ -31,7 +30,7 @@ cd "$racine" || exit 0
 # (`"m\303\251moire/…"`) et le filtre ne reconnaîtrait plus `mémoire/`.
 entrees=$(git -c core.quotePath=false diff --cached --name-only --no-renames --diff-filter=ACMR)
 [ -z "$entrees" ] && exit 0
-zone=$(printf '%s\n' "$entrees" | grep -E '^(mémoire/|0-[^/]+/|-[^/]+/)')
+zone=$(printf '%s\n' "$entrees" | grep -E '^(mémoire/|0-[^/]+/|-[^/]+/|(PROJETS|PERSONNELS|DOCUMENTS|MEMOIRES|SAVOIRS|EN-VRAC)/)')
 [ -z "$zone" ] && exit 0
 
 printf '%s\n' "$zone" >&2

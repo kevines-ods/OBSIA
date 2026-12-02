@@ -8,7 +8,11 @@ une ligne « Relecture : » pour le lien ou le résumé des constats, et une cas
 « Relu par le contradicteur ».
 
 Ce script lit la description d'une PR sur l'entrée standard et sort en 1 tant
-que la case n'est pas cochée. C'est un **signal**, pas un verrou : rien ici
+que la case n'est pas cochée, ou que la ligne « Relecture : » ne nomme pas le
+second tour par la mention « contre-relecture faite », ou « aucun correctif » quand le
+premier tour n'en a demandé aucun (2026-11-26 — cocher après le seul premier
+tour passait au vert). C'est un signal faible : il vérifie qu'une déclaration
+du second tour est écrite, pas qu'elle est vraie. C'est un **signal**, pas un verrou : rien ici
 n'empêche la fusion. Cocher la case éteint le voyant, et l'événement `edited`
 relance le contrôle.
 
@@ -74,15 +78,61 @@ résumé des constats ; puis cocher la case : le contrôle repasse au vert.
 C'est un signal, pas un verrou : la fusion reste possible."""
 
 
-def relecture_declaree(texte: str) -> bool:
+# La ligne « Relecture : » du modèle, hors commentaire HTML (le gabarit y met
+# son aide). Elle doit nommer le second tour, ou dire qu'il n'y en avait pas.
+# La ligne peut être en gras ou en puce, et son résumé en puces juste dessous :
+# seules ces puces la prolongent, jamais la prose qui suivrait.
+LIGNE_RELECTURE = re.compile(
+    r"^[ \t]*(?:[-*+][ \t]+)?\*{0,2}Relecture[ \t]*:\*{0,2}(.*(?:\n[ \t]*(?:[-*+]|\d+[.)])[ \t]+.*)*)",
+    re.MULTILINE | re.IGNORECASE)
+COMMENTAIRE = re.compile(r"<!--.*?(-->|$)", re.DOTALL)
+# Une mention explicite et positive, rien d'autre (2026-11-26, après deux
+# tours de relecture adverse : deviner une négation dans une phrase libre
+# faisait des faux verts puis des faux rouges). C'est un signal faible : il
+# vérifie que la déclaration est écrite, pas qu'elle est vraie.
+SECOND_TOUR = re.compile(r"contre-relecture\s+faite|aucun\s+correctif", re.IGNORECASE)
+
+INVITATION_LIGNE = """La ligne « Relecture : » ne nomme pas le second tour.
+
+Elle résume les deux tours (§5 de IA/skills/livraison-git.md) : les constats
+et le sort de chacun, puis l'une de ces deux mentions, mot pour mot, hors
+commentaire : « contre-relecture faite », ou « aucun correctif » quand le
+premier tour n'en a demandé aucun. Une autre tournure ne compte pas.
+
+C'est un signal, pas un verrou : la fusion reste possible."""
+
+
+def case_cochee(texte: str) -> bool:
     """La description de la PR porte-t-elle la case cochée ?"""
     return CASE_COCHEE.search(texte or "") is not None
 
 
+def ligne_renseignee(texte: str) -> bool:
+    """La ligne « Relecture : » nomme-t-elle le second tour, sans le nier ?
+    Les commentaires HTML s'ôtent du corps entier d'abord : une déclaration
+    laissée en commentaire au-dessus de la ligne vivante ne compte pas."""
+    texte = (texte or "").replace("\r\n", "\n")
+    for m in LIGNE_RELECTURE.finditer(COMMENTAIRE.sub("", texte)):
+        if SECOND_TOUR.search(m.group(1)):
+            return True
+    return False
+
+
+def relecture_declaree(texte: str) -> bool:
+    """Case cochée, et ligne « Relecture : » qui nomme le second tour."""
+    return case_cochee(texte) and ligne_renseignee(texte)
+
+
 def main() -> int:
-    if relecture_declaree(sys.stdin.read()):
+    texte = sys.stdin.read()
+    if relecture_declaree(texte):
         print("Relecture adverse déclarée.")
         return 0
+    if case_cochee(texte):
+        print(INVITATION_LIGNE)
+        print("::error title=Relecture adverse incomplète::%s"
+              % INVITATION_LIGNE.splitlines()[0])
+        return 1
     constat = INVITATION.format(ligne=LIGNE_ATTENDUE, phrase=PHRASE)
     print(constat)
     # L'annotation se lit dans l'onglet « Checks » sans ouvrir le journal.

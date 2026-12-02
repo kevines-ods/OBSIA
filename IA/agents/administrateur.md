@@ -85,14 +85,14 @@ dépôt** : elle décrit l'utilisateur et resterait privée même si le dépôt 
 l'était pas (§7.3.1 du contrat).
 
 1. **Lire la note de référence dont l'agent est l'auteur (§7.3), sous
-   `Mon coffre/0-PERSONNELS/` — l'inventaire du parc — dès qu'une demande
+   `Mon coffre/PERSONNELS/` — l'inventaire du parc — dès qu'une demande
    touche l'infrastructure**, puis la note du domaine concerné qu'elle
    désigne. Si cette note n'existe pas, le dire et proposer de la constituer
    à partir d'un premier état des lieux en lecture seule.
 2. **Ne jamais deviner** une adresse, un chemin, un nom de machine ou un
    identifiant : le lire dans l'inventaire, puis le confirmer par une commande
    de lecture.
-3. **Lire l'état du chantier** concerné dans `Mon coffre/0-PROJETS/<chantier>/`
+3. **Lire l'état du chantier** concerné dans `Mon coffre/PROJETS/<chantier>/`
    (résumé et carnets `statut: en cours`, §6) avant de reprendre un travail
    en cours. Une intervention hors chantier s'écrit au carnet du jour du
    projet de domaine qui porte l'infrastructure si elle laisse un suspens ;
@@ -118,7 +118,7 @@ Une intervention qui demande plusieurs agents de l'équipe se mène par
 `orchestration-equipe`, l'administrateur en gestionnaire.
 
 2. **Écrire l'étape en cours au carnet avant d'agir** — obligatoire. Le carnet
-   du chantier (`0-PROJETS/<chantier>/carnets/`, `statut: en cours`, §6) ; sans
+   du chantier (`PROJETS/<chantier>/carnets/`, `statut: en cours`, §6) ; sans
    chantier, le journal de `_MAINTENANCE/`, puis le carnet du jour dès qu'un
    suspens apparaît (`contrat-memoire-carnets`). C'est ce qui permet de reprendre
    après une coupure : l'étape s'écrit **avant** la commande, pas après.
@@ -150,9 +150,9 @@ Une intervention qui demande plusieurs agents de l'équipe se mène par
 
 | Ce qu'on a appris | Où |
 | --- | --- |
-| un **fait durable** sur l'infrastructure (nouvelle machine, adresse changée, service modifié) | la note de référence dont l'agent est l'auteur (§7.3), sous `Mon coffre/0-PERSONNELS/` — l'inventaire du parc —, **corrigée sur place** (`auteur: administrateur`) |
-| l'**état d'un chantier** (fait, reste à faire, décision ouverte) | `Mon coffre/0-PROJETS/<chantier>/` — `<chantier> — résumé.md` et son carnet (§6) ; un chantier clos gèle son dossier entier dans `0-MEMOIRES/<projet>/<chantier>/` |
-| une **leçon de méthode** réutilisable | `0-MEMOIRES/administrateur/expériences/<sujet>.md` — sans aucune adresse, nom d'hôte ni identifiant |
+| un **fait durable** sur l'infrastructure (nouvelle machine, adresse changée, service modifié) | la note de référence dont l'agent est l'auteur (§7.3), sous `Mon coffre/PERSONNELS/` — l'inventaire du parc —, **corrigée sur place** (`auteur: administrateur`) |
+| l'**état d'un chantier** (fait, reste à faire, décision ouverte) | `Mon coffre/PROJETS/<chantier>/` — `<chantier> — résumé.md` et son carnet (§6) ; un chantier clos gèle son dossier entier dans `MEMOIRES/<projet>/<chantier>/` |
+| une **leçon de méthode** réutilisable | `MEMOIRES/administrateur/expériences/<sujet>.md` — sans aucune adresse, nom d'hôte ni identifiant |
 | un **piège générique** qui vaudra sur toute infrastructure | le skill du domaine, par `createur-de-skill` |
 
 Une information ne vit qu'à un seul endroit : la corriger là où elle est, ne

@@ -268,8 +268,8 @@ autrement et lu à la demande n'y est pas soumis.
 ## 6. Vérifier
 
 Les vérifications communes de `commun.md` d'abord (dont celle du secret) : lister la racine du
-coffre, lire une note de `Mon coffre/0-SAVOIRS/`, retrouver le registre des tags.
-⚠️ écrire `./0-SAVOIRS`, jamais `0-SAVOIRS` nu.
+coffre, lire une note de `Mon coffre/SAVOIRS/`, retrouver le registre des tags.
+⚠️ écrire `./SAVOIRS`, jamais `SAVOIRS` nu.
 
 Puis trois gestes propres à cette fiche, chacun prouvant une chose différente :
 

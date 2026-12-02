@@ -17,11 +17,11 @@ Deux objets, à ne jamais confondre :
 | | Où | Ce que c'est | Durée de vie |
 | --- | --- | --- | --- |
 | **la tâche générique** | `IA/tâches/<nom>.md` | l'intention : quoi, quand, pour quel agent | versionnée, suit le dépôt produit, patch revu |
-| **la tâche propre à cette installation** | `Mon coffre/0-PROJETS/tâches-planifiées/<nom>.md` | la même chose, pour une tâche qui sert ou nomme une machine du parc de l'utilisateur, ou n'a de sens que pour son mainteneur | versionnée, suit le dépôt de données du coffre, écriture directe tracée |
+| **la tâche propre à cette installation** | `Mon coffre/PROJETS/tâches-planifiées/<nom>.md` | la même chose, pour une tâche qui sert ou nomme une machine du parc de l'utilisateur, ou n'a de sens que pour son mainteneur | versionnée, suit le dépôt de données du coffre, écriture directe tracée |
 | **l'instance** | timer systemd, planificateur du harness… | ce qui déclenche réellement | jetable, propre à une machine |
 
 **Deux registres, un seul invariant.** `IA/tâches/` est publié avec le dépôt ;
-`Mon coffre/0-PROJETS/tâches-planifiées/` ne l'est jamais (`publier.py` n'atteint
+`Mon coffre/PROJETS/tâches-planifiées/` ne l'est jamais (`publier.py` n'atteint
 pas le coffre parent) — c'est pourquoi une tâche propre à cette installation va
 là, jamais dans le dépôt produit (garde-fous ci-dessous). Chacun
 fait foi pour ses propres tâches ; aucun nom ne se déclare aux deux endroits à
@@ -67,7 +67,7 @@ python3 IA/skills/cron/scripts/appliquer_taches.py --tache NOM [--appliquer]  # 
 ```
 
 L'outil lit **les deux registres** — `IA/tâches/` et, s'il le trouve,
-`Mon coffre/0-PROJETS/tâches-planifiées/` — et refuse (sortie 2, rien écrit) un
+`Mon coffre/PROJETS/tâches-planifiées/` — et refuse (sortie 2, rien écrit) un
 nom présent aux deux à la fois : c'est un doublon de déclaration, à corriger
 par patch avant de continuer.
 
@@ -134,7 +134,7 @@ installation — sert ou nomme une machine précise du parc de l'utilisateur (ex
 « poste secondaire »), ou n'a de sens que pour le mainteneur de ce coffre (une
 publication depuis son dépôt privé, par exemple) — rien qui vaudrait pour
 toute installation d'OBSIA ? Elle va dans
-`Mon coffre/0-PROJETS/tâches-planifiées/<nom>.md`, écriture directe tracée
+`Mon coffre/PROJETS/tâches-planifiées/<nom>.md`, écriture directe tracée
 (§7.4 du contrat coffre-parent) — ce registre ne se publie jamais. Sinon,
 générique, elle va dans `IA/tâches/<nom>.md`, patch Git revu. Frontmatter
 conforme au §5 du contrat dans les deux cas — le détail des champs est dans
@@ -164,13 +164,13 @@ Puis le corps : `## Intention`, et `## Instruction` (mode agent) ou
 **Le corps et le frontmatter nomment des rôles, jamais des machines.** Un nom
 d'hôte, une adresse IP privée, un VMID nommé, un domaine interne ou un nom de
 dépôt privé vient de l'inventaire du parc (note de référence sous
-`0-PERSONNELS/`) et n'a rien à faire ici : `IA/tâches/` est publié (§9).
+`PERSONNELS/`) et n'a rien à faire ici : `IA/tâches/` est publié (§9).
 Écrire « poste secondaire », « serveur principal », « dépôt privé ». Ce qui
 doit désigner une machine précise se lit à l'exécution dans une configuration
 hors dépôt — voir les garde-fous.
 
 `IA/tâches/` n'est pas une zone d'écriture directe : patch soumis à revue.
-`Mon coffre/0-PROJETS/tâches-planifiées/` suit, elle, le preview et la copie
+`Mon coffre/PROJETS/tâches-planifiées/` suit, elle, le preview et la copie
 datée dans `_MAINTENANCE/` (§7.4).
 
 ### 3. Instancier — **à l'endroit déclaré, et nulle part ailleurs**
@@ -326,7 +326,7 @@ correctement.
 - **Aucun nom de l'infrastructure non plus, dans une tâche comme dans son
   script.** Nom d'hôte, adresse IP privée, VMID nommé, domaine interne, nom de
   dépôt privé : ces noms vivent dans l'inventaire du parc (note de référence
-  sous `0-PERSONNELS/`), jamais dans le dépôt, qui est public (§9). Le
+  sous `PERSONNELS/`), jamais dans le dépôt, qui est public (§9). Le
   fichier parle de **rôles** — « poste secondaire », « serveur principal »,
   « dépôt privé ». Ce qui doit
   désigner une machine précise est lu à l'exécution dans une configuration hors

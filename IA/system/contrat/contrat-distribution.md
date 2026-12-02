@@ -139,7 +139,7 @@ cible. Une tâche visant un agent absent est retirée pour la même raison.
 
 Trois règles protègent le travail de qui installe, et tiennent dans les deux
 modes : l'installation **ne vide jamais** la mémoire du coffre parent
-(`0-PERSONNELS/`, `0-MEMOIRES/`), `brouillon/` ni `IA/system/session-log/` de la
+(`PERSONNELS/`, `MEMOIRES/`), `brouillon/` ni `IA/system/session-log/` de la
 cible ; elle **n'écrase jamais** un `AGENTS.md` qui ne porte pas son marqueur
 « généré » ; elle **ne suit aucun lien symbolique** de la cible. `--installer` ne
 touche jamais à la source, et `--tout` veut dire catalogue complet dans les deux
@@ -227,7 +227,7 @@ depuis la racine : le lien mènerait nulle part dans la distribution, et l'expor
 interdiction d'y **renvoyer** : nommer la note suffit, et c'est déjà ce que le
 §7.5 demande pour les rétroliens — un lien par nom survit aux déplacements, un
 lien par chemin casse. Deux exceptions, parce qu'elles survivent : les
-`README.md` de ces zones, et `0-PERSONNELS/profil-utilisateur.md`, que
+`README.md` de ces zones, et `PERSONNELS/profil-utilisateur.md`, que
 l'installeur écrit en gabarit vide. `scripts/verifier_coffre.py` contrôle la
 règle dans le dépôt privé, où la faute s'écrit.
 

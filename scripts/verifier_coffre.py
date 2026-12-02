@@ -20,7 +20,7 @@ Chacun de ces cas sort en 1 :
   · une tâche sans section d'instruction, ou au `quand` non quoté ;
   · un chemin cité ou un lien Markdown qui ne mène nulle part ;
   · un nom de note en double dans le dépôt ;
-  · un nom de premier niveau ambigu dans `0-MEMOIRES/` — un projet qui porterait
+  · un nom de premier niveau ambigu dans `MEMOIRES/` — un projet qui porterait
     `préférences` ou le nom d'un agent, à côté de la mémoire des agents (§6) ;
   · un fichier généré périmé (§11 du contrat) ;
   · un `AGENTS.md` écrit au-delà du plafond total de Codex (32 Kio, fichier
@@ -54,7 +54,7 @@ fichier de `IA/` qui les cite par leur chemin casserait l'export, loin de
 l'endroit où la faute a été écrite. Nommer la note suffit. Survivent seuls
 leurs `README.md`. La mémoire, elle, vit hors du dépôt (§7.1). `session-log/`
 — des notes de séance, donc de la mémoire — la rejoint à la bascule
-(`0-MEMOIRES/obsia/session-log/`, gelé). L'ancien `mémoire/` et lui restent
+(`MEMOIRES/obsia/session-log/`, gelé). L'ancien `mémoire/` et lui restent
 contrôlés le temps de la bascule — avertissement jusqu'au 2026-12-31, puis
 erreur (voir §6, transition, et §11) — pour que rien n'y pourrisse avant la
 migration, et qu'elle se finisse.
@@ -291,7 +291,7 @@ def signaler_memoire(chemin, message):
 #: utilisable : ses tolérances avertissent — même sur le coffre lui-même — et le
 #: message porte la date. **Passé cette date, les mêmes formes refusent** : c'est
 #: elle qui force la clôture si elle traîne, au lieu d'un avertissement éternel.
-BASCULE = "souverainete-des-donnees"
+BASCULE = "renommage-dossiers"
 BASCULE_FIN = "2026-12-31"
 
 
@@ -331,19 +331,19 @@ def est_un_coffre_parent() -> bool:
     Sans marqueur, ce n'est pas un coffre : rien à lui demander, et faire
     échouer la CI au motif qu'un dossier `-…` traîne chez un inconnu serait
     abusif. Les marqueurs de `modules.MARQUEURS_COFFRE` incluent les anciens
-    noms `-…` : un coffre qui n'a pas fini de migrer reste reconnu.
+    noms `0-…` et `-…` : un coffre qui n'a pas fini de migrer reste reconnu.
     """
-    return COFFRE.is_dir() and any(
-        (COFFRE / marqueur).exists() for marqueur in MOD.MARQUEURS_COFFRE)
+    return COFFRE.is_dir() and MOD.porte_les_marques_de_coffre(COFFRE)
 
 
 def emplacements_anciens():
     """Ce qui devait avoir disparu à la fin de la bascule (§6, transition).
 
     Dans le dépôt produit : l'ancien `mémoire/`, et `IA/system/session-log/` —
-    des notes de séance, donc de la mémoire, qui rejoignent `0-MEMOIRES/obsia/
+    des notes de séance, donc de la mémoire, qui rejoignent `MEMOIRES/obsia/
     session-log/` (gelé) en même temps que lui. Dans le coffre parent : tout
-    dossier de premier niveau resté à la forme `-…`. Ne rend que ce qui existe.
+    dossier de premier niveau resté à la forme `-…` ou `0-…`. Ne rend que ce
+    qui existe.
     """
     anciens = []
     for ancien in (RACINE / "mémoire", RACINE / "IA" / "system" / "session-log"):
@@ -351,12 +351,13 @@ def emplacements_anciens():
             anciens.append(ancien)
     if est_un_coffre_parent():
         anciens += [entree for entree in sorted(COFFRE.iterdir())
-                    if entree.is_dir() and entree.name.startswith("-")]
+                    if entree.is_dir()
+                    and (entree.name.startswith("-") or entree.name.startswith("0-"))]
     return anciens
 
 
 def verifier_bascule(aujourdhui=None):
-    """§6 (transition) : passé le jour dit, l'ancienne forme devient une erreur.
+    """§6 (transition) : l'ancienne forme est signalée, erreur passé le jour dit.
 
     Tant que la bascule dure, `signaler_bascule` avertit sans interrompre — la
     mémoire vit sous deux formes à la fois, et exiger l'ancienne disparue
@@ -364,13 +365,11 @@ def verifier_bascule(aujourdhui=None):
     retire pas : au-delà de `BASCULE_FIN`, ce qui reste de l'ancienne forme fait
     échouer le contrôle, et le message dit ce qu'il reste à achever.
     """
-    if not bascule_echue(aujourdhui):
-        return
     for ancien in emplacements_anciens():
-        erreur(designation(ancien),
-               "bascule non achevée : `%s` devait avoir disparu au plus tard le "
-               "%s (§6, transition — chantier « %s »)"
-               % (ancien.name, BASCULE_FIN, BASCULE))
+        signaler_bascule(designation(ancien),
+                         "`%s` devait avoir disparu (§6, transition)"
+                         % ancien.name,
+                         aujourdhui=aujourdhui)
 
 
 # ------------------------------------------------------------------ frontmatter

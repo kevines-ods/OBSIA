@@ -11,6 +11,32 @@ reconstruise ce qui a été écarté.
 
 ---
 
+## Les dossiers du coffre n'ont plus de préfixe (29 novembre 2026)
+
+Les dossiers du coffre parent `0-PROJETS`, `0-PERSONNELS`, `0-DOCUMENTS`,
+`0-MEMOIRES`, `0-SAVOIRS` et `0-EN-VRAC` sont renommés `PROJETS`, `PERSONNELS`,
+`DOCUMENTS`, `MEMOIRES`, `SAVOIRS` et `EN-VRAC` — sans préfixe.
+`_MAINTENANCE/` garde son tiret bas, qui le laisse en tête du tri.
+
+Le préfixe `0-` datait d'un usage personnel : placer ces dossiers en tête du
+gestionnaire de fichiers. Il n'a aucun sens pour une personne qui installe
+OBSIA, et la publication d'OBSIA-UI (chantier « all-in-one ») l'a rendu gênant.
+
+Le code reconnaît, le temps de la migration, les trois noms d'une même zone —
+`…/` (canonique), `0-…/` et `-…/` — puis les anciens disparaîtront une fois la
+migration du chantier `renommage-dossiers` finie (au plus tard le 2026-12-31).
+
+### Ce qu'il ne faut pas reconstruire
+
+- **Ne pas réintroduire `0-PROJETS`, `0-PERSONNELS`, `0-DOCUMENTS`,
+  `0-MEMOIRES`, `0-SAVOIRS` ni `0-EN-VRAC`** ailleurs que dans l'historique et
+  dans les alias de bascule (`ALIAS_DES_ZONES`, `MARQUEURS_COFFRE`, …) : ce sont
+  des noms périmés.
+- **Ne pas réintroduire non plus `-PROJETS`, `-PERSONNELS`, …** : les noms à
+  tiret seul sont l'étape précédente, déjà périmée.
+
+---
+
 ## La structure du coffre parent a changé (8 septembre 2026)
 
 L'utilisateur a réorganisé son coffre parent. Les noms `0-PROJETS`,

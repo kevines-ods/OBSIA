@@ -62,8 +62,8 @@ du dépôt qui le décrit.
 
 | Geste | Ce qu'il fait | Zone |
 | --- | --- | --- |
-| `ecrire_un_carnet` | poser un carnet de chantier à partir d'un sujet | `0-PROJETS/<chantier>/carnets/` |
-| `ranger_une_note` | classer une note brute d'`0-EN-VRAC` dans sa zone | selon la matrice §7.3 |
+| `ecrire_un_carnet` | poser un carnet de chantier à partir d'un sujet | `PROJETS/<chantier>/carnets/` |
+| `ranger_une_note` | classer une note brute d'`EN-VRAC` dans sa zone | selon la matrice §7.3 |
 | `completer_une_note` | tenir une note sur place, au fil de l'eau | zones tenues à la main |
 | `notes_du_coffre` | lire l'inventaire (nom, dossier, état) sans rien écrire | — |
 

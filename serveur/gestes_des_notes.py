@@ -17,11 +17,11 @@ carnets) :
   **ouverte au vrac, aux savoirs et au registre** de maintenance, et — c'est la tenue
   au fil de l'eau d'une note que l'agent tient sur place (§7.3) — aux **carnets** d'un
   projet ou d'un chantier. Un résumé, une vision, des préférences ou une expérience
-  viendront plus tard. Jamais dans ``0-DOCUMENTS`` / ``0-PERSONNELS`` / les autres
-  dossiers de ``0-PROJETS`` : on n'y modifie pas une note existante.
+  viendront plus tard. Jamais dans ``DOCUMENTS`` / ``PERSONNELS`` / les autres
+  dossiers de ``PROJETS`` : on n'y modifie pas une note existante.
 
 **Un déplacement, deux chemins jugés.** Ranger juge la source **et** la
-destination : la source doit être une note présente sous ``0-EN-VRAC/``, et le nom
+destination : la source doit être une note présente sous ``EN-VRAC/``, et le nom
 fourni doit être exactement celui du fichier visé. L'unicité du §6 se vérifie sur
 **tout le coffre parent**, pas seulement dans la zone d'arrivée — un homonyme
 ailleurs interdit le rangement.
@@ -36,8 +36,8 @@ revient dans le vrac, l'aperçu du jour retrouve ses sections d'avant.
 **Un seul aperçu par note, par dossier d'origine et par jour** (§7.4) : le nom de la
 note **tel quel**, précédé de son dossier d'origine replié en tige et de la date —
 ``_MAINTENANCE/<date>-apercu-<dossier>--<nom>``, deux tirets entre le dossier et le
-nom pour que ``0-SAVOIRS/reseau-note.md`` ne se confonde pas avec
-``0-SAVOIRS/Réseau/note.md`` ; un carnet, lui, garde son nom entier, date comprise,
+nom pour que ``SAVOIRS/reseau-note.md`` ne se confonde pas avec
+``SAVOIRS/Réseau/note.md`` ; un carnet, lui, garde son nom entier, date comprise,
 sans redoubler son dossier (:func:`convention_des_notes.nom_de_l_apercu`). Le nom est
 recalculé par le moteur, donc infalsifiable. Le premier acte du jour sur cette note
 **depuis ce dossier** le **crée** ; les actes suivants du même jour, lus au même
@@ -85,10 +85,10 @@ REGISTRE_RELATIF = CONVENTION.MAINTENANCE + "/" + REGISTRE
 #: Les **têtes de zone** ouvertes à la complétion (§7.3) : le vrac et les savoirs.
 #: La règle de zone du contrat se lit sur le premier segment (``seg[0]``) : tout
 #: sous-dossier d'une tête ouverte est donc ouvert, et une note rangée dans
-#: ``0-SAVOIRS/Réseau/`` reste complétable. Le registre de maintenance s'y ajoute,
+#: ``SAVOIRS/Réseau/`` reste complétable. Le registre de maintenance s'y ajoute,
 #: nommément — et les carnets, dont l'agent tient la note sur place, s'ouvrent par le
 #: **genre de zone** (voir ``GENRES_TENUS_AU_FIL_DE_L_EAU``).
-ZONES_OUVERTES_A_LA_COMPLETION = (CONVENTION.VRAC, "0-SAVOIRS")
+ZONES_OUVERTES_A_LA_COMPLETION = (CONVENTION.VRAC, "SAVOIRS")
 
 #: La marque propre à chaque geste (§7.4) : l'historique dit **quel** geste a écrit,
 #: non seulement qu'un outil l'a fait. L'écrivain des carnets garde la sienne.
@@ -231,9 +231,9 @@ def _tete_de_zone(zone: str) -> str:
     """La **tête** de zone d'une zone — ce que la matrice §7.3 juge.
 
     La règle de zone se lit sur le premier segment seul (``regle_de_zone``,
-    ``seg[0]``) : ``0-SAVOIRS/Réseau`` est une bouche de ``0-SAVOIRS``. Comparer la
+    ``seg[0]``) : ``SAVOIRS/Réseau`` est une bouche de ``SAVOIRS``. Comparer la
     zone **entière** à la tête fermait la complétion à tout sous-dossier qu'un
-    rangement venait d'ouvrir — ``0-SAVOIRS/Réseau/`` accepté au rangement, refusé à
+    rangement venait d'ouvrir — ``SAVOIRS/Réseau/`` accepté au rangement, refusé à
     la complétion.
     """
     return zone.split("/", 1)[0]
@@ -357,7 +357,7 @@ def completer_une_note(coffre, *, auteur: str, source: str, texte: str,
                       "l'eau viendra plus tard, et `compléter` n'y touche pas en P4 "
                       "(§7.3)" % genre, chemin)
 
-    if (_tete_de_zone(zone) not in ZONES_OUVERTES_A_LA_COMPLETION
+    if (CONVENTION.nom_canonique(_tete_de_zone(zone)) not in ZONES_OUVERTES_A_LA_COMPLETION
             and source != REGISTRE_RELATIF
             and _libelle_de_zone(zone, nom) not in GENRES_TENUS_AU_FIL_DE_L_EAU):
         return refuse("compléter n'est pas encore ouvert à la zone `%s` : la complétion "

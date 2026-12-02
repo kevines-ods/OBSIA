@@ -86,20 +86,21 @@ class TestRefusDeSynchroniser(BasePublication):
                 self.assertIn(motif, raison, libelle)
 
     def test_refuse_la_marque_d_un_coffre(self):
-        """Chaque marque de coffre suffit à refuser, et le refus la nomme.
+        """Chaque trace de coffre suffit à refuser, et le refus la nomme.
 
-        `0-PROJETS/` rempli est le cas qui compte : c'est un coffre de travail,
-        pas un miroir. `-PROJETS` en est une marque, au même titre que les
-        autres : la liste est statique, elle ne connaît pas de date.
-        La marque est retirée entre deux cas : sans cela, la suivante serait
-        refusée pour la marque précédente restée en place.
+        `synchroniser` efface : `publier` refuse au moindre signe, une seule
+        zone suffit — plus sévèrement que la détection de coffre, qui en exige
+        deux (`modules.porte_les_marques_de_coffre`). `PROJETS/` rempli est le
+        cas qui compte : c'est un coffre de travail, pas un miroir. La trace
+        est retirée entre deux cas : sans cela, la suivante serait refusée pour
+        la trace précédente restée en place.
         """
         cas = (
-            ("un coffre vivant", "0-SAVOIRS"),
+            ("un coffre vivant", "SAVOIRS"),
             ("un dossier Obsidian", ".obsidian"),
-            ("un coffre dont la mémoire est pleine", "0-PROJETS/mon-projet"),
+            ("un coffre dont la mémoire est pleine", "PROJETS/mon-projet"),
             ("un coffre qui garde l'ancien nom", "-PROJETS"),
-            ("un coffre qui a une archive gelée", "0-MEMOIRES"),
+            ("un coffre qui a une archive gelée", "MEMOIRES"),
         )
         for libelle, chemin in cas:
             marque = chemin.split("/")[0]
@@ -212,7 +213,7 @@ class TestRefusDeSynchroniser(BasePublication):
         self.assertIn("`.git/`", raison)
 
     def test_le_refus_rend_le_code_1_sans_rien_effacer(self):
-        garde = self.cible / "0-PROJETS"
+        garde = self.cible / "PROJETS"
         garde.mkdir()
         (garde / "chantier.md").write_text("en cours\n", encoding="utf-8")
 
@@ -222,7 +223,7 @@ class TestRefusDeSynchroniser(BasePublication):
             capture_output=True, text=True, check=False)
 
         self.assertEqual(resultat.returncode, 1, resultat.stdout)
-        self.assertIn("0-PROJETS", resultat.stderr)
+        self.assertIn("PROJETS", resultat.stderr)
         self.assertEqual((garde / "chantier.md").read_text(encoding="utf-8"),
                          "en cours\n")
 
@@ -256,12 +257,12 @@ class TestVidageDeLaCible(BasePublication):
         self.assertTrue((self.cible / "IA" / "system" / "contrat.md").is_file())
 
     def test_l_apercu_liste_ce_qui_sera_supprime(self):
-        (self.cible / "0-DOCUMENTS").mkdir()
+        (self.cible / "DOCUMENTS").mkdir()
         (self.cible / "notes.md").write_text("brouillon\n", encoding="utf-8")
 
         supprimes = PUB.chemins_a_supprimer(self.cible)
 
-        self.assertIn("0-DOCUMENTS/", supprimes)
+        self.assertIn("DOCUMENTS/", supprimes)
         self.assertIn("notes.md", supprimes)
         self.assertIn("README.md", supprimes)
         self.assertNotIn(".git", supprimes)

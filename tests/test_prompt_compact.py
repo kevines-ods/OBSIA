@@ -65,9 +65,9 @@ class TestLePromptCompact(unittest.TestCase):
         prompt = compact_ou_saut(self, "assistant")
         self.assertIn(regle_ecriture(RACINE_DEFAUT), section_ecriture(RACINE_DEFAUT))
         self.assertNotIn("<!--", prompt)
-        for attendu in ("`0-PROJETS/<projet>/`", "Un projet, même personnel",
+        for attendu in ("`PROJETS/<projet>/`", "Un projet, même personnel",
                         "**Supprimer**", "historique Git du dépôt de données",
-                        "création d'un carnet comprise", "`0-PERSONNELS/` décrit la personne"):
+                        "création d'un carnet comprise", "`PERSONNELS/` décrit la personne"):
             with self.subTest(attendu=attendu):
                 self.assertIn(attendu, prompt)
 

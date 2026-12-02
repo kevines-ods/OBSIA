@@ -19,7 +19,7 @@ module: noyau
 ### 7.4 Preview et traçabilité — `_MAINTENANCE/`
 
 La mémoire se versionne (§7.1), mais le preview reste la trace lisible au moment
-de l'acte. Avant toute écriture dans le coffre parent hors d'`0-EN-VRAC/` — note
+de l'acte. Avant toute écriture dans le coffre parent hors d'`EN-VRAC/` — note
 créée, complétée, déplacée, création du carnet d'un projet comprise —, et avant
 toute action qui touche plusieurs fichiers, l'agent :
 
@@ -121,7 +121,7 @@ Hors de ces cas, le preview reste la règle, sans exception.
 Le registre des notes traitées est le fichier
 **`Mon coffre/_MAINTENANCE/notes_remplies.md`** — une note Markdown, pour
 qu'Obsidian l'indexe et la rende consultable comme le reste. Il liste les
-notes déjà remplies, surtout celles de `0-SAVOIRS/` que l'utilisateur dépose
+notes déjà remplies, surtout celles de `SAVOIRS/` que l'utilisateur dépose
 brutes. Une note qui y figure n'est pas à revérifier ; le registre est mis à
 jour après chaque traitement.
 

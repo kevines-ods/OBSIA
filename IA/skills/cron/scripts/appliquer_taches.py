@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Applique les registres `IA/tâches/` et, s'il existe, celui du coffre parent
-(`Mon coffre/0-PROJETS/tâches-planifiées/`) aux timers systemd utilisateur.
+(`Mon coffre/PROJETS/tâches-planifiées/`) aux timers systemd utilisateur.
 
 Les deux registres font foi, ensemble (VAULT-CONTRACT.md §12) ; ce script en tire les instances
 locales et rapporte les écarts. Il ne touche QUE les unités préfixées
@@ -35,7 +35,7 @@ RACINE = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(RACINE / "scripts"))
 
 from generer_prompt import lire_frontmatter          # noqa: E402  (après sys.path)
-from modules import MARQUEURS_COFFRE                 # noqa: E402  (même liste que l'installeur)
+from modules import MARQUEURS_COFFRE, porte_du_contenu  # noqa: E402  (même liste que l'installeur)
 
 
 def _est_un_coffre_parent(chemin: Path) -> bool:
@@ -70,7 +70,26 @@ TACHES = RACINE / "IA" / "tâches"
 #: une machine précise du parc de l'utilisateur, ou son mainteneur (§12 du
 #: contrat).
 COFFRE_PARENT = _coffre_parent(RACINE)
-TACHES_COFFRE = COFFRE_PARENT / "0-PROJETS" / "tâches-planifiées"
+
+
+def _taches_du_coffre(coffre_parent: Path) -> Path:
+    """Le registre privé vivant, à travers les générations du nommage.
+
+    La génération vivante est la première qui porte une tâche ; sinon on
+    retombe sur la dernière qui existe, puis sur `PROJETS/` par défaut.
+    """
+    taches = coffre_parent / "PROJETS" / "tâches-planifiées"
+    for nom in ("PROJETS", "0-PROJETS", "-PROJETS"):
+        candidat = coffre_parent / nom / "tâches-planifiées"
+        if not candidat.is_dir():
+            continue
+        taches = candidat
+        if porte_du_contenu(candidat):     # la génération vivante : elle porte quelque chose
+            break
+    return taches
+
+
+TACHES_COFFRE = _taches_du_coffre(COFFRE_PARENT)
 UNITES = Path.home() / ".config" / "systemd" / "user"
 ENVELOPPES = Path.home() / ".local" / "share" / "obsia" / "taches"
 ARCHIVE = Path.home() / ".local" / "share" / "obsia" / "archive"
@@ -117,7 +136,7 @@ def lire_registre() -> list[dict]:
     """
     if not TACHES_COFFRE.is_dir() and _est_un_coffre_parent(COFFRE_PARENT):
         print("Avertissement : coffre parent trouvé (%s), mais aucun registre "
-              "`0-PROJETS/tâches-planifiées/` — aucune tâche propre à cette "
+              "`PROJETS/tâches-planifiées/` — aucune tâche propre à cette "
               "installation ne sera lue." % COFFRE_PARENT, file=sys.stderr)
     taches = []
     vus: dict[str, Path] = {}

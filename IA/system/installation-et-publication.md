@@ -35,7 +35,7 @@ l'installation. Son contenu est celui de `scripts/generer_prompt.py` : en-tête 
 deux racines, règle des secrets, index, méthode, profil retenu. Il s'ouvre sur les
 **deux racines**, nommées : le coffre (parent du dépôt, là où vit la mémoire) et le
 dépôt `OBSIA/` (agents, skills, contrat). Un en-tête qui donnait le dépôt pour la
-racine du coffre a fait écrire un `0-SAVOIRS/` dans le dépôt de code, sous Goose
+racine du coffre a fait écrire un `SAVOIRS/` dans le dépôt de code, sous Goose
 et DeepSeek Harness.
 
 Juste après cet en-tête vient la **règle des secrets du §4**, reprise mot pour mot
@@ -79,24 +79,24 @@ dépôt** : il n'est ni versionné, ni concerné par `publier.py`, qui n'exporte
 l'arbre suivi.
 
 **Les dossiers de l'instance** — dans le dépôt, `brouillon/` et l'archive
-`IA/system/session-log/` ; dans le coffre parent, la mémoire `0-MEMOIRES/`
-(mémoire des agents et chantiers clos) et `0-PERSONNELS/`
+`IA/system/session-log/` ; dans le coffre parent, la mémoire `MEMOIRES/`
+(mémoire des agents et chantiers clos) et `PERSONNELS/`
 (profil-utilisateur) (§6, §7.1) — sont **créés s'ils manquent**
 dans la cible, avec le README ou le gabarit de la source, mais **jamais vidés** :
 c'est là que vit le travail de qui installe, et réinstaller ne doit rien lui
 emporter. Si l'un d'eux porte déjà un contenu, il est laissé tel quel, et
 l'aperçu le dit (« conservé »). Leur contenu n'est pas copié depuis la source non
 plus : la mémoire et les journaux de l'auteur ne partent pas chez le copié.
-`0-MEMOIRES/préférences/` est posé même vide — l'agent qui écrit sa première
+`MEMOIRES/préférences/` est posé même vide — l'agent qui écrit sa première
 préférence le trouve déjà là —, et `<nom-agent>/expériences/` naît à la première
 leçon. Les deux dossiers du courrier inter-agents le sont aussi (§7.3, annexe
-`contrat-courrier.md`) : `0-MEMOIRES/courrier/` pour les messages traités, et
+`contrat-courrier.md`) : `MEMOIRES/courrier/` pour les messages traités, et
 `_MAINTENANCE/courrier/` pour la boîte — mais celui-ci **après** la mémoire, et
 seulement si le dossier est un coffre à ce moment-là : `_MAINTENANCE/` est
 elle-même un marqueur, l'ouvrir sous un dossier qui n'en sera pas un le ferait
 passer pour un coffre, et l'installation suivante y poserait un dépôt de données.
 L'ordre fait que le premier `--appliquer` sur un dossier vide pose la boîte du
-même coup : la mémoire qu'il vient d'écrire (`0-PERSONNELS/`, `0-MEMOIRES/`) en
+même coup : la mémoire qu'il vient d'écrire (`PERSONNELS/`, `MEMOIRES/`) en
 est un marqueur. Comme le reste, ces dossiers ne sont jamais vidés ni
 réécrits. Le coffre parent reste un dépôt
 Git **distinct** (§7.1) : l'installateur y pose la liste blanche `.gitignore`
@@ -105,13 +105,13 @@ déclaré dans `obsia.local.yml` — mais il ne pousse **jamais** de lui-même :
 c'est le `post-commit` qui s'en charge (voir la section suivante).
 
 **Fichiers exclus d'Obsidian** — l'installation ajoute le motif
-`/^0-PROJETS\/[^\/]+\/code\//` au réglage « Fichiers exclus » d'Obsidian
+`/^PROJETS\/[^\/]+\/code\//` au réglage « Fichiers exclus » d'Obsidian
 (`.obsidian/app.json`, clé `userIgnoreFilters`), pour tenir le code d'un projet
 hors de la recherche et du graphe du coffre (§7.3). Pour le retirer, ouvrir
 Obsidian → Réglages → Fichiers et liens → Fichiers exclus, et supprimer la
 ligne ; une réinstallation le repose. Le motif est écrit de façon idempotente,
-et l'ancienne forme `0-PROJETS/*/code` est retirée au passage si elle traîne.
-Rien n'est écrit si le coffre parent n'a pas de `0-PROJETS/`, ou si
+et l'ancienne forme `PROJETS/*/code` est retirée au passage si elle traîne.
+Rien n'est écrit si le coffre parent n'a pas de `PROJETS/`, ou si
 `userIgnoreFilters` n'est pas une liste : on ne touche pas au réglage d'un
 autre usage.
 
@@ -121,7 +121,7 @@ l'aide (masqué de la recherche, du graphe et des mentions non liées ; moins
 visible dans le sélecteur rapide et les suggestions) reste à confirmer une
 fois, à la main, sur un coffre réel :
 
-1. poser un fichier sous `0-PROJETS/<projet>/code/` ;
+1. poser un fichier sous `PROJETS/<projet>/code/` ;
 2. chercher son nom dans Obsidian.
 
 S'il n'apparaît ni dans la recherche, ni dans le graphe, ni dans les
@@ -176,6 +176,18 @@ régénérer l'`AGENTS.md`.
 
 ## Publication — `publier.py` (§13.5)
 
+### La publication hebdomadaire, sans modèle
+
+`scripts/publication_automatique.py` enchaîne la procédure que voici, pour une
+tâche en `mode: commande` : worktree détaché sur la branche par défaut
+distante, liste locale des noms interdits exigée, aperçu, puis — **seulement
+s'il est propre** (aucune trouvaille, aucun avertissement, aucun refus) —
+`--appliquer --commit`, poussée sur `publication/AAAA-MM-JJ`, texte de la pull
+request relu par `--controler-texte`, pull request ouverte. Un aperçu non propre
+arrête tout avant la moindre écriture (code 2). La fusion reste un geste
+humain. Si `OBSIA_NTFY_URL` est posée, le résultat part en notification, sans
+détail de fichier.
+
 ### Des fichiers suivis ne partent pas
 
 En plus des zones vidées, `publier.py` écarte de l'export les fichiers de sa
@@ -193,8 +205,8 @@ L'aperçu liste ces fichiers à côté des zones vidées.
 
 **`synchroniser` refuse quatre cibles**, avant d'exporter quoi que ce soit, code
 1 et motif en clair : la cible est la source, la contient, ou lui est inférieure ;
-elle porte la marque d'un coffre vivant (`0-PROJETS`, `0-MEMOIRES`, `0-SAVOIRS`,
-`0-PERSONNELS`, leurs anciens noms à tiret, `_MAINTENANCE` ou `.obsidian`) ; son
+elle porte la marque d'un coffre vivant (`PROJETS`, `MEMOIRES`, `SAVOIRS`,
+`PERSONNELS`, leurs anciens noms à tiret, `_MAINTENANCE` ou `.obsidian`) ; son
 `origin` est celui de la source — c'est alors un clone du privé, pas du public ; elle n'est ni un
 miroir d'OBSIA, ni un dépôt vierge. L'aperçu liste, une par une, les entrées de
 la cible qui seront effacées. Et un lien symbolique de la cible est **défait par

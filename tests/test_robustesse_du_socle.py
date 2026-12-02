@@ -240,7 +240,7 @@ class TestLaGardeDitSonEchec(BaseDeLaRobustesse):
 class TestLaFenetreDuCheckout(BaseDeLaRobustesse):
     """Point 5 — la branche du répertoire de travail est relue juste avant l'échange."""
 
-    CHEMIN = "0-SAVOIRS/note.md"
+    CHEMIN = "SAVOIRS/note.md"
 
     def test_une_branche_changee_juste_avant_l_echange_fait_refuser(self):
         base = note(corps="\n\nUn corps.\n")

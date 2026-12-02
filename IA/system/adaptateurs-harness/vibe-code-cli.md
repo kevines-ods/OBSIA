@@ -220,7 +220,7 @@ Puis une conversation de test, sur le coffre :
 1. **le cerveau est-il arrivé ?** lui demander de citer une règle de l'`AGENTS.md`
    — s'il ne la connaît pas, la racine n'est pas approuvée (§5) ;
 2. **le coffre est-il atteignable ?** lister la racine (`../`), lire une note de
-   `0-SAVOIRS/`, retrouver le registre des tags ;
+   `SAVOIRS/`, retrouver le registre des tags ;
 3. **les MCP répondent-ils ?** `/mcp` (alias `/connectors`) liste les serveurs,
    `/mcp <nom>` leurs outils ;
 4. **test d'échec** — renommer un instant `IA/skills/mermaid.md`, demander une

@@ -35,7 +35,7 @@ Ce qui est ramassé ici, et ce qui a survécu :
   deux appelants cherchent désormais la même chose — des notes (``est_note``) —
   et l'indexeur n'écarte en plus que ses propres index.
 - ``est_gele``, ``point_de_depart_ecarte``, ``liste_des_agents`` : la moitié
-  vivante de ``0-MEMOIRES/`` contrastée au chantier clos (§6), et le refus de
+  vivante de ``MEMOIRES/`` contrastée au chantier clos (§6), et le refus de
   viser un sous-dossier hors mémoire. La porte les appelle pour son contrôle de
   mémoire gelée. Elles ne pouvaient plus vivre dans le dossier du skill sans que
   le produit l'importe à l'envers.
@@ -76,8 +76,8 @@ SECTION_VOCABULAIRE = "## Vocabulaire"
 #: ``_`` et ``-``. Sert à la fois au registre et aux ``#tag`` du corps.
 TAG = re.compile(r"^[a-zà-ÿ][\wà-ÿ-]*$", re.UNICODE)
 
-#: La moitié vivante de ``0-MEMOIRES/`` (§6) : tout le reste y est gelé.
-MEMOIRES = "0-MEMOIRES"
+#: La moitié vivante de ``MEMOIRES/`` (§6) : tout le reste y est gelé.
+MEMOIRES = "MEMOIRES"
 PREFERENCES = "préférences"
 EXPERIENCES = "expériences"
 COURRIER = "courrier"
@@ -85,7 +85,27 @@ COURRIER = "courrier"
 #: La zone de passage du coffre : previews, actions et registre (§7.3, §7.4).
 MAINTENANCE = "_MAINTENANCE"
 #: Le vrac : la seule source d'un **classement** (§7.3, §7.7).
-VRAC = "0-EN-VRAC"
+VRAC = "EN-VRAC"
+
+#: Les anciens noms d'une même zone, le temps de la migration du chantier
+#: `renommage-dossiers` : `-…` (avant la bascule) et `0-…` (pendant) désignent
+#: la même zone que le nom canonique (`EN-VRAC`, `SAVOIRS`, …). `nom_canonique`
+#: les replie avant toute comparaison, si bien qu'un coffre d'avant la bascule
+#: reste reconnu sans que la règle doive les citer tous. À retirer une fois la
+#: migration finie.
+ALIAS_DES_ZONES = {
+    "-EN-VRAC": "EN-VRAC", "0-EN-VRAC": "EN-VRAC",
+    "-SAVOIRS": "SAVOIRS", "0-SAVOIRS": "SAVOIRS",
+    "-DOCUMENTS": "DOCUMENTS", "0-DOCUMENTS": "DOCUMENTS",
+    "-PERSONNELS": "PERSONNELS", "0-PERSONNELS": "PERSONNELS",
+    "-PROJETS": "PROJETS", "0-PROJETS": "PROJETS",
+    "-MEMOIRES": "MEMOIRES", "0-MEMOIRES": "MEMOIRES",
+}
+
+
+def nom_canonique(tete: str) -> str:
+    """Le nom canonique d'une tête de zone, replié depuis ses anciens noms."""
+    return ALIAS_DES_ZONES.get(tete, tete)
 
 
 def est_depot_imbrique(dossier) -> bool:
@@ -294,7 +314,7 @@ def notes_du_dossier(dossier, *, retenir=None) -> list:
 
 
 # --------------------------------------------------------------- la mémoire
-# `0-MEMOIRES/` porte une mémoire vivante et une mémoire gelée (§6). Ces règles
+# `MEMOIRES/` porte une mémoire vivante et une mémoire gelée (§6). Ces règles
 # vivent ici pour la **tranche qui écrit** : la carte s'en sert pour écarter un
 # chantier clos, et la porte la relit dans le contrôle « mémoire gelée » (P3).
 # Un seul exemplaire, appelé des deux côtés.
@@ -302,7 +322,7 @@ def notes_du_dossier(dossier, *, retenir=None) -> list:
 def liste_des_agents(racine_depot) -> set:
     """Noms des agents, lus dans ``IA/agents/`` — la mémoire vivante d'un agent.
 
-    ``0-MEMOIRES/<nom>/expériences/`` n'est vivant que si ``<nom>`` est un agent :
+    ``MEMOIRES/<nom>/expériences/`` n'est vivant que si ``<nom>`` est un agent :
     sans cette liste, un dossier ``expériences/`` sous un projet passerait pour de
     la mémoire vivante, et la note serait écrite dans un chantier clos (§6). Un
     dossier ``IA/agents/`` absent rend l'ensemble vide : rien n'est vivant, et qui
@@ -322,12 +342,12 @@ def liste_des_agents(racine_depot) -> set:
 
 
 def est_gele(chemin, coffre, agents: set) -> bool:
-    """Vrai si ``chemin`` tombe dans un chantier gelé de ``0-MEMOIRES/``.
+    """Vrai si ``chemin`` tombe dans un chantier gelé de ``MEMOIRES/``.
 
-    ``0-MEMOIRES/`` porte une mémoire vivante et une mémoire gelée (§6) : les
+    ``MEMOIRES/`` porte une mémoire vivante et une mémoire gelée (§6) : les
     préférences, les expériences **d'un agent** et les messages du courrier se
     corrigent sur place, un chantier clos jamais. On le constate par le chemin,
-    sans lire la note : sous ``0-MEMOIRES/``, seuls ``préférences/``,
+    sans lire la note : sous ``MEMOIRES/``, seuls ``préférences/``,
     ``<agent>/expériences/`` et ``courrier/`` sont vivants — ``<agent>`` devant
     figurer dans ``agents`` (les fichiers de ``IA/agents/``), et ``courrier/``
     n'étant vivant **qu'à plat**, pour un message. Tout ce qui est plus profond
@@ -338,18 +358,18 @@ def est_gele(chemin, coffre, agents: set) -> bool:
         parts = Path(chemin).resolve().relative_to(Path(coffre).resolve()).parts
     except ValueError:
         return False                      # hors du coffre : rien à geler
-    if not parts or parts[0] != MEMOIRES:
+    if not parts or nom_canonique(parts[0]) != MEMOIRES:
         return False                      # pas la mémoire des chantiers
     if len(parts) == 1 or len(parts) == 2:
-        return False                      # `0-MEMOIRES/`, `0-MEMOIRES/<projet>/`
+        return False                      # `MEMOIRES/`, `MEMOIRES/<projet>/`
     if parts[1] == PREFERENCES:
-        return False                      # `0-MEMOIRES/préférences/…` : vivant (§6)
+        return False                      # `MEMOIRES/préférences/…` : vivant (§6)
     if parts[1] == COURRIER and len(parts) == 3 \
             and Path(chemin).suffix == ".md":
-        return False                      # `0-MEMOIRES/courrier/<message>.md` : vivant (§6)
+        return False                      # `MEMOIRES/courrier/<message>.md` : vivant (§6)
                                           # plus profond, ou pas un message : un chantier, donc gelé
     if parts[1] in agents and parts[2] == EXPERIENCES:
-        return False                      # `0-MEMOIRES/<agent>/expériences/…` : vivant
+        return False                      # `MEMOIRES/<agent>/expériences/…` : vivant
     return True                           # tout le reste : chantier gelé
 
 
@@ -380,23 +400,23 @@ def point_de_depart_ecarte(dossier, coffre) -> bool:
 # partout ailleurs. Cette matrice (zone × auteur × nature) en est l'unique
 # exemplaire : la carte, la porte et leurs tests la lisent ici, personne ne la
 # réécrit. Les noms sont ceux du **contrat** (§7.1/§7.3), pas d'un coffre
-# particulier — un « 0-EN-VRAC » reste un « 0-EN-VRAC » d'un coffre à l'autre.
+# particulier — un « EN-VRAC » reste un « EN-VRAC » d'un coffre à l'autre.
 
 AUTEUR_UTILISATEUR = "utilisateur"      # le propriétaire du coffre
 AUTEUR_VISIONNAIRE = "visionnaire"      # le seul à écrire une note « — vision »
 AUTEUR_TOUS = "*"                       # l'utilisateur, ou n'importe quel agent
 #: Marqueur : l'auteur ouvert n'est autre que le nom d'agent porté par le chemin
-#: (`0-MEMOIRES/<agent>/expériences/`), résolu par `zone_autorisee`.
+#: (`MEMOIRES/<agent>/expériences/`), résolu par `zone_autorisee`.
 AUTEUR_PROPRE = "<agent du chemin>"
 #: Marqueur : l'auteur ouvert est l'agent que le champ ``auteur:`` de la note
-#: nomme (`0-PERSONNELS/<note de référence>`). La matrice ne lit pas le
+#: nomme (`PERSONNELS/<note de référence>`). La matrice ne lit pas le
 #: frontmatter : c'est `zone_autorisee` qui reçoit le texte — l'existant comme le
 #: proposé — et y résout ce nom.
 AUTEUR_DE_LA_NOTE = "<auteur de la note>"
 
 NATURE_CREER = "créer"          # poser une note neuve
 NATURE_COMPLETER = "compléter"  # remplir une note déposée, sans en changer le sens
-NATURE_DEPOSER = "déposer"      # ranger une note déjà classée venue d'0-EN-VRAC/
+NATURE_DEPOSER = "déposer"      # ranger une note déjà classée venue d'EN-VRAC/
 NATURE_CORRIGER = "corriger"    # corriger une note tenue sur place
 
 #: Un cran de la matrice : qui écrit, de quelle nature, et le mot pour le dire.
@@ -405,44 +425,44 @@ Regle = namedtuple("Regle", "auteurs natures libelle")
 _TOUS = frozenset((AUTEUR_TOUS,))
 _VISIONNAIRE = frozenset((AUTEUR_VISIONNAIRE,))
 _PROPRE_AGENT = frozenset((AUTEUR_PROPRE,))
-#: Ranger une note déjà classée, venue d'`0-EN-VRAC/`.
+#: Ranger une note déjà classée, venue d'`EN-VRAC/`.
 _DEPOSER = frozenset((NATURE_DEPOSER,))
 #: Remplir une note déposée, sans en changer le sens ni la déplacer.
 _COMPLETER = frozenset((NATURE_COMPLETER, NATURE_CORRIGER))
 #: Les savoirs : on y complète une note déposée, et le **classement** d'une note
-#: venue d'`0-EN-VRAC/` peut y déposer — jamais y créer une note neuve (§7.3).
+#: venue d'`EN-VRAC/` peut y déposer — jamais y créer une note neuve (§7.3).
 _SAVOIRS = _COMPLETER | _DEPOSER
 #: Une note qu'un agent tient sur place : il la pose, la remplit, la corrige.
 _TENUE_SUR_PLACE = frozenset((NATURE_CREER, NATURE_COMPLETER, NATURE_CORRIGER))
-#: L'`0-EN-VRAC/` : remplir, tagger, relier, et préparer le classement.
+#: L'`EN-VRAC/` : remplir, tagger, relier, et préparer le classement.
 _VRAC = frozenset((NATURE_COMPLETER, NATURE_CORRIGER, NATURE_DEPOSER))
 
 #: Les têtes de zone du §7.1 que la matrice reconnaît. Le reste est refusé.
-ZONES_DU_CONTRAT = frozenset(("0-EN-VRAC", "0-SAVOIRS", "0-DOCUMENTS",
-                              "0-PERSONNELS", "0-PROJETS", MEMOIRES,
+ZONES_DU_CONTRAT = frozenset(("EN-VRAC", "SAVOIRS", "DOCUMENTS",
+                              "PERSONNELS", "PROJETS", MEMOIRES,
                               MAINTENANCE))
 
 #: La matrice du §7.3, tête par tête : ce que le contrat ouvre à qui, et de
-#: quelle nature. Les têtes à sous-règles (`0-PROJETS/`, `0-PERSONNELS/`,
-#: `0-MEMOIRES/`, `0-SAVOIRS/`) lisent d'abord cette table, puis `regle_de_zone`
+#: quelle nature. Les têtes à sous-règles (`PROJETS/`, `PERSONNELS/`,
+#: `MEMOIRES/`, `SAVOIRS/`) lisent d'abord cette table, puis `regle_de_zone`
 #: en résout le cas fin — un carnet, une `— vision`, un `profil-utilisateur`.
-#: `0-MEMOIRES/` n'y figure pas : seule sa moitié vivante est ouverte, résolue
+#: `MEMOIRES/` n'y figure pas : seule sa moitié vivante est ouverte, résolue
 #: plus bas.
 MATRICE_MEMOIRE = {
-    "0-EN-VRAC": Regle(_TOUS, _VRAC, "le vrac"),
-    "0-SAVOIRS": Regle(_TOUS, _SAVOIRS, "les savoirs"),
-    "0-DOCUMENTS": Regle(_TOUS, _DEPOSER, "les documents"),
-    # `0-PERSONNELS/` porte aussi la **note de référence d'un agent**, tenue sur
+    "EN-VRAC": Regle(_TOUS, _VRAC, "le vrac"),
+    "SAVOIRS": Regle(_TOUS, _SAVOIRS, "les savoirs"),
+    "DOCUMENTS": Regle(_TOUS, _DEPOSER, "les documents"),
+    # `PERSONNELS/` porte aussi la **note de référence d'un agent**, tenue sur
     # place (§7.3) : `regle_de_zone` la distingue par la profondeur et rend une règle
     # à part, dont l'auteur se lit dans le champ `auteur:` — la matrice ne lit pas le
     # frontmatter, mais `zone_autorisee` reçoit le texte et le résout. La tête seule
     # s'en tient au **dépôt** d'une note classée, ouvert à tous.
-    "0-PERSONNELS": Regle(_TOUS, _DEPOSER, "les personnels"),
+    "PERSONNELS": Regle(_TOUS, _DEPOSER, "les personnels"),
     # Les `carnets/` et la note ` — résumé` d'un projet sont ouverts à **tout
-    # agent**, comme la **tête** `0-PERSONNELS/` : le chemin ne nomme pas de
+    # agent**, comme la **tête** `PERSONNELS/` : le chemin ne nomme pas de
     # propriétaire, et la matrice ne lit pas le champ `auteur:` — faute de quoi il
     # faudrait le lire.
-    "0-PROJETS": Regle(_TOUS, _DEPOSER, "un projet"),
+    "PROJETS": Regle(_TOUS, _DEPOSER, "un projet"),
     # `_MAINTENANCE/` : previews, actions et registre `notes_remplies.md` — la
     # zone de passage du §7.4, que la matrice doit ouvrir (§7.3).
     MAINTENANCE: Regle(_TOUS, _TENUE_SUR_PLACE, "la maintenance du coffre"),
@@ -532,7 +552,7 @@ STATUT_EN_COURS = STATUTS_CARNET[0]
 
 #: Ce qui joint, dans le nom d'un aperçu, le dossier d'origine et le nom de la note.
 #: Un tiret ne suffirait pas : le repli d'un nom en tige produit des tirets, et
-#: ``0-SAVOIRS/reseau-note.md`` se confondrait avec ``0-SAVOIRS/Réseau/note.md``.
+#: ``SAVOIRS/reseau-note.md`` se confondrait avec ``SAVOIRS/Réseau/note.md``.
 #: Deux tirets ne peuvent pas venir d'une tige (:func:`tige_de_nom` ramène toute
 #: suite de ponctuation à un seul ``-``) : la jointure se relit sans ambiguïté.
 SEPARATEUR_D_APERCU = "--"
@@ -588,9 +608,9 @@ def nom_de_l_apercu(date: str, nom: str, dossier: str = "") -> str:
     Hors de là, une note datée est une note ordinaire, et garde son dossier.
 
     Le dossier et le nom sont joints par :data:`SEPARATEUR_D_APERCU`, et non par un
-    simple tiret : ``0-SAVOIRS/reseau-note.md`` — dossier ``0-SAVOIRS``, puis un nom
-    qui porte un tiret — et ``0-SAVOIRS/Réseau/note.md`` — dossier plus profond, puis
-    un nom nu — donnaient la même suite ``0-savoirs-reseau-note``, et se disputaient
+    simple tiret : ``SAVOIRS/reseau-note.md`` — dossier ``SAVOIRS``, puis un nom
+    qui porte un tiret — et ``SAVOIRS/Réseau/note.md`` — dossier plus profond, puis
+    un nom nu — donnaient la même suite ``savoirs-reseau-note``, et se disputaient
     un seul aperçu. Le séparateur ``--`` ne peut pas venir d'une tige, qui ramène
     toute suite de ponctuation à un seul ``-`` : le premier ``--`` du nom marque donc
     la jointure, et le couple (dossier, nom) s'y relit sans ambiguïté.
@@ -646,10 +666,10 @@ def regle_de_zone(chemin):
     seg = _segments(chemin)
     if not seg:
         return None
-    tete = seg[0]
-    if tete == "0-PERSONNELS" and len(seg) >= 2 and seg[1].startswith("profil-utilisateur"):
+    tete = nom_canonique(seg[0])
+    if tete == "PERSONNELS" and len(seg) >= 2 and seg[1].startswith("profil-utilisateur"):
         return Regle(_TOUS, _COMPLETER, "le profil de l'utilisateur")
-    if tete == "0-PERSONNELS" and len(seg) >= 2:
+    if tete == "PERSONNELS" and len(seg) >= 2:
         # La **note de référence** d'un agent : celui que son champ `auteur:` nomme
         # la pose, la remplit, la corrige — sur place, jamais ailleurs. Le **dépôt**
         # d'une note déjà classée y reste ouvert à tous : c'est la **nature** qui
@@ -658,9 +678,9 @@ def regle_de_zone(chemin):
         return Regle(frozenset((AUTEUR_TOUS, AUTEUR_DE_LA_NOTE)),
                      _TENUE_SUR_PLACE | _DEPOSER,
                      "la note de référence d'un agent")
-    if tete == "0-PROJETS":
+    if tete == "PROJETS":
         if len(seg) < 2:
-            return None                      # `0-PROJETS/` seul n'accueille rien
+            return None                      # `PROJETS/` seul n'accueille rien
         if seg[1] == "tâches-planifiées":
             # Pas un projet : le registre privé des tâches propres à cette
             # installation (§12 du contrat). Un fichier par tâche, à plat —
@@ -674,7 +694,7 @@ def regle_de_zone(chemin):
         # Tout le reste du dossier d'un projet : une note qui ne porte ni
         # `carnets/`, ni ` — résumé`, ni ` — vision` n'est pas à l'agent — elle
         # ne s'y range que par le dépôt d'une note classée (§7.3).
-        return MATRICE_MEMOIRE["0-PROJETS"]
+        return MATRICE_MEMOIRE["PROJETS"]
     if tete == MEMOIRES:
         if len(seg) >= 2 and seg[1] == PREFERENCES:
             return Regle(_TOUS, _TENUE_SUR_PLACE, "les préférences")
@@ -687,7 +707,7 @@ def regle_de_zone(chemin):
 def auteur_du_chemin(chemin, regle=None):
     """Le nom d'agent que le chemin impose de lui-même, ou ``None``.
 
-    Seules ``0-MEMOIRES/<agent>/expériences/`` portent une contrainte *propre* :
+    Seules ``MEMOIRES/<agent>/expériences/`` portent une contrainte *propre* :
     le seul agent qui y écrive est celui dont le dossier porte le nom.
     """
     if regle is None:
@@ -701,7 +721,7 @@ def auteur_du_chemin(chemin, regle=None):
 def auteur_de_la_note(texte) -> str:
     """Le nom d'agent que le champ ``auteur:`` d'une note nomme, ou ``""``.
 
-    La **note de référence** de ``0-PERSONNELS/`` ne dit son agent ni par son
+    La **note de référence** de ``PERSONNELS/`` ne dit son agent ni par son
     chemin — il ne porte qu'un titre — ni par son auteur d'acte : elle le dit par
     son frontmatter. Un nom manquant ne fait pas retomber la matrice sur un « tout
     est ouvert », il la **ferme** (échec fermé).
@@ -745,7 +765,7 @@ def zone_autorisee(chemin, auteur, nature=None, note=None, avant=None):
     est ouverte à n'importe qui — l'utilisateur, comme un agent.
 
     ``note`` et ``avant`` ne servent qu'à la **note de référence** de
-    ``0-PERSONNELS/``, dont l'agent se lit dans le frontmatter, non dans le chemin :
+    ``PERSONNELS/``, dont l'agent se lit dans le frontmatter, non dans le chemin :
     ``note`` est le texte **proposé**, ``avant`` celui que la note porte **déjà**
     (``None`` quand elle n'existe pas encore — une création). L'agent doit être
     nommé par ``auteur:`` **dans les deux** : la note ne change pas de main, et
@@ -757,7 +777,7 @@ def zone_autorisee(chemin, auteur, nature=None, note=None, avant=None):
     regle = regle_de_zone(chemin)
     if regle is None:
         seg = _segments(chemin)
-        if seg and seg[0] == MEMOIRES:
+        if seg and nom_canonique(seg[0]) == MEMOIRES:
             return (False, "%s/%s est un chantier gelé : un chantier clos ne "
                            "s'écrit plus (§6)" % (MEMOIRES, seg[1] if len(seg) > 1 else ""))
         return (False, "%s n'est pas une zone que le §7.3 ouvre à l'écriture" % chemin)

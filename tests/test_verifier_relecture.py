@@ -30,7 +30,7 @@ CASE_VIDE = "- [ ] %s" % RELECTURE.PHRASE
 CASE_COCHEE = "- [x] %s" % RELECTURE.PHRASE
 
 
-def corps(case: str = CASE_VIDE, relecture: str = "#12") -> str:
+def corps(case: str = CASE_VIDE, relecture: str = "#12 — contre-relecture faite") -> str:
     """Une description de PR complète, telle que le modèle la propose."""
     return ("## Demande\n\nCorriger le tilt.\n\n"
             "## Ce que ça change\n\n- une puce\n\n"
@@ -111,6 +111,120 @@ class TestRelectureDeclaree(unittest.TestCase):
             with self.subTest(libelle=libelle):
                 self.assertFalse(RELECTURE.relecture_declaree(
                     corps(case=libelle % RELECTURE.PHRASE)))
+
+    def test_une_ligne_relecture_vide_ne_declare_rien(self):
+        """Cocher sans rien écrire sur la ligne « Relecture : » (2026-11-26)."""
+        for ligne in ("", "<!-- lien vers la relecture, ou résumé de ses constats -->", "   "):
+            with self.subTest(ligne=ligne):
+                self.assertFalse(RELECTURE.relecture_declaree(
+                    corps(CASE_COCHEE, relecture=ligne)))
+
+    def test_un_seul_tour_ne_declare_rien(self):
+        """La ligne doit nommer la contre-relecture du correctif — ou dire
+        qu'il n'y avait aucun correctif à relire (`livraison-git` §5)."""
+        self.assertFalse(RELECTURE.relecture_declaree(
+            corps(CASE_COCHEE, relecture="#12 — 2 à corriger, corrigés")))
+
+    def test_les_deux_tours_ou_aucun_correctif_declarent(self):
+        for ligne in ("tour 1 : 2 corrigés ; contre-relecture faite : fermés",
+                      "Contre-relecture faite en session neuve, 0 bloquant",
+                      "rien trouvé — aucun correctif"):
+            with self.subTest(ligne=ligne):
+                self.assertTrue(RELECTURE.relecture_declaree(
+                    corps(CASE_COCHEE, relecture=ligne)))
+
+    def test_la_ligne_ne_compte_que_hors_commentaire(self):
+        self.assertFalse(RELECTURE.relecture_declaree(corps(
+            CASE_COCHEE, relecture="<!-- résumer les deux tours, contre-relecture comprise -->")))
+
+    def test_ligne_incomplete_sort_en_un_et_dit_quoi_ecrire(self):
+        resultat = lancer(corps(CASE_COCHEE, relecture="#12"))
+        self.assertEqual(1, resultat.returncode)
+        self.assertIn("contre-relecture", resultat.stdout)
+        self.assertIn("aucun correctif", resultat.stdout)
+
+    def test_un_seul_tour_dit_en_prose_reste_rouge(self):
+        """L'auteur qui écrit honnêtement qu'il n'a fait qu'un tour n'écrit pas
+        la mention : le voyant reste rouge (aucune négation n'est détectée)."""
+        for ligne in ("tour 1 fait, pas de contre-relecture",
+                      "contre-relecture à faire demain",
+                      "contre-relecture prévue",
+                      "contre-relecture en cours",
+                      "sans contre-relecture"):
+            with self.subTest(ligne=ligne):
+                self.assertFalse(RELECTURE.relecture_declaree(
+                    corps(CASE_COCHEE, relecture=ligne)))
+
+    def test_un_commentaire_sur_plusieurs_lignes_ne_declare_rien(self):
+        texte = corps(CASE_COCHEE, relecture="").replace(
+            "Relecture : ", "<!--\nRelecture : contre-relecture faite\n-->\nRelecture : ")
+        self.assertFalse(RELECTURE.relecture_declaree(texte))
+
+    def test_le_gabarit_sans_balises_ne_declare_rien(self):
+        """Retirer les balises du modèle sans remplir ne doit pas passer."""
+        modele = MODELE.read_text(encoding="utf-8").replace(CASE_VIDE, CASE_COCHEE)
+        nu = modele.replace("<!--", "").replace("-->", "")
+        self.assertFalse(RELECTURE.relecture_declaree(nu))
+
+    def test_formes_legitimes_de_la_ligne(self):
+        for texte in (
+            corps(CASE_COCHEE).replace("Relecture : ", "**Relecture :** "),
+            corps(CASE_COCHEE).replace("Relecture : ", "- Relecture : "),
+            corps(CASE_COCHEE, relecture="").replace(
+                "Relecture : \n", "Relecture :\n- tour 1 : 2 corrigés\n- contre-relecture faite : fermés\n"),
+        ):
+            with self.subTest(texte=texte[-160:]):
+                self.assertTrue(RELECTURE.relecture_declaree(texte))
+
+    def test_autres_tournures_sans_la_mention_restent_rouges(self):
+        for ligne in ("il n'y a pas eu de contre-relecture",
+                      "contre-relecture non faite",
+                      "contre-relecture demandée",
+                      "la contre-relecture n'a pas eu lieu"):
+            with self.subTest(ligne=ligne):
+                self.assertFalse(RELECTURE.relecture_declaree(
+                    corps(CASE_COCHEE, relecture=ligne)))
+
+    def test_la_prose_sous_la_ligne_ne_compte_pas(self):
+        """Seules les puces placées sous le libellé prolongent la ligne."""
+        texte = corps(CASE_COCHEE, relecture="1 constat\nLa contre-relecture fermera tout")
+        self.assertFalse(RELECTURE.relecture_declaree(texte))
+
+    def test_crlf_n_avale_pas_les_sections_suivantes(self):
+        texte = ("Relecture : x\r\n\r\nAutre texte contre-relecture\r\n\r\n"
+                 "%s\r\n" % CASE_COCHEE)
+        self.assertFalse(RELECTURE.relecture_declaree(texte))
+        self.assertTrue(RELECTURE.relecture_declaree(
+            corps(CASE_COCHEE).replace("\n", "\r\n")))
+
+    def test_seule_la_mention_explicite_compte(self):
+        """Décision du 2026-11-26 : « contre-relecture faite » ou « aucun
+        correctif », mot pour mot. Une autre tournure, même positive, reste
+        rouge — le message dit quoi écrire."""
+        for ligne in ("contre-relecture demandée et faite", "contre-relecture : fermés"):
+            with self.subTest(ligne=ligne):
+                self.assertFalse(RELECTURE.relecture_declaree(
+                    corps(CASE_COCHEE, relecture=ligne)))
+        resultat = lancer(corps(CASE_COCHEE, relecture="contre-relecture : fermés"))
+        self.assertIn("contre-relecture faite", resultat.stdout)
+
+    def test_resume_en_liste_numerotee(self):
+        texte = corps(CASE_COCHEE, relecture="").replace(
+            "Relecture : \n", "Relecture :\n1. tour 1 : 2 corrigés\n2. contre-relecture faite\n")
+        self.assertTrue(RELECTURE.relecture_declaree(texte))
+
+    def test_casse_et_espaces_de_la_mention(self):
+        for ligne in ("Contre-relecture faite", "contre-relecture  faite",
+                      "contre-relecture\u00a0faite", "AUCUN CORRECTIF"):
+            with self.subTest(ligne=ligne):
+                self.assertTrue(RELECTURE.relecture_declaree(
+                    corps(CASE_COCHEE, relecture=ligne)))
+
+    def test_faiblesse_assumee_une_mention_niee_passe(self):
+        """Signal faible, assumé et documenté (livraison-git §5) : le contrôle
+        vérifie que la mention est écrite, pas qu'elle est vraie."""
+        self.assertTrue(RELECTURE.relecture_declaree(
+            corps(CASE_COCHEE, relecture="pas de contre-relecture faite")))
 
     def test_une_description_vide_ne_declare_rien(self):
         for texte in ("", "\n\n", None):
@@ -195,6 +309,8 @@ class TestModeleDePR(unittest.TestCase):
         """Le geste réel : partir du modèle, cocher sa case, soumettre."""
         texte = MODELE.read_text(encoding="utf-8").replace(
             CASE_VIDE, CASE_COCHEE)
+        texte = re.sub(r"(?m)^Relecture :.*$",
+                       "Relecture : 0 bloquant — aucun correctif", texte)
         self.assertIn(CASE_COCHEE, texte)
         self.assertTrue(RELECTURE.relecture_declaree(texte))
         resultat = lancer(texte)

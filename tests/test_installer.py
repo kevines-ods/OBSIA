@@ -163,7 +163,7 @@ class TestEnTeteNommeLeCoffrePasLeDepot(BaseInstalleur):
 
     L'`AGENTS.md` vit à la racine du coffre parent, côte à côte avec la mémoire ;
     le dépôt OBSIA n'est que l'outil. Un en-tête qui donnait le dépôt comme
-    « racine du coffre » a fait écrire `0-SAVOIRS/` dedans, sous Goose et
+    « racine du coffre » a fait écrire `SAVOIRS/` dedans, sous Goose et
     DeepSeek Harness.
 
     Les deux racines sont désignées **sans aucun chemin** : il est synchronisé
@@ -188,7 +188,7 @@ class TestEnTeteNommeLeCoffrePasLeDepot(BaseInstalleur):
         self.assertIn("Dépôt OBSIA (agents, skills, contrat) : "
                       "son sous-dossier OBSIA/.\n", contenu)
         # Le dépôt n'est pas « la racine du coffre » : c'est l'erreur qui a fait
-        # écrire `0-SAVOIRS/` dedans, sous Goose et DeepSeek Harness.
+        # écrire `SAVOIRS/` dedans, sous Goose et DeepSeek Harness.
         self.assertNotIn("Racine du coffre", contenu)
 
     def test_le_fichier_pose_ne_porte_aucun_chemin_absolu(self):
@@ -444,7 +444,7 @@ class TestEcritureAgentsMd(BaseInstalleur):
 
         self.assertTrue(regle.strip(),
                         "le §2 du contrat ne porte plus les repères de la règle d'écriture")
-        self.assertIn("0-EN-VRAC/", regle)
+        self.assertIn("EN-VRAC/", regle)
         self.assertIn("_MAINTENANCE/", regle)
         self.assertEqual([], chemins_absolus(regle))
         self.assertLess(len(regle.encode()), 900,
@@ -800,6 +800,33 @@ class TestMarqueur(BaseInstalleur):
         self.assertIn("supprimez", resultat.stderr.lower())
 
 
+class TestReconnaissanceDuCoffre(BaseInstalleur):
+    """§7.1, bascule `renommage-dossiers` : un nom canonique seul ne suffit plus.
+
+    `PROJETS/`, `SAVOIRS/`… sont des noms trop banals pour qu'un seul prouve un
+    coffre — il en faut deux, ou un marqueur fort (`_MAINTENANCE/`), ou un ancien
+    nom (`0-…`, `-…`).
+    """
+
+    def test_un_seul_nom_canonique_ne_marque_pas(self):
+        (self.parent / "PROJETS").mkdir()
+        self.assertFalse(MOD.porte_les_marques_de_coffre(self.parent))
+        self.assertFalse(INS.est_un_coffre_parent(self.parent))
+
+    def test_deux_noms_canoniques_marquent(self):
+        (self.parent / "PROJETS").mkdir()
+        (self.parent / "SAVOIRS").mkdir()
+        self.assertTrue(MOD.porte_les_marques_de_coffre(self.parent))
+
+    def test_un_ancien_nom_marque(self):
+        (self.parent / "0-PROJETS").mkdir()
+        self.assertTrue(MOD.porte_les_marques_de_coffre(self.parent))
+
+    def test_un_marqueur_fort_marque(self):
+        (self.parent / "_MAINTENANCE").mkdir()
+        self.assertTrue(MOD.porte_les_marques_de_coffre(self.parent))
+
+
 class TestLaCopieNeTouchePasALInstance(BaseInstalleur):
     """En mode copie, ce qui appartient au copié lui reste.
 
@@ -868,15 +895,15 @@ class TestLaCopieNeTouchePasALInstance(BaseInstalleur):
         note.parent.mkdir(parents=True)
         note.write_text("mon travail\n", encoding="utf-8")
         # La mémoire se lit à côté du dépôt, pas dedans (§7.1).
-        profil = self.cible().parent / "0-PERSONNELS" / "profil-utilisateur.md"
+        profil = self.cible().parent / "PERSONNELS" / "profil-utilisateur.md"
         profil.parent.mkdir(parents=True)
         profil.write_text("Nom : moi\n", encoding="utf-8")
 
         resultat = self.lancer("--installer", str(self.cible()))
 
         self.assertIn("conservé", resultat.stdout)
-        self.assertIn("0-PERSONNELS/profil-utilisateur.md", resultat.stdout)
-        self.assertIn("0-MEMOIRES/README.md", resultat.stdout)
+        self.assertIn("PERSONNELS/profil-utilisateur.md", resultat.stdout)
+        self.assertIn("MEMOIRES/README.md", resultat.stdout)
 
 
 class TestAucunLienSuivi(BaseInstalleur):
@@ -909,9 +936,9 @@ class TestAucunLienSuivi(BaseInstalleur):
     def test_les_dossiers_lies_ne_sont_pas_remplis_ni_reduits(self):
         """Deux dossiers du coffre, un seul geste : aucune écriture à travers un lien.
 
-        `IA/agents` est réécrit par la réduction des agents. `0-PERSONNELS` est
+        `IA/agents` est réécrit par la réduction des agents. `PERSONNELS` est
         le dossier que l'installeur remplit vraiment dans le coffre parent
-        depuis le §7.1 — il y dépose `profil-utilisateur.md` puis `0-MEMOIRES/`.
+        depuis le §7.1 — il y dépose `profil-utilisateur.md` puis `MEMOIRES/`.
         Son ancien emplacement, `cible/mémoire`, n'est plus écrit du tout : la
         moitié de ce test qui le visait passait sans rien prouver (mesuré en
         tranche 2, §9.1 du carnet), et c'est pourquoi elle a été réécrite ici.
@@ -926,7 +953,7 @@ class TestAucunLienSuivi(BaseInstalleur):
         personnels.mkdir()
         agents = self.parent / "agents-du-copie"
         agents.mkdir()
-        (cible.parent / "0-PERSONNELS").symlink_to(personnels,
+        (cible.parent / "PERSONNELS").symlink_to(personnels,
                                                    target_is_directory=True)
         (cible / "IA").mkdir(parents=True)
         (cible / "IA" / "agents").symlink_to(agents, target_is_directory=True)
@@ -940,7 +967,7 @@ class TestAucunLienSuivi(BaseInstalleur):
         # Le lien doit être resté un lien : s'il devenait un vrai dossier,
         # l'écriture irait dans la cible et le dossier visé resterait vide —
         # le test serait vert sur une preuve perdue.
-        self.assertTrue((cible.parent / "0-PERSONNELS").is_symlink())
+        self.assertTrue((cible.parent / "PERSONNELS").is_symlink())
         self.assertTrue((cible / "IA" / "agents").is_symlink())
         self.assertEqual(sorted(p.name for p in personnels.iterdir()), [],
                          "les personnels liés ont été remplis")
@@ -950,7 +977,7 @@ class TestAucunLienSuivi(BaseInstalleur):
     def test_les_personnels_non_lies_sont_bien_remplis(self):
         """Témoin du test précédent : sans lien, l'installeur écrit bien là.
 
-        Sans ce témoin, un `0-PERSONNELS` vide ne prouverait rien — il pourrait
+        Sans ce témoin, un `PERSONNELS` vide ne prouverait rien — il pourrait
         l'être pour n'importe quelle raison, et la moitié liée du test d'au-dessus
         redeviendrait une preuve morte. C'est exactement ce qui était arrivé à
         `cible/mémoire` : aucun contrôle n'y écrivait plus, et le test restait vert.
@@ -961,7 +988,7 @@ class TestAucunLienSuivi(BaseInstalleur):
         resultat = self.lancer("--appliquer", "--installer", str(cible))
 
         self.assertEqual(resultat.returncode, 0, resultat.stderr)
-        profil = cible.parent / "0-PERSONNELS" / "profil-utilisateur.md"
+        profil = cible.parent / "PERSONNELS" / "profil-utilisateur.md"
         self.assertTrue(profil.is_file(),
                         "l'installeur n'écrit pas dans les personnels du coffre")
         self.assertIn("profil", profil.read_text(encoding="utf-8").lower(),
@@ -997,7 +1024,7 @@ class TestRegenerationSansLien(BaseInstalleur):
 
     def memoire(self) -> Path:
         """La mémoire du coffre cible : à côté du dépôt, pas dedans (§7.1)."""
-        return self.cible().parent / "0-SAVOIRS"
+        return self.cible().parent / "SAVOIRS"
 
     def ailleurs(self) -> Path:
         chemin = self.parent / "ailleurs"
@@ -1011,7 +1038,7 @@ class TestRegenerationSansLien(BaseInstalleur):
         (scripts / "regenerate_sommaire.py").write_text(
             "from pathlib import Path\n"
             "racine = Path(__file__).resolve().parent.parent\n"
-            "cible = racine.parent / '0-SAVOIRS' / 'sommaire.md'\n"
+            "cible = racine.parent / 'SAVOIRS' / 'sommaire.md'\n"
             "cible.parent.mkdir(parents=True, exist_ok=True)\n"
             "cible.write_text('sommaire\\n', encoding='utf-8')\n", encoding="utf-8")
         (scripts / "regenerate_index.py").write_text(
@@ -1046,7 +1073,7 @@ class TestRegenerationSansLien(BaseInstalleur):
     def test_un_lien_quel_qu_il_soit_arrete_la_regeneration(self):
         """Où que le lien soit posé, la régénération n'écrit pas à travers lui.
 
-        Quatre places essayées : `0-SAVOIRS/`, `IA/`, `IA/system` — plus profond
+        Quatre places essayées : `SAVOIRS/`, `IA/`, `IA/system` — plus profond
         que les deux racines, ce qui suffisait à passer — et un fichier lié.
         `regenerate_index.py` écrit sous `IA/system/` : ne regarder que les deux
         racines laissait donc le troisième partir hors de la cible sans un mot.
@@ -1155,18 +1182,18 @@ class TestExclusionObsidian(BaseInstalleur):
     """`installer.py` exclut le `code/` des projets des Fichiers exclus d'Obsidian.
 
     Le motif est écrit en regex entre barres obliques (§7.3) ; l'ancien motif à
-    joker `0-PROJETS/*/code`, non documenté, est retiré au passage."""
+    joker `PROJETS/*/code`, non documenté, est retiré au passage."""
 
     def app_json(self) -> Path:
         return self.parent / ".obsidian" / "app.json"
 
     def coffre_obsidian(self) -> None:
-        """Un coffre parent qui a de quoi exclure : `.obsidian/` et `0-PROJETS/`."""
+        """Un coffre parent qui a de quoi exclure : `.obsidian/` et `PROJETS/`."""
         (self.parent / ".obsidian").mkdir()
-        (self.parent / "0-PROJETS").mkdir()
+        (self.parent / "PROJETS").mkdir()
 
     def test_sans_coffre_obsidian_rien_n_est_ecrit(self):
-        (self.parent / "0-PROJETS").mkdir()
+        (self.parent / "PROJETS").mkdir()
         INS.exclure_code_d_obsidian(self.racine)
         self.assertFalse(self.app_json().exists())
 
@@ -1178,7 +1205,8 @@ class TestExclusionObsidian(BaseInstalleur):
         with redirect_stdout(sortie):
             INS.exclure_code_d_obsidian(self.racine)
         self.assertFalse(self.app_json().exists())
-        self.assertIn("pas de 0-PROJETS/ : exclusion Obsidian non posée",
+        self.assertIn("pas de PROJETS/ (ni 0-PROJETS/, ni -PROJETS/) : "
+                      "exclusion Obsidian non posée",
                       sortie.getvalue())
 
     def test_un_fichier_neuf_nait_en_0600(self):
@@ -1199,13 +1227,13 @@ class TestExclusionObsidian(BaseInstalleur):
         # corps pour vérifier ce que le motif attrape vraiment.
         corps = INS.MOTIF_CODE_OBSIDIAN[1:-1]
         motif = re.compile(corps)
-        for chemin in ("0-PROJETS/mon-projet/code/",
-                       "0-PROJETS/mon-projet/code/src/main.py"):
+        for chemin in ("PROJETS/mon-projet/code/",
+                       "PROJETS/mon-projet/code/src/main.py"):
             self.assertIsNotNone(motif.search(chemin), chemin)
-        for chemin in ("0-PROJETS/mon-projet/",
-                       "0-PROJETS/mon-projet/docs/code/x.md",
-                       "0-PROJETS/code/",
-                       "notes/0-PROJETS/mon-projet/code/x.py"):
+        for chemin in ("PROJETS/mon-projet/",
+                       "PROJETS/mon-projet/docs/code/x.md",
+                       "PROJETS/code/",
+                       "notes/PROJETS/mon-projet/code/x.py"):
             self.assertIsNone(motif.search(chemin), chemin)
 
     def test_le_motif_est_ajoute_sans_ecraser(self):
@@ -1296,8 +1324,13 @@ class TestDepotDeDonnees(BaseInstalleur):
     """
 
     def marquer_le_coffre(self):
-        """Un coffre parent reconnaissable : un marqueur suffit (§7.1)."""
-        (self.parent / "0-PROJETS").mkdir(parents=True, exist_ok=True)
+        """Un coffre parent reconnaissable : un marqueur fort suffit (§7.1).
+
+        `_MAINTENANCE/` est propre à OBSIA — un simple `PROJETS/` est trop
+        banal pour prouver un coffre à lui seul (un marqueur de zone ne suffit
+        qu'à deux).
+        """
+        (self.parent / "_MAINTENANCE").mkdir(parents=True, exist_ok=True)
 
     def outiller_le_produit(self):
         """Le produit porte ses gabarits, comme le dépôt versionné les publie."""
@@ -1392,12 +1425,40 @@ class TestDepotDeDonnees(BaseInstalleur):
         ancien.parent.mkdir(parents=True, exist_ok=True)
         ancien.write_text("---\nschema: 1\n---\n\nQuelqu'un, et ce qu'il aime.\n",
                           encoding="utf-8")
+        # La génération `0-PERSONNELS/` existe déjà, vide : c'est elle qui
+        # devient la tête d'écriture. Le gabarit ne doit pas la remplir en
+        # masquant le profil rempli de `-PERSONNELS/`.
+        (self.parent / "0-PERSONNELS").mkdir(parents=True, exist_ok=True)
         resultat = self.lancer("--appliquer")
         self.assertEqual(resultat.returncode, 0, resultat.stderr)
-        self.assertFalse((self.parent / "0-PERSONNELS" / "profil-utilisateur.md").exists())
+        self.assertFalse((self.parent / "PERSONNELS" / "profil-utilisateur.md").exists())
         self.assertIn("migration", resultat.stderr)
         self.assertIn("Quelqu'un, et ce qu'il aime.",
                       ancien.read_text(encoding="utf-8"))
+
+    def test_un_coffre_0_personnels_n_est_pas_dedouble(self):
+        """La tête d'écriture suit la génération vivante : `0-PERSONNELS/` rempli
+        ne doit pas voir naître un `PERSONNELS/` ni un `MEMOIRES/` à côté.
+
+        C'est le trou qu'a ouvert la bascule : avant, la cible d'écriture *était*
+        la génération vivante ; après, écrire en dur `PERSONNELS/` aurait dédoublé
+        le coffre au premier `--appliquer`.
+        """
+        self.marquer_le_coffre()
+        self.outiller_le_produit()
+        self.profil()
+        (self.parent / "0-PERSONNELS").mkdir(parents=True, exist_ok=True)
+        (self.parent / "0-PERSONNELS" / "profil-utilisateur.md").write_text(
+            "---\nschema: 1\n---\n\nQuelqu'un, et ce qu'il aime.\n",
+            encoding="utf-8")
+        (self.parent / "0-MEMOIRES").mkdir(parents=True, exist_ok=True)
+        resultat = self.lancer("--appliquer")
+        self.assertEqual(resultat.returncode, 0, resultat.stderr)
+        self.assertFalse((self.parent / "PERSONNELS").exists())
+        self.assertFalse((self.parent / "MEMOIRES").exists())
+        self.assertIn("Quelqu'un, et ce qu'il aime.",
+                      (self.parent / "0-PERSONNELS" / "profil-utilisateur.md")
+                      .read_text(encoding="utf-8"))
 
     def test_l_apercu_ne_promet_pas_plus_que_la_boite(self):
         """L'aperçu dit la condition : la boîte suit le coffre, pas l'horaire.
@@ -1442,7 +1503,7 @@ class TestDepotDeDonnees(BaseInstalleur):
         self.assertFalse((self.parent / ".githooks").exists())
 
     def test_le_readme_de_la_memoire_dit_les_deux_memoires(self):
-        """§6 : `0-MEMOIRES/` n'est pas qu'une archive, et son README le dit.
+        """§6 : `MEMOIRES/` n'est pas qu'une archive, et son README le dit.
 
         `préférences/` et `expériences/` sont posés même vides : chapitre gelé
         et README vont ensemble, sans quoi la mémoire gelée n'aurait pas de
@@ -1454,18 +1515,18 @@ class TestDepotDeDonnees(BaseInstalleur):
 
         self.lancer("--appliquer")
 
-        lireme = (self.parent / "0-MEMOIRES" / "README.md").read_text(encoding="utf-8")
+        lireme = (self.parent / "MEMOIRES" / "README.md").read_text(encoding="utf-8")
         self.assertIn("préférences/", lireme)
         self.assertIn("expériences/", lireme)
         self.assertIn("gelé", lireme)
         self.assertIn("ne peut s'appeler", lireme)
-        self.assertTrue((self.parent / "0-MEMOIRES" / "préférences").is_dir())
+        self.assertTrue((self.parent / "MEMOIRES" / "préférences").is_dir())
 
     def test_la_boite_du_courrier_nait_au_premier_passage(self):
         """Le parcours documenté : un dossier vide, un seul `--appliquer`.
 
         Aucun marqueur avant ce passage — la reconnaissance faite au début ne voit
-        rien. Mais ce passage écrit `0-PERSONNELS/` et `0-MEMOIRES/`, qui en sont :
+        rien. Mais ce passage écrit `PERSONNELS/` et `MEMOIRES/`, qui en sont :
         le dossier est un coffre à la sortie. La boîte doit donc être là sans
         attendre un deuxième passage, sinon le premier envoi d'un agent tombe sur
         une zone absente. C'est le résidu qu'a trouvé le contrôle de cap, et ce
@@ -1480,7 +1541,7 @@ class TestDepotDeDonnees(BaseInstalleur):
 
         self.assertEqual(0, resultat.returncode, resultat.stderr)
         boite = self.parent / "_MAINTENANCE" / "courrier"
-        archive = self.parent / "0-MEMOIRES" / "courrier"
+        archive = self.parent / "MEMOIRES" / "courrier"
         self.assertTrue(boite.is_dir(), "la boîte manque au premier passage")
         self.assertTrue(archive.is_dir(), "l'archive manque au premier passage")
         self.assertEqual([], sorted(boite.iterdir()), "la boîte naît vide")
@@ -1489,8 +1550,8 @@ class TestDepotDeDonnees(BaseInstalleur):
     def test_sans_memoire_pas_de_boite(self):
         """La moitié négative : la boîte ne précède pas la mémoire.
 
-        La mémoire est ce qui fait d'un dossier neutre un coffre — `0-PERSONNELS/`
-        et `0-MEMOIRES/` sont des marqueurs. Si elle est refusée, rien ne l'a fait
+        La mémoire est ce qui fait d'un dossier neutre un coffre — `PERSONNELS/`
+        et `MEMOIRES/` sont des marqueurs. Si elle est refusée, rien ne l'a fait
         entrer dans la catégorie, et `_MAINTENANCE/` n'a aucune raison d'être
         ouverte.
 
@@ -1504,12 +1565,12 @@ class TestDepotDeDonnees(BaseInstalleur):
         (produit / "mémoire").mkdir(parents=True, exist_ok=True)
         self.assertFalse(INS.est_un_coffre_parent(self.parent),
                          "le dossier de test doit rester neutre")
-        refus = ["non écrit : 0-PERSONNELS/profil-utilisateur.md (Read-only file system)."]
+        refus = ["non écrit : PERSONNELS/profil-utilisateur.md (Read-only file system)."]
 
         with mock.patch.object(MOD, "ecrire_memoire_du_coffre", return_value=refus):
             INS.preparer_memoire_du_coffre(produit)
 
-        self.assertFalse((self.parent / "0-MEMOIRES").exists(),
+        self.assertFalse((self.parent / "MEMOIRES").exists(),
                          "la mémoire a été jouée comme refusée : rien ne doit être posé")
         self.assertFalse((self.parent / "_MAINTENANCE").exists(),
                          "aucun marqueur de coffre ne doit avoir été ouvert")
@@ -1523,7 +1584,7 @@ class TestDepotDeDonnees(BaseInstalleur):
         message = (self.parent / "_MAINTENANCE" / "courrier"
                    / "2026-11-11-0120-assistant--batisseur--un-mot.md")
         message.write_text("Un mot.\n", encoding="utf-8")
-        archive = (self.parent / "0-MEMOIRES" / "courrier"
+        archive = (self.parent / "MEMOIRES" / "courrier"
                    / "2026-11-11--un-mot.md")
         archive.write_text("Un mot rangé.\n", encoding="utf-8")
 
@@ -1545,7 +1606,7 @@ class TestDossierPersonnel(BaseInstalleur):
             capture_output=True, text=True, check=False, env=env)
         self.assertEqual(1, resultat.returncode, resultat.stdout)
         self.assertIn("Rien n'a été écrit", resultat.stderr)
-        for nom in ("0-PERSONNELS", "0-MEMOIRES", ".git", "AGENTS.md"):
+        for nom in ("PERSONNELS", "MEMOIRES", ".git", "AGENTS.md"):
             self.assertFalse((self.parent / nom).exists(), nom)
         self.assertFalse((self.racine / "obsia.local.yml").exists())
 
@@ -1571,7 +1632,7 @@ class TestDossierPersonnel(BaseInstalleur):
 
 
 class TestReadmeMemoiresSuitLeContrat(unittest.TestCase):
-    """Le README posé dans `0-MEMOIRES/` de **chaque** coffre neuf dit §6, pas son inverse.
+    """Le README posé dans `MEMOIRES/` de **chaque** coffre neuf dit §6, pas son inverse.
 
     C'est le premier texte que lit un agent dans un coffre neuf : s'il ignore
     `courrier/`, l'agent range un message sous un nom de projet, et le contrôle
@@ -1616,12 +1677,12 @@ class TestReadmeMemoiresSuitLeContrat(unittest.TestCase):
             refus = MOD.ecrire_memoire_du_coffre(coffre)
 
             self.assertEqual(refus, [])
-            pose = (coffre / "0-MEMOIRES" / "README.md").read_text(encoding="utf-8")
+            pose = (coffre / "MEMOIRES" / "README.md").read_text(encoding="utf-8")
             self.assertEqual(pose, self.texte)
             self.assertIn("`courrier/`", pose)
-            self.assertTrue((coffre / "0-MEMOIRES" / "préférences").is_dir(),
+            self.assertTrue((coffre / "MEMOIRES" / "préférences").is_dir(),
                             "§6 : `préférences/` est posé même vide")
-            self.assertTrue((coffre / "0-MEMOIRES" / "courrier").is_dir(),
+            self.assertTrue((coffre / "MEMOIRES" / "courrier").is_dir(),
                             "l'archive du courrier est posée même vide")
 
     def test_la_boite_se_pose_apres_la_memoire(self):
@@ -1636,7 +1697,7 @@ class TestReadmeMemoiresSuitLeContrat(unittest.TestCase):
         with tempfile.TemporaryDirectory() as dossier:
             coffre = Path(dossier)
             self.assertEqual([], MOD.ecrire_memoire_du_coffre(coffre))
-            self.assertTrue((coffre / "0-MEMOIRES" / "courrier").is_dir(),
+            self.assertTrue((coffre / "MEMOIRES" / "courrier").is_dir(),
                             "l'archive du courrier est posée même vide")
             self.assertFalse((coffre / "_MAINTENANCE").exists(),
                              "aucun marqueur de coffre inventé par la mémoire")
@@ -1645,6 +1706,97 @@ class TestReadmeMemoiresSuitLeContrat(unittest.TestCase):
             self.assertTrue((coffre / "_MAINTENANCE" / "courrier").is_dir())
             # Idempotent : repasser ne touche à rien.
             self.assertEqual([], MOD.poser_la_boite_du_courrier(coffre))
+
+
+class TestSondageJson(BaseInstalleur):
+    """Le mode `--sonder --json` : une ligne JSON machine-lisible, rien d'autre."""
+
+    def _json(self, *arguments: str):
+        resultat = self.lancer("--sonder", "--json", *arguments)
+        self.assertEqual(resultat.returncode, 0, resultat.stderr)
+        return json.loads(resultat.stdout), resultat.stdout
+
+    def test_une_ligne_json_complete(self):
+        """stdout tient en un JSON valide : schema_version, systeme, modules."""
+        payload, _ = self._json()
+        self.assertEqual(payload["schema_version"], 1)
+        self.assertIsInstance(payload["systeme"], dict)
+        for cle in ("distribution", "nom_distribution", "gestionnaire_paquets",
+                    "conteneurs", "init", "coffre_parent"):
+            self.assertIn(cle, payload["systeme"])
+        modules = {m["name"]: m for m in payload["modules"]}
+        self.assertEqual(set(modules), {"noyau", "construction"})
+        for m in modules.values():
+            self.assertEqual(set(m), {"name", "essentiel", "requiert", "verdict"})
+
+    def test_verdict_nul_sans_sonde(self):
+        """Un module sans sonde a un verdict `null`, distinct de `false`."""
+        payload, _ = self._json()
+        modules = {m["name"]: m for m in payload["modules"]}
+        self.assertIsNone(modules["noyau"]["verdict"])
+        self.assertIsNone(modules["construction"]["verdict"])
+
+    def test_verdict_true_et_false(self):
+        """Une sonde positive rend true, une sonde négative rend false."""
+        (self.parent / "present.txt").write_text("ici", encoding="utf-8")
+        self.ecrire("IA/system/modules/present.md",
+                    "---\nschema: 1\nkind: module\nname: present\n"
+                    "description: Présent.\nessentiel: false\n"
+                    "sondes:\n  - fichier:%s\n---\n\nCorps.\n"
+                    % (self.parent / "present.txt"))
+        self.ecrire("IA/system/modules/absent.md",
+                    "---\nschema: 1\nkind: module\nname: absent\n"
+                    "description: Absent.\nessentiel: false\n"
+                    "sondes:\n  - fichier:%s\n---\n\nCorps.\n"
+                    % (self.parent / "absent.txt"))
+        payload, _ = self._json()
+        modules = {m["name"]: m for m in payload["modules"]}
+        self.assertIs(modules["present"]["verdict"], True)
+        self.assertIs(modules["absent"]["verdict"], False)
+
+    def test_json_exige_sonder_et_paires_interdites(self):
+        """`--json` sans `--sonder`, et toute paire interdite : exit ≠ 0, stdout vide."""
+        cas = [
+            ("--json",),
+            ("--sonder", "--appliquer"),
+            ("--sonder", "--installer", str(self.cible())),
+            ("--sonder", "--agents"),
+            ("--sonder", "--modules", "noyau"),
+            ("--sonder", "--tout"),
+            ("--sonder", "--rejouer"),
+            ("--tout", "--modules", "noyau"),
+            ("--tout", "--rejouer"),
+        ]
+        for arguments in cas:
+            resultat = self.lancer(*arguments)
+            self.assertNotEqual(resultat.returncode, 0,
+                                "cas accepté à tort : %s" % (arguments,))
+            self.assertEqual(resultat.stdout, "",
+                             "stdout non vide pour : %s" % (arguments,))
+
+    def test_entrees_accentuees_echappees(self):
+        """ensure_ascii : un nom accentué sort en \\uXXXX, jamais en UTF-8 brut."""
+        self.ecrire("IA/system/modules/réseau.md",
+                    "---\nschema: 1\nkind: module\nname: réseau\n"
+                    "description: Réseau.\nessentiel: false\n---\n\nCorps.\n")
+        _, brut = self._json()
+        self.assertIn("r\\u00e9seau", brut)
+        self.assertNotIn("réseau", brut)
+
+    def test_sonder_json_n_ecrit_rien(self):
+        """`--sonder --json` sonde sans rien écrire : pas d'AGENTS.md, pas de profil."""
+        resultat = self.lancer("--sonder", "--json")
+        self.assertEqual(resultat.returncode, 0, resultat.stderr)
+        self.assertFalse(self.agents_md().exists(),
+                         "--sonder --json a écrit un AGENTS.md")
+        self.assertFalse((self.racine / MOD.NOM_PROFIL).exists(),
+                         "--sonder --json a écrit un profil")
+
+    def test_sonder_texte_conserve_le_verdict_humain(self):
+        """Le chemin humain `--sonder` (sans --json) garde sa sortie lisible."""
+        resultat = self.lancer("--sonder")
+        self.assertEqual(resultat.returncode, 0, resultat.stderr)
+        self.assertIn("Verdict des sondes", resultat.stdout)
 
 
 if __name__ == "__main__":

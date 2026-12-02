@@ -80,7 +80,7 @@ class TestLaSerieEtLeSecondEcrivain(BaseDeLaConcurrence):
 
     def test_deux_ecritures_concurrentes_forment_chacune_son_commit(self):
         """Critère 1 — deux actes concurrents ne se mélangent pas, chacun son commit."""
-        chemins = ("0-SAVOIRS/a.md", "0-SAVOIRS/b.md")
+        chemins = ("SAVOIRS/a.md", "SAVOIRS/b.md")
         bases = {chemin: note(corps="\n\nCorps %s.\n" % chemin[-4])
                  for chemin in chemins}
         for chemin, base in bases.items():
@@ -116,7 +116,7 @@ class TestLaSerieEtLeSecondEcrivain(BaseDeLaConcurrence):
     def test_un_verrou_tenu_par_un_vivant_fait_attendre_puis_signale(self):
         """Critère 5 — un second écrivain vivant ne se double pas : on attend, puis on le dit."""
         base = note(corps="\n\nUn corps.\n")
-        self.poser_note("0-SAVOIRS/note.md", base)
+        self.poser_note("SAVOIRS/note.md", base)
         verrou = self.poser_verrou(machine=SOCLE.identifiant_d_ecrivain(),
                                    pid=os.getpid())  # vivant, même station
         try:
@@ -125,7 +125,7 @@ class TestLaSerieEtLeSecondEcrivain(BaseDeLaConcurrence):
             self.assertIn("second écrivain", socle.motif)
         finally:
             verrou.unlink(missing_ok=True)
-        self.assertEqual(base, self.lire("0-SAVOIRS/note.md"))
+        self.assertEqual(base, self.lire("SAVOIRS/note.md"))
 
     def test_un_second_ecrivain_d_une_autre_machine_est_signale_sans_attendre(self):
         """Critère 5 — un acte venu d'ailleurs n'est pas « le même écrivain »."""
@@ -158,7 +158,7 @@ class TestLaSerieEtLeSecondEcrivain(BaseDeLaConcurrence):
 
         # 2. Le journal — en relevant un verrou périmé qui laisse un reste d'acte.
         self.poser_verrou(pid=999_999_999)
-        self.ecrire_fichier("0-EN-VRAC/un-reste.md", note())    # non commité : reste d'acte
+        self.ecrire_fichier("EN-VRAC/un-reste.md", note())    # non commité : reste d'acte
         socle = SOCLE.Verrou(self.dossier_git())
         self.assertTrue(socle.__enter__())
         socle.__exit__()
@@ -198,13 +198,13 @@ class TestLeVerrouPerimeALaReprise(BaseDeLaConcurrence):
     def test_la_reprise_apres_une_panne_laisse_ecrire(self):
         """Critère 4 — après la mort du porteur, l'acte suivant passe au lieu de refuser."""
         base = note(corps="\n\nUn corps.\n")
-        self.poser_note("0-SAVOIRS/note.md", base)
+        self.poser_note("SAVOIRS/note.md", base)
         self.poser_verrou(pid=999_999_999)
         acte = GESTES.completer_une_note(self.coffre, auteur=self.AUTEUR,
-                                         source="0-SAVOIRS/note.md",
+                                         source="SAVOIRS/note.md",
                                          texte=base + "\n\nSuite.\n", date=self.DATE)
         self.assertIsNone(acte.refus, acte.refus)
-        self.assertEqual(base + "\n\nSuite.\n", self.lire("0-SAVOIRS/note.md"))
+        self.assertEqual(base + "\n\nSuite.\n", self.lire("SAVOIRS/note.md"))
 
     def test_la_fiche_du_verrou_nomme_la_naissance_du_porteur(self):
         """Le verrou joint au pid le **marqueur de naissance** du processus."""
@@ -369,11 +369,11 @@ class TestLaTeteEtLesEmpreintes(BaseDeLaConcurrence):
     def test_un_commit_concurrent_fait_refuser_et_defaire(self):
         """Critère 2 — un commit concurrent pendant l'acte : refus, jamais un écrasement."""
         base = note(corps="\n\nUn corps.\n")
-        self.poser_note("0-SAVOIRS/note.md", base)
+        self.poser_note("SAVOIRS/note.md", base)
         tete_avant = self.tete()
         # Un « commit concurrent » : la tête avance pendant que l'acte travaille.
-        self.poser_note("0-SAVOIRS/autre.md", note())
-        chemin = "0-SAVOIRS/note.md"
+        self.poser_note("SAVOIRS/autre.md", note())
+        chemin = "SAVOIRS/note.md"
         (self.coffre / chemin).write_text(base + "\n\nSuite.\n", encoding="utf-8")
 
         commit, motif = SOCLE._committer(self.coffre, {chemin: base.encode("utf-8")},
@@ -391,8 +391,8 @@ class TestLaTeteEtLesEmpreintes(BaseDeLaConcurrence):
         d'autre — il la **laisse telle quelle** et le dit dans le motif (§7.4).
         """
         base = note(corps="\n\nUn corps.\n")
-        self.poser_note("0-SAVOIRS/note.md", base)
-        chemin = "0-SAVOIRS/note.md"
+        self.poser_note("SAVOIRS/note.md", base)
+        chemin = "SAVOIRS/note.md"
         # Ce que l'acte croit avoir écrit… et ce que le disque porte réellement.
         (self.coffre / chemin).write_text("un autre texte\n", encoding="utf-8")
 
@@ -411,13 +411,13 @@ class TestLaTeteEtLesEmpreintes(BaseDeLaConcurrence):
     def test_le_defaire_conditionnel_restaure_ce_que_l_acte_a_pose(self):
         """Le corollaire — un chemin encore intact est bel et bien défait."""
         base = note(corps="\n\nUn corps.\n")
-        self.poser_note("0-SAVOIRS/note.md", base)
-        chemin = "0-SAVOIRS/note.md"
+        self.poser_note("SAVOIRS/note.md", base)
+        chemin = "SAVOIRS/note.md"
         tenu = base + "\n\nSuite.\n"
         (self.coffre / chemin).write_text(tenu, encoding="utf-8")
         tete_avant = self.tete()
         # Un « commit concurrent » avance la tête, mais le fichier, lui, est intact.
-        self.poser_note("0-SAVOIRS/autre.md", note())
+        self.poser_note("SAVOIRS/autre.md", note())
 
         commit, motif = SOCLE._committer(self.coffre, {chemin: base.encode("utf-8")},
                                          "Compléter : note", tete_attendue=tete_avant,
@@ -438,8 +438,8 @@ class TestLaTeteEtLesEmpreintes(BaseDeLaConcurrence):
         mêmes chemins.
         """
         base = note(corps="\n\nUn corps.\n")
-        self.poser_note("0-SAVOIRS/note.md", base)
-        chemin = "0-SAVOIRS/note.md"
+        self.poser_note("SAVOIRS/note.md", base)
+        chemin = "SAVOIRS/note.md"
         # Un humain met en attente, dans l'index réel, un contenu à lui…
         self.ecrire_fichier(chemin, "trois\n")
         git(self.coffre, "add", "--", chemin)
@@ -459,8 +459,8 @@ class TestLaTeteEtLesEmpreintes(BaseDeLaConcurrence):
     def test_le_commit_qui_porte_l_acte_passe(self):
         """Le corollaire — quand la tête et l'empreinte concordent, l'acte se pose."""
         base = note(corps="\n\nUn corps.\n")
-        self.poser_note("0-SAVOIRS/note.md", base)
-        chemin = "0-SAVOIRS/note.md"
+        self.poser_note("SAVOIRS/note.md", base)
+        chemin = "SAVOIRS/note.md"
         tenu = base + "\n\nSuite.\n"
         (self.coffre / chemin).write_text(tenu, encoding="utf-8")
 
@@ -485,8 +485,8 @@ class TestLeCommitEtranger(BaseDeLaConcurrence):
     def test_un_commit_etranger_est_detecte_et_consigne(self):
         """Critère 3 — le commit ne porte pas l'acte : on défait, et on le consigne."""
         base = note(corps="\n\nUn corps.\n")
-        self.poser_note("0-SAVOIRS/note.md", base)
-        chemin = "0-SAVOIRS/note.md"
+        self.poser_note("SAVOIRS/note.md", base)
+        chemin = "SAVOIRS/note.md"
         tenu = base + "\n\nSuite.\n"
         (self.coffre / chemin).write_text(tenu, encoding="utf-8")
 
@@ -526,8 +526,8 @@ class TestLaFenetreEntreLaVerificationEtLeCommit(BaseDeLaConcurrence):
     def test_un_commit_qui_atteint_dans_la_fenetre_refuse_l_acte(self):
         """On ouvre la fenêtre de l'extérieur, sans toucher au code."""
         base = note(corps="\n\nUn corps.\n")
-        self.poser_note("0-SAVOIRS/note.md", base)
-        chemin = "0-SAVOIRS/note.md"
+        self.poser_note("SAVOIRS/note.md", base)
+        chemin = "SAVOIRS/note.md"
         tenu = base + "\n\nSuite.\n"
         (self.coffre / chemin).write_text(tenu, encoding="utf-8")
         attendue = self.tete()
@@ -535,9 +535,9 @@ class TestLaFenetreEntreLaVerificationEtLeCommit(BaseDeLaConcurrence):
         def lister_en_bougant(_coffre, commit):
             # Un autre acte atterrit **dans la fenêtre**, juste avant que la branche
             # ne soit déplacée : la tête n'est plus celle qui avait été vérifiée.
-            (self.coffre / "0-SAVOIRS/concurrent.md").write_text(note(),
+            (self.coffre / "SAVOIRS/concurrent.md").write_text(note(),
                                                                  encoding="utf-8")
-            git(self.coffre, "add", "--", "0-SAVOIRS/concurrent.md")
+            git(self.coffre, "add", "--", "SAVOIRS/concurrent.md")
             git(self.coffre, "commit", "--quiet", "-m", "un autre acte")
             return SOCLE.fichiers_du_commit(_coffre, commit)
 
@@ -558,8 +558,8 @@ class TestLaFenetreEntreLaVerificationEtLeCommit(BaseDeLaConcurrence):
         pose de l'acte : s'il ne la porte pas, l'acte **refuse** et défait (§7.4).
         """
         base = note(corps="\n\nUn corps.\n")
-        self.poser_note("0-SAVOIRS/note.md", base)
-        chemin = "0-SAVOIRS/note.md"
+        self.poser_note("SAVOIRS/note.md", base)
+        chemin = "SAVOIRS/note.md"
         tenu = base + "\n\nSuite.\n"
         (self.coffre / chemin).write_text(tenu, encoding="utf-8")
         autre = subprocess.run(
@@ -589,8 +589,8 @@ class TestLaFenetreEntreLaVerificationEtLeCommit(BaseDeLaConcurrence):
         ailleurs que sur la branche par défaut du dépôt de données (§7.4).
         """
         base = note(corps="\n\nUn corps.\n")
-        self.poser_note("0-SAVOIRS/note.md", base)
-        chemin = "0-SAVOIRS/note.md"
+        self.poser_note("SAVOIRS/note.md", base)
+        chemin = "SAVOIRS/note.md"
         tenu = base + "\n\nSuite.\n"
         (self.coffre / chemin).write_text(tenu, encoding="utf-8")
         git(self.coffre, "checkout", "--quiet", "-b", "une-autre-branche")
@@ -609,7 +609,7 @@ class TestLaTenueAuFilDeLEau(BaseDeLaConcurrence):
 
     def test_on_ajoute_une_etape_a_un_carnet_existant(self):
         """Le carnet se complète en fin, comme une note tenue sur place (§7.3)."""
-        relatif = "0-PROJETS/mon-projet/carnets/2026-01-05-suivi.md"
+        relatif = "PROJETS/mon-projet/carnets/2026-01-05-suivi.md"
         base = note(front="agent: batisseur\nprojet: mon-projet\nstatut: en cours\n"
                           "date: 2026-01-05\n---",
                     corps="\n\n## Fait\n\n- Ouverture du chantier.\n")
@@ -622,7 +622,7 @@ class TestLaTenueAuFilDeLEau(BaseDeLaConcurrence):
 
     def test_un_resume_reste_ferme_a_la_tenue_au_fil_de_l_eau(self):
         """Tous les genres tenus sur place ne s'ouvrent pas : le résumé attend encore."""
-        relatif = "0-PROJETS/mon-projet/mon-projet — résumé.md"
+        relatif = "PROJETS/mon-projet/mon-projet — résumé.md"
         base = note(corps="\n\nUn résumé.\n")
         self.poser_note(relatif, base)
         acte = GESTES.completer_une_note(self.coffre, auteur=self.AUTEUR,
@@ -649,14 +649,14 @@ class TestLaRemonteeDesIncidents(BaseDeLaConcurrence):
     def test_l_acte_suivant_remonte_l_incident_une_seule_fois(self):
         """Un incident laissé par un écrivain mort est remonté, une fois et une seule."""
         base = note(corps="\n\nUn corps.\n")
-        self.poser_note("0-SAVOIRS/note.md", base)
+        self.poser_note("SAVOIRS/note.md", base)
         # Ce qu'un écrivain mort a laissé de non commité, et son verrou périmé qui le
         # dit : en relevant le verrou, le socle consigne l'incident au journal.
-        self.ecrire_fichier("0-SAVOIRS/oublie.md", note())
+        self.ecrire_fichier("SAVOIRS/oublie.md", note())
         self.poser_verrou(pid=999_999_999)
 
         premier = GESTES.completer_une_note(self.coffre, auteur=self.AUTEUR,
-                                            source="0-SAVOIRS/note.md",
+                                            source="SAVOIRS/note.md",
                                             texte=base + "\n\nSuite.\n", date=self.DATE)
         self.assertIsNone(premier.refus, premier.refus)
         self.assertEqual(1, len(premier.incidents),
@@ -664,7 +664,7 @@ class TestLaRemonteeDesIncidents(BaseDeLaConcurrence):
         self.assertIn("verrou périmé levé", premier.incidents[0])
 
         deuxieme = GESTES.completer_une_note(self.coffre, auteur=self.AUTEUR,
-                                             source="0-SAVOIRS/note.md",
+                                             source="SAVOIRS/note.md",
                                              texte=base + "\n\nSuite.\n\nEncore.\n",
                                              date=self.DATE)
         self.assertIsNone(deuxieme.refus, deuxieme.refus)

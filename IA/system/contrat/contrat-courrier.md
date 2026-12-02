@@ -22,7 +22,7 @@ dans le dossier de son destinataire, il **porte son adresse**.
 | champ | contenu | règle |
 | --- | --- | --- |
 | `pour` | nom d'un agent (`IA/agents/`) | facultatif |
-| `projet` | nom d'un dossier de `0-PROJETS/` | facultatif |
+| `projet` | nom d'un dossier de `PROJETS/` | facultatif |
 
 **Au moins l'un des deux, jamais les deux vides** : une adresse vide est un
 message que personne ne recevra jamais.
@@ -137,7 +137,7 @@ rapport qu'il a proposé et que l'utilisateur a lancé. Un faux en-tête affaibl
 la défense qu'il prétend porter.
 
 `projet:` est comparé **normalisé** (casse, accents, espaces) et vérifié à
-l'envoi contre un dossier de `0-PROJETS/` ; une valeur qui ne correspond à rien
+l'envoi contre un dossier de `PROJETS/` ; une valeur qui ne correspond à rien
 est refusée à l'envoi, pas perdue à la lecture.
 
 ## Lu, puis traité
@@ -145,15 +145,15 @@ est refusée à l'envoi, pas perdue à la lecture.
 - **Lu** : injecté, marqué. Le message **reste** dans la boîte — un autre agent,
   une autre conversation, ou l'utilisateur peut encore le voir.
 - **Traité** : un geste explicite décide que le message a servi. Là seulement il
-  part pour `0-MEMOIRES/courrier/`, daté et jamais effacé.
+  part pour `MEMOIRES/courrier/`, daté et jamais effacé.
 
 L'archivage ne suit **jamais** la lecture : `projet:` vaut pour plusieurs
 conversations, et un message qui disparaît à la première lecture disparaît avant
-que le travail soit fait. `0-MEMOIRES/courrier/` est vivant (§6) : un message
+que le travail soit fait. `MEMOIRES/courrier/` est vivant (§6) : un message
 archivé qui redevient d'actualité revient d'un simple déplacement.
 
 **Archiver est une écriture ordinaire**, pas un marquage : le déplacement vers
-`0-MEMOIRES/courrier/` suit le §7.4 — aperçu, copie datée, consignation. Seuls
+`MEMOIRES/courrier/` suit le §7.4 — aperçu, copie datée, consignation. Seuls
 `lu:` et `traité:` sont exemptés. Le nom du fichier est **unique dans tout le
 coffre** (§6.1) : deux messages du même agent, le même jour, sur le même sujet
 ne doivent pas s'écraser — dater à l'heure, et refuser plutôt que remplacer.

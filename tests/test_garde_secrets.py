@@ -155,8 +155,8 @@ class BaseDepot(unittest.TestCase):
         git(self.vault, "init", "--quiet")
         git(self.vault, "config", "user.email", "test@exemple.invalid")
         git(self.vault, "config", "user.name", "Test")
-        (self.vault / "0-PROJETS").mkdir(parents=True)
-        (self.vault / "0-PROJETS" / "note.md").write_text("Corps.\n", encoding="utf-8")
+        (self.vault / "PROJETS").mkdir(parents=True)
+        (self.vault / "PROJETS" / "note.md").write_text("Corps.\n", encoding="utf-8")
         git(self.vault, "add", "-A")
         git(self.vault, "commit", "--quiet", "-m", "amorce")
 
@@ -485,7 +485,7 @@ class TestOctets(BaseDepot):
     """Constat 2 — un fichier qui n'est pas de l'UTF-8 ne fait pas tomber le garde."""
 
     def test_un_binaire_ne_fait_pas_tomber_le_garde(self):
-        self.poser_octets("0-PROJETS/image.png",
+        self.poser_octets("PROJETS/image.png",
                           b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x01\x00")
         code, _ = self.juger()
         self.assertEqual(0, code)
@@ -493,7 +493,7 @@ class TestOctets(BaseDepot):
     def test_un_fichier_latin1_garde_le_secret(self):
         # Recollée à l'exécution : la ligne du test ne doit pas porter elle-même
         # un secret affecté, sinon l'aperçu de publication la signale.
-        self.poser_octets("0-PROJETS/note.md",
+        self.poser_octets("PROJETS/note.md",
                           b"caf\xe9\n"
                           + assemble("mot de passe", " : ", JETON).encode("ascii")
                           + b"\n")
@@ -514,7 +514,7 @@ class TestSurUnDepot(BaseDepot):
 
     def test_un_bloc_de_base64_ajoute_est_refuse(self):
         """La clé recopiée sans son en-tête : `jeton_isole` ne la voyait pas."""
-        self.poser("0-PROJETS/cle.md", "Corps.\n%s\n" % BLOC_BASE64)
+        self.poser("PROJETS/cle.md", "Corps.\n%s\n" % BLOC_BASE64)
         code, message = self.juger()
         self.assertEqual(1, code)
         self.assertIn("cle.md", message)
@@ -523,24 +523,24 @@ class TestSurUnDepot(BaseDepot):
 
     def test_une_cle_pgp_publique_ajoutee_passe(self):
         """Une clé publique recopiée dans une note n'est pas un secret."""
-        self.poser("0-PROJETS/contact.md", "Corps.\n\n%s\n" % CLE_PGP_PUBLIQUE)
+        self.poser("PROJETS/contact.md", "Corps.\n\n%s\n" % CLE_PGP_PUBLIQUE)
         code, message = self.juger()
         self.assertEqual(0, code, message)
 
     def test_un_certificat_public_ajoute_passe(self):
-        self.poser("0-PROJETS/certificat.md", "Corps.\n\n%s\n" % CERTIFICAT_PUBLIC)
+        self.poser("PROJETS/certificat.md", "Corps.\n\n%s\n" % CERTIFICAT_PUBLIC)
         code, message = self.juger()
         self.assertEqual(0, code, message)
 
     def test_des_empreintes_consecutives_ajoutees_passent(self):
-        self.poser("0-PROJETS/versions.md",
+        self.poser("PROJETS/versions.md",
                    "Corps.\n%s\n%s\n" % (TROIS_SHA1, TROIS_SHA256))
         code, message = self.juger()
         self.assertEqual(0, code, message)
 
     def test_une_cle_privee_en_armure_ajoutee_est_refusee(self):
         """Seulement les en-têtes publics exemptent : une clé privée reste refusée."""
-        self.poser("0-PROJETS/cle-privee.md", "Corps.\n%s\n" % CLE_PGP_PRIVEE)
+        self.poser("PROJETS/cle-privee.md", "Corps.\n%s\n" % CLE_PGP_PRIVEE)
         code, message = self.juger()
         self.assertEqual(1, code)
         self.assertIn("cle-privee.md", message)
@@ -552,7 +552,7 @@ class TestSurUnDepot(BaseDepot):
         La ligne seule n'a pas de corps de base64 : c'est bien le **motif** qui la
         refuse, pas la forme « bloc ».
         """
-        self.poser("0-PROJETS/cle.md",
+        self.poser("PROJETS/cle.md",
                    "Corps.\n\n%s\n" % DEBUT_ARMURE_PRIVEE)
         code, message = self.juger()
         self.assertEqual(1, code)
@@ -561,14 +561,14 @@ class TestSurUnDepot(BaseDepot):
 
     def test_une_cle_privee_dans_un_cadre_public_ajoutee_est_refusee(self):
         """Le détournement prouvé : l'exemption ne couvre pas un délimiteur intérieur."""
-        self.poser("0-PROJETS/cle.md",
+        self.poser("PROJETS/cle.md",
                    "Corps.\n\n%s\n" % CLE_PRIVEE_DANS_UN_CADRE_PUBLIC)
         code, message = self.juger()
         self.assertEqual(1, code)
         self.assertIn("cle.md", message)
 
     def test_une_valeur_nommee_ajoutee_est_refusee(self):
-        self.poser("0-PROJETS/note.md",
+        self.poser("PROJETS/note.md",
                    "Corps.\nmot de passe : %s\n" % JETON)
         code, message = self.juger()
         self.assertEqual(1, code)
@@ -584,30 +584,30 @@ class TestSurUnDepot(BaseDepot):
             "- Mot de passe : **`%s`** (600)" % assemble("/root/.restic-", "exemple.pw"),
             "export RESTIC_PASSWORD_FILE=/root/.restic-exemple.pw",
         ]) + "\n"
-        self.poser("0-PROJETS/labo.md", contenu)
+        self.poser("PROJETS/labo.md", contenu)
         code, message = self.juger()
         self.assertEqual(0, code, message)
 
     def test_une_note_ordinaire_passe(self):
         """Ni courriel ni IP privée ne sont des secrets : le coffre les porte."""
-        self.poser("0-PROJETS/note.md",
+        self.poser("PROJETS/note.md",
                    "Corps.\nContact : qui@exemple.fr, hôte 192.0.2.10\n")
         code, _ = self.juger()
         self.assertEqual(0, code)
 
     def test_une_ligne_de_commande_guillemetee_passe(self):
         """Les deux lignes de commande recopiées du coffre restent tolérées."""
-        self.poser("0-PROJETS/commande.md",
+        self.poser("PROJETS/commande.md",
                    "ssh hote 'read -rsp \"nouveau jeton : \" T; echo; set -e; "
                    "cp -a /etc/check.env /tmp/x'\n")
-        self.poser("0-PROJETS/commande-2.md",
+        self.poser("PROJETS/commande-2.md",
                    "jeton : \" T; echo; set -e; cp -a /etc/check.env "
                    "/etc/check.env.backup.$(date +%F); { printf \"\n")
         code, message = self.juger()
         self.assertEqual(0, code, message)
 
     def test_une_empreinte_citee_passe(self):
-        self.poser("0-PROJETS/licence.md",
+        self.poser("PROJETS/licence.md",
                    "LICENSE sha256 : %s\ncommit %s\n" % (SHA256, COMMIT))
         code, _ = self.juger()
         self.assertEqual(0, code)
@@ -685,44 +685,44 @@ class TestScanIntegral(BaseDepot):
                 for chemin in sorted(self.vault.rglob("*")) if chemin.is_file()}
 
     def test_signale_une_valeur_deja_ecrite_et_non_indexee(self):
-        self.ecrire("0-PROJETS/ancienne.md", "Corps.\n" + self.secret() + "\n")
+        self.ecrire("PROJETS/ancienne.md", "Corps.\n" + self.secret() + "\n")
         code, sortie = self.scanner()
         self.assertEqual(0, code)
-        self.assertIn("0-PROJETS/ancienne.md", sortie)
+        self.assertIn("PROJETS/ancienne.md", sortie)
         self.assertIn("secret affecté", sortie)
 
     def test_ne_recopie_aucune_valeur_ni_son_debut(self):
-        self.ecrire("0-PROJETS/ancienne.md", "Corps.\n" + self.secret() + "\n")
+        self.ecrire("PROJETS/ancienne.md", "Corps.\n" + self.secret() + "\n")
         _, sortie = self.scanner()
         self.assertNotIn(JETON, sortie)
         self.assertNotIn(JETON[:4], sortie)
 
     def test_ne_modifie_rien_et_ne_supprime_rien(self):
-        self.ecrire("0-PROJETS/ancienne.md", "Corps.\n" + self.secret() + "\n")
+        self.ecrire("PROJETS/ancienne.md", "Corps.\n" + self.secret() + "\n")
         avant = self.inventaire()
         self.scanner()
         self.assertEqual(avant, self.inventaire())
 
     def test_ne_rend_jamais_un_refus(self):
-        self.ecrire("0-PROJETS/ancienne.md", self.secret() + "\n")
-        self.ecrire("0-PROJETS/jeton.md", JETON + "\n")
-        self.ecrire("0-PROJETS/bloc.md", BLOC_BASE64 + "\n")
+        self.ecrire("PROJETS/ancienne.md", self.secret() + "\n")
+        self.ecrire("PROJETS/jeton.md", JETON + "\n")
+        self.ecrire("PROJETS/bloc.md", BLOC_BASE64 + "\n")
         code, sortie = self.scanner()
         self.assertEqual(0, code)
         self.assertIn("signalement", sortie.lower())
 
     def test_signale_un_jeton_isole(self):
-        self.ecrire("0-PROJETS/jeton.md", JETON + "\n")
+        self.ecrire("PROJETS/jeton.md", JETON + "\n")
         _, sortie = self.scanner()
         self.assertIn("valeur isolée", sortie)
 
     def test_signale_un_bloc_de_base64(self):
-        self.ecrire("0-PROJETS/bloc.md", BLOC_BASE64 + "\n")
+        self.ecrire("PROJETS/bloc.md", BLOC_BASE64 + "\n")
         _, sortie = self.scanner()
         self.assertIn("base64", sortie)
 
     def test_une_note_propre_ne_signale_rien(self):
-        self.ecrire("0-SAVOIRS/theorie.md",
+        self.ecrire("SAVOIRS/theorie.md",
                     "Le gabarit `mot de passe : <valeur>` se lit tel quel.\n"
                     "Empreinte : %s\n" % COMMIT)
         code, sortie = self.scanner()
@@ -737,19 +737,19 @@ class TestScanIntegral(BaseDepot):
     def test_un_depot_imbrique_n_est_pas_relu(self):
         self.ecrire("produit/.git/HEAD", "ref: refs/heads/main\n")
         self.ecrire("produit/note.md", self.secret() + "\n")
-        self.ecrire("0-PROJETS/temoin.md", self.secret() + "\n")
+        self.ecrire("PROJETS/temoin.md", self.secret() + "\n")
         _, sortie = self.scanner()
         self.assertNotIn("produit/note.md", sortie)
-        self.assertIn("0-PROJETS/temoin.md", sortie)
+        self.assertIn("PROJETS/temoin.md", sortie)
 
     def test_un_binaire_est_ecarte_et_le_dit(self):
-        (self.vault / "0-PROJETS" / "image.png").write_bytes(
+        (self.vault / "PROJETS" / "image.png").write_bytes(
             b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
         _, sortie = self.scanner()
         self.assertIn("écarté", sortie)
 
     def test_un_fichier_volumineux_est_ecarte_et_le_dit(self):
-        self.ecrire("0-PROJETS/gros.md", self.secret() + "\n")
+        self.ecrire("PROJETS/gros.md", self.secret() + "\n")
         with mock.patch.object(GS, "TAILLE_MAX", 4):
             _, sortie = self.scanner()
         self.assertIn("écarté", sortie)
@@ -768,11 +768,11 @@ class TestScanIntegral(BaseDepot):
         self.assertNotIn("Aucun signalement", sortie)
 
     def test_le_cli_rend_toujours_zero_et_nomme_le_coffre(self):
-        self.ecrire("0-PROJETS/ancienne.md", self.secret() + "\n")
+        self.ecrire("PROJETS/ancienne.md", self.secret() + "\n")
         with redirect_stdout(StringIO()) as sortie, redirect_stderr(StringIO()) as err:
             code = GS.main(["--tout-le-coffre", "--coffre", str(self.vault)])
         self.assertEqual(0, code)
-        self.assertIn("0-PROJETS/ancienne.md", sortie.getvalue() + err.getvalue())
+        self.assertIn("PROJETS/ancienne.md", sortie.getvalue() + err.getvalue())
 
 
 if __name__ == "__main__":

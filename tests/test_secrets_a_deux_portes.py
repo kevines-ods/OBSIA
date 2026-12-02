@@ -107,7 +107,7 @@ class TestLesDeuxPortesDeSecrets(unittest.TestCase):
              "-c", "commit.gpgsign=false", *arguments],
             capture_output=True, text=True, check=False)
 
-    def indiquer(self, texte, nom="0-SAVOIRS/une-note.md"):
+    def indiquer(self, texte, nom="SAVOIRS/une-note.md"):
         """Met le texte à l'index sous `nom`, et rend ce que la porte en dit."""
         chemin = self.coffre / nom
         chemin.parent.mkdir(parents=True, exist_ok=True)
@@ -121,7 +121,7 @@ class TestLesDeuxPortesDeSecrets(unittest.TestCase):
 
     def porte_de_l_entree(self, texte):
         """Le contrôle de secret de la porte d'entrée, et lui seul."""
-        verdict = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte),
+        verdict = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte),
                               contexte())
         return None if verdict.refus is None else verdict.refus.controle
 
@@ -156,7 +156,7 @@ class TestLesDeuxPortesDeSecrets(unittest.TestCase):
         que ce soit dit que découvert.
         """
         texte = note(corps="\n\n" + une_valeur_affectee())
-        nom = "0-SAVOIRS/deja-ecrite.md"
+        nom = "SAVOIRS/deja-ecrite.md"
         chemin = self.coffre / nom
         chemin.parent.mkdir(parents=True, exist_ok=True)
         # Un saut de ligne final : sans lui, l'ajout qui suit réécrirait aussi la
@@ -179,7 +179,7 @@ class TestLesDeuxPortesDeSecrets(unittest.TestCase):
         sa ligne n'a pas bougé, et il est refusé quand même — c'est voulu.
         """
         texte = note(corps="\n\n" + BLOC_BASE64)
-        nom = "0-SAVOIRS/bloc-ancien.md"
+        nom = "SAVOIRS/bloc-ancien.md"
         chemin = self.coffre / nom
         chemin.parent.mkdir(parents=True, exist_ok=True)
         chemin.write_text(texte + "\n", encoding="utf-8")

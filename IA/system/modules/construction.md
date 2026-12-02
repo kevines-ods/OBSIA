@@ -2,7 +2,7 @@
 schema: 1
 kind: module
 name: construction
-description: Construire des applications, sites et outils, ou faire évoluer un projet existant — l'agent batisseur, ses portes de création et son parcours de reprise, de refactoring et de dette technique.
+description: Construire des applications, sites et outils, ou faire évoluer un projet existant — les agents batisseur et codeur, les portes de création et le parcours de reprise, de refactoring et de dette technique.
 essentiel: false
 question: Veux-tu que les agents t'aident à construire des applications, des sites ou des outils, ou à faire évoluer un projet existant ?
 sondes:
@@ -15,7 +15,7 @@ requiert:
 
 ## Ce que ce module apporte
 
-L'agent `batisseur` et les skills de ses deux parcours. La création : les six
+Les agents `batisseur` et `codeur`, et les skills de leurs deux parcours. La création : les six
 portes de cadrage — ou la voie rapide pour un petit outil —, l'amorçage, le
 plancher de qualité, la construction par tranches, les tests d'abord, la
 vérification aux sources, l'investigation de
@@ -25,8 +25,11 @@ version, la dette technique, la migration de données et la documentation. Plus 
 
 ## Pourquoi un seul module et pas vingt-deux
 
-Les deux parcours ont le même agent, `batisseur`. Celui de la création est une
-procédure ordonnée : chaque skill nomme le suivant et refuse de s'exécuter si
+Les deux parcours se jouent avec les mêmes skills. Le `batisseur` les orchestre,
+du cadrage à la livraison ; le `codeur` exécute la construction d'une tranche
+déjà découpée — les étapes 1 à 5 de `construction-dune-tranche` — et s'arrête
+avant la revue et la livraison. Le parcours de la création est une procédure
+ordonnée : chaque skill nomme le suivant et refuse de s'exécuter si
 le précédent n'a pas produit son document. En retirer un au milieu ne laisse
 pas une chaîne plus courte — il laisse une chaîne cassée, qui s'arrête sans
 rien dire.
