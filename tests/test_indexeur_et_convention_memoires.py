@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Indexer 0-MEMOIRES/ — et n'y écrire jamais un chantier gelé.
+"""Indexer MEMOIRES/ — et n'y écrire jamais un chantier gelé.
 
-`0-MEMOIRES/` porte une mémoire vivante et une mémoire gelée (VAULT-CONTRACT.md §6) :
+`MEMOIRES/` porte une mémoire vivante et une mémoire gelée (VAULT-CONTRACT.md §6) :
 
-- **vivante** — `0-MEMOIRES/préférences/`, `0-MEMOIRES/<nom-agent>/expériences/`
-  et les messages de `0-MEMOIRES/courrier/`, corrigés sur place ;
-- **gelée** — `0-MEMOIRES/<projet>/<chantier>/`, jamais retouchée après clôture.
+- **vivante** — `MEMOIRES/préférences/`, `MEMOIRES/<nom-agent>/expériences/`
+  et les messages de `MEMOIRES/courrier/`, corrigés sur place ;
+- **gelée** — `MEMOIRES/<projet>/<chantier>/`, jamais retouchée après clôture.
 
 Ces tests vérifient :
 
-1. que l'indexeur couvre `0-MEMOIRES/` et **lit** la partie gelée ;
+1. que l'indexeur couvre `MEMOIRES/` et **lit** la partie gelée ;
 2. qu'il n'écrit **rien** hors de `_MAINTENANCE/` — donc rien dans la mémoire ;
 3. que la convention rétroactive reconnaît un chantier gelé **par la forme** du
    chemin, sans lire la note ;
@@ -52,11 +52,11 @@ CONVENTION = charger("appliquer_convention_parent",
 MEMOIRE_VIVANTE = "# Préférences de syntaxe\n\nPas de tabulations, jamais.\n"
 LECON_VIVANTE = "# Livraison\n\nUne branche par tranche, une PR par branche.\n"
 BILAN_GELE = "# Bilan du chantier\n\nClos le 2026-10-04, on n'y touche plus.\n"
-README = "# 0-MEMOIRES\n\nDeux mémoires, une seule est gelée.\n"
+README = "# MEMOIRES\n\nDeux mémoires, une seule est gelée.\n"
 
 
 class CoffreTemporaire(unittest.TestCase):
-    """Un coffre parent minimal, avec les deux moitiés de `0-MEMOIRES/`."""
+    """Un coffre parent minimal, avec les deux moitiés de `MEMOIRES/`."""
 
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -64,7 +64,7 @@ class CoffreTemporaire(unittest.TestCase):
         self.coffre = Path(self._tmp.name).resolve()
 
         (self.coffre / "_MAINTENANCE").mkdir()
-        memoires = self.coffre / "0-MEMOIRES"
+        memoires = self.coffre / "MEMOIRES"
         (memoires / "préférences").mkdir(parents=True)
         (memoires / "batisseur" / "expériences").mkdir(parents=True)
         (memoires / "obsia" / "souverainete").mkdir(parents=True)
@@ -98,13 +98,13 @@ class CoffreTemporaire(unittest.TestCase):
 class TestIndexeurCouvreLaMemoire(CoffreTemporaire):
 
     def test_le_dossier_des_memoires_est_indexe(self):
-        self.assertIn("0-MEMOIRES", INDEXEUR.DOSSIERS,
-                      "0-MEMOIRES/ doit être indexé (§11)")
-        self.assertEqual(INDEXEUR.nom_index("0-MEMOIRES"), "index-0-memoires.md")
-        self.assertIn("index-0-memoires.md", INDEXEUR.INDEX_GENERES)
+        self.assertIn("MEMOIRES", INDEXEUR.DOSSIERS,
+                      "MEMOIRES/ doit être indexé (§11)")
+        self.assertEqual(INDEXEUR.nom_index("MEMOIRES"), "index-memoires.md")
+        self.assertIn("index-memoires.md", INDEXEUR.INDEX_GENERES)
 
     def test_l_index_lit_la_partie_gelee(self):
-        index = INDEXEUR.rendre("0-MEMOIRES", self.coffre / "0-MEMOIRES")
+        index = INDEXEUR.rendre("MEMOIRES", self.coffre / "MEMOIRES")
         for nom in ("syntaxe.md", "livraison.md", "bilan.md"):
             self.assertIn(nom, index,
                           "un chantier gelé se lit encore — c'est l'intérêt "
@@ -122,17 +122,17 @@ class TestIndexeurCouvreLaMemoire(CoffreTemporaire):
             self.assertIn(relatif, apres, "%s a disparu" % relatif)
             self.assertEqual(apres[relatif], contenu,
                              "%s a été modifié par l'indexeur" % relatif)
-        self.assertTrue((self.coffre / "_MAINTENANCE" / "index-0-memoires.md").is_file(),
-                        "l'index de 0-MEMOIRES/ doit exister")
+        self.assertTrue((self.coffre / "_MAINTENANCE" / "index-memoires.md").is_file(),
+                        "l'index de MEMOIRES/ doit exister")
 
 
 class TestChantierGele(CoffreTemporaire):
 
     def test_le_gele_est_reconnu_par_le_chemin_et_la_liste_des_agents(self):
-        m = self.coffre / "0-MEMOIRES"
+        m = self.coffre / "MEMOIRES"
         agents = CONVENTION.liste_des_agents(RACINE)
         attendu = {
-            self.coffre / "0-MEMOIRES": False,
+            self.coffre / "MEMOIRES": False,
             m / "README.md": False,
             m / "préférences": False,
             m / "préférences" / "syntaxe.md": False,
@@ -154,7 +154,7 @@ class TestChantierGele(CoffreTemporaire):
             m / "courrier" / "2026-11-10-administrateur-faille.md": False,
             m / "courrier" / "un-chantier": True,
             m / "courrier" / "un-chantier" / "carnets" / "2026-11-10.md": True,
-            self.coffre / "0-SAVOIRS": False,
+            self.coffre / "SAVOIRS": False,
         }
         for chemin, gele in attendu.items():
             self.assertEqual(CONVENTION.est_gele(chemin, self.coffre, agents),
@@ -164,38 +164,38 @@ class TestChantierGele(CoffreTemporaire):
         avant = self.etat()
         code, sortie = self.executer(
             CONVENTION, "--racine", self.coffre, "--appliquer",
-            "--dossier", "0-MEMOIRES/obsia/souverainete")
+            "--dossier", "MEMOIRES/obsia/souverainete")
 
         self.assertEqual(code, 0, "le dossier reste lisible")
         self.assertIn("gelé", sortie)
         self.assertEqual(
-            self.etat()["0-MEMOIRES/obsia/souverainete/bilan.md"],
-            avant["0-MEMOIRES/obsia/souverainete/bilan.md"],
+            self.etat()["MEMOIRES/obsia/souverainete/bilan.md"],
+            avant["MEMOIRES/obsia/souverainete/bilan.md"],
             "un chantier gelé n'est jamais réécrit (§6)")
         self.assertFalse(
-            self.etat()["0-MEMOIRES/obsia/souverainete/bilan.md"].startswith(b"---"),
+            self.etat()["MEMOIRES/obsia/souverainete/bilan.md"].startswith(b"---"),
             "aucun frontmatter ne doit être ajouté dans un chantier gelé")
 
     def test_la_convention_ecrit_dans_la_memoire_vivante(self):
         code, _ = self.executer(
             CONVENTION, "--racine", self.coffre, "--appliquer",
-            "--dossier", "0-MEMOIRES/préférences")
+            "--dossier", "MEMOIRES/préférences")
 
         self.assertEqual(code, 0)
-        apres = self.etat()["0-MEMOIRES/préférences/syntaxe.md"]
+        apres = self.etat()["MEMOIRES/préférences/syntaxe.md"]
         self.assertTrue(apres.startswith(b"---"),
                         "une préférence est vivante : elle se corrige sur place")
         self.assertIn(b"type: note", apres,
                       "un frontmatter sans type resterait « partiel » à jamais : "
-                      "0-MEMOIRES prend le type attrape-tout du registre")
+                      "MEMOIRES prend le type attrape-tout du registre")
         self.assertIn(b"Pas de tabulations", apres)
 
     def test_le_readme_du_dossier_n_est_pas_une_note(self):
         avant = self.etat()
         self.executer(CONVENTION, "--racine", self.coffre, "--appliquer",
-                      "--dossier", "0-MEMOIRES")
-        self.assertEqual(self.etat()["0-MEMOIRES/README.md"],
-                         avant["0-MEMOIRES/README.md"],
+                      "--dossier", "MEMOIRES")
+        self.assertEqual(self.etat()["MEMOIRES/README.md"],
+                         avant["MEMOIRES/README.md"],
                          "un fichier de dossier posé par l'installeur n'est pas "
                          "une note : on n'y ajoute pas de frontmatter")
 

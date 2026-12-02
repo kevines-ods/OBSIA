@@ -109,9 +109,25 @@ def _demande(auteur: str, projet: str, chantier, sujet, date, statut) -> str:
 def _zones_du_carnet(projet: str, chantier) -> str:
     """La zone du carnet (§6) : les ``carnets/`` du chantier, ou du projet."""
     if chantier:
-        return "0-PROJETS/%s/%s/carnets" % (projet, chantier)
-    return "0-PROJETS/%s/carnets" % projet
+        return "PROJETS/%s/%s/carnets" % (projet, chantier)
+    return "PROJETS/%s/carnets" % projet
 
+
+def _racines_du_dossier(coffre, parent: str):
+    """Les racines à fouiller pour un dossier de projet ou de chantier.
+
+    Le nom canonique d'abord, puis ses anciens noms tant que la bascule
+    `renommage-dossiers` dure : un projet peut encore vivre sous `0-PROJETS/`
+    ou `-PROJETS/`.
+    """
+    morceaux = parent.split("/")
+    if not morceaux:
+        return ()
+    if morceaux[0] == "PROJETS":
+        reste = morceaux[1:]
+        return tuple(Path(coffre) / nom / "/".join(reste)
+                     for nom in ("PROJETS", "0-PROJETS", "-PROJETS"))
+    return (Path(coffre) / parent,)
 
 def _dossier_jumeau(coffre, parent: str, demande: str):
     """Le dossier qui porte le même nom normalisé sous une autre orthographe.
@@ -121,14 +137,14 @@ def _dossier_jumeau(coffre, parent: str, demande: str):
     carnet irait sous l'un quand on le chercherait sous l'autre. On en rend le nom
     réel, ou ``None``.
     """
-    racine = Path(coffre) / parent
-    if not racine.is_dir():
-        return None
     cle = CONVENTION.nom_comparable(demande)
-    for entree in sorted(racine.iterdir()):
-        if (entree.is_dir() and entree.name != demande
-                and CONVENTION.nom_comparable(entree.name) == cle):
-            return entree.name
+    for racine in _racines_du_dossier(coffre, parent):
+        if not racine.is_dir():
+            continue
+        for entree in sorted(racine.iterdir()):
+            if (entree.is_dir() and entree.name != demande
+                    and CONVENTION.nom_comparable(entree.name) == cle):
+                return entree.name
     return None
 
 
@@ -200,9 +216,9 @@ def ecrire_un_carnet(coffre, *, auteur: str, projet: str, chantier=None,
     if not DATE_ISO.match(date):
         return refuse("date `%s` mal formée (§6) — attendue sous la forme AAAA-MM-JJ"
                       % date)
-    motif = _motif_de_dossier(coffre, "0-PROJETS", projet)
+    motif = _motif_de_dossier(coffre, "PROJETS", projet)
     if motif is None and chantier:
-        motif = _motif_de_dossier(coffre, "0-PROJETS/%s" % projet, chantier)
+        motif = _motif_de_dossier(coffre, "PROJETS/%s" % projet, chantier)
     if motif is not None:
         return refuse(motif)
 

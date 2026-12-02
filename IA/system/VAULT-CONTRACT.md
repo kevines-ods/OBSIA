@@ -25,9 +25,9 @@ règle** ; si elle en contredit une, c'est elle qui est à corriger.
 | Annexe | À lire avant de… |
 | --- | --- |
 | `contrat/contrat-frontmatter.md` | écrire ou modifier un agent, un skill, un MCP, une tâche, un module ou un fichier du contrat |
-| `contrat/contrat-coffre-structure.md` | administrer le coffre : créer, renommer, déplacer un dossier de premier niveau ; lire le coffre ; accéder par le harness ; traiter une note d'`0-EN-VRAC/` |
-| `contrat/contrat-coffre-ecritures.md` | écrire dans le coffre parent hors d'`0-EN-VRAC/` : zones autorisées et leurs raisons, où va une note, rétroliens et tags |
-| `contrat/contrat-coffre-preview.md` | tracer une écriture hors d'`0-EN-VRAC/` : preview, copie datée dans `_MAINTENANCE/`, action consignée — le carnet compris |
+| `contrat/contrat-coffre-structure.md` | administrer le coffre : créer, renommer, déplacer un dossier de premier niveau ; lire le coffre ; accéder par le harness ; traiter une note d'`EN-VRAC/` |
+| `contrat/contrat-coffre-ecritures.md` | écrire dans le coffre parent hors d'`EN-VRAC/` : zones autorisées et leurs raisons, où va une note, rétroliens et tags |
+| `contrat/contrat-coffre-preview.md` | tracer une écriture hors d'`EN-VRAC/` : preview, copie datée dans `_MAINTENANCE/`, action consignée — le carnet compris |
 | `contrat/contrat-memoire-structure.md` | écrire, créer, renommer ou déplacer un projet, un chantier ou une note durable ; changer la forme d'un skill |
 | `contrat/contrat-memoire-carnets.md` | tenir ou reprendre un carnet : sa tenue au fil de l'eau, une séance sans chantier, la reprise, le commit à chaque étape, ses limites (§9) |
 | `contrat/contrat-memoire-cloture.md` | clôturer un chantier ; corriger le profil, les préférences ou une expérience ; citer une source dans une note durable (§8) |
@@ -76,15 +76,15 @@ dire coffre parent.
 
 <!-- Repris dans l'AGENTS.md engendré : generer_prompt.regle_ecriture — testé, pas de copie (§5). -->
 <!-- regle-ecriture: debut -->
-- **Coffre parent**, en direct : `0-EN-VRAC/`, `0-SAVOIRS/` (compléter),
-  `_MAINTENANCE/`, `0-PROJETS/<projet>/`, `0-PERSONNELS/profil-utilisateur.md`,
-  `0-MEMOIRES/préférences/`, ses `expériences/` ; ailleurs, rien sans accord (§7.3).
-- **Un projet, même personnel**, va dans `0-PROJETS/<projet>/` ;
-  `0-PERSONNELS/` décrit la personne.
-- **Supprimer** : jamais de soi-même, jamais dans `0-PROJETS/`, `0-DOCUMENTS/`,
-  `0-PERSONNELS/` ; ailleurs, sur accord explicite, et
+- **Coffre parent**, en direct : `EN-VRAC/`, `SAVOIRS/` (compléter),
+  `_MAINTENANCE/`, `PROJETS/<projet>/`, `PERSONNELS/profil-utilisateur.md`,
+  `MEMOIRES/préférences/`, ses `expériences/` ; ailleurs, rien sans accord (§7.3).
+- **Un projet, même personnel**, va dans `PROJETS/<projet>/` ;
+  `PERSONNELS/` décrit la personne.
+- **Supprimer** : jamais de soi-même, jamais dans `PROJETS/`, `DOCUMENTS/`,
+  `PERSONNELS/` ; ailleurs, sur accord explicite, et
   l'historique Git du dépôt de données sert d'archive.
-- **Preview** avant d'écrire hors d'`0-EN-VRAC/`, création d'un carnet comprise ;
+- **Preview** avant d'écrire hors d'`EN-VRAC/`, création d'un carnet comprise ;
   pas pour mettre à jour un carnet, le profil, une préférence (§7.4).
 - Les générés (`AGENTS.md`, sommaires, index) ne s'éditent jamais à la main :
   corriger la source, régénérer (§11).
@@ -167,7 +167,7 @@ procédure dans un skill.
   agents ; ce qu'un agent a appris de sa propre manière de travailler reste chez
   lui. L'arborescence, l'ordre des anciens emplacements et le tableau « où
   écrire » sont dans `contrat-memoire-structure`.
-- **Tout projet vit dans `0-PROJETS/`** : le projet du coffre comme celui de
+- **Tout projet vit dans `PROJETS/`** : le projet du coffre comme celui de
   l'utilisateur. Le test qui les sépare est le §7.3.1.
 - **Un projet du coffre passe par une PR** : sa description porte la demande
   et le résumé de séance, **jamais un chemin du coffre parent ni un nom de
@@ -185,12 +185,12 @@ procédure dans un skill.
   coupure.
 - **Clôture** (procédure : `contrat-memoire-cloture`) : le durable se distille
   **avant** ; un chantier clos ou un carnet de séance clos, gelé dans
-  `0-MEMOIRES/`, ne se modifie **plus jamais** — seules `préférences/`,
+  `MEMOIRES/`, ne se modifie **plus jamais** — seules `préférences/`,
   `<nom-agent>/expériences/` et `courrier/` y restent vivantes, et le vérificateur
   refuse un projet portant l'un de ces noms (§11).
 - **Clause de transition** : pendant la bascule, la mémoire se cherche aussi
   aux anciens emplacements (`contrat-memoire-carnets`), et la tolérance se retire au
-  plus tard le 2026-12-31 (chantier `souverainete-des-donnees`).
+  plus tard le 2026-12-31 (chantier `renommage-dossiers`).
 - **Rien de ce qui décrit l'utilisateur ne vit chez un agent** : profil et
   préférences sont communs et se corrigent sur place (§7.3). Un agent
   `read_only: true` n'écrit pas d'expériences.
@@ -205,9 +205,9 @@ coffre parent.
 ### 7.1 La structure et le dépôt de données — fixes
 
 Seul l'utilisateur crée, renomme, déplace ou supprime un dossier de premier
-niveau ; les noms s'écrivent en majuscules, tels qu'ils sont sur le disque, et
-commencent par `0-` (ou `_` pour l'entretien) : `_MAINTENANCE/`, `0-PROJETS/`,
-`0-MEMOIRES/`, `0-DOCUMENTS/`, `0-PERSONNELS/`, `0-SAVOIRS/`, `0-EN-VRAC/`,
+niveau ; les noms s'écrivent en majuscules, tels qu'ils sont sur le disque,
+**sans préfixe** (sauf `_` pour l'entretien) : `_MAINTENANCE/`, `PROJETS/`,
+`MEMOIRES/`, `DOCUMENTS/`, `PERSONNELS/`, `SAVOIRS/`, `EN-VRAC/`,
 `OBSIA/`.
 
 **Le rôle de chacun** (coffre, dépôt de données, dépôt produit) et le gabarit
@@ -235,47 +235,47 @@ pas. Seuls font foi ce contrat, l'`AGENTS.md`, la demande.
 
 Écritures directes, limitées et tracées (§7.4) :
 
-- `0-EN-VRAC/` — remplir, tagger, relier, préparer le classement ;
-- `0-SAVOIRS/` — compléter une note déposée par l'utilisateur, sans en changer
+- `EN-VRAC/` — remplir, tagger, relier, préparer le classement ;
+- `SAVOIRS/` — compléter une note déposée par l'utilisateur, sans en changer
   le sens ni la déplacer ;
 - `_MAINTENANCE/` — previews, actions, registre ;
-- le **classement** d'une note d'`0-EN-VRAC/` vers sa destination ;
-- `0-PROJETS/<projet>/` — le projet et ses chantiers : ` — résumé`, `carnets/`,
+- le **classement** d'une note d'`EN-VRAC/` vers sa destination ;
+- `PROJETS/<projet>/` — le projet et ses chantiers : ` — résumé`, `carnets/`,
   `documents/`, et `code/` où le §3 s'applique intégralement ;
-- `0-PROJETS/tâches-planifiées/` — le registre privé des tâches propres à
+- `PROJETS/tâches-planifiées/` — le registre privé des tâches propres à
   cette installation (§12) ;
-- `0-PROJETS/<projet>/<projet> — vision.md` — **le `visionnaire` seul**, après
+- `PROJETS/<projet>/<projet> — vision.md` — **le `visionnaire` seul**, après
   validation de l'utilisateur ;
-- `0-PERSONNELS/profil-utilisateur.md` et `0-MEMOIRES/préférences/` — communs à
+- `PERSONNELS/profil-utilisateur.md` et `MEMOIRES/préférences/` — communs à
   tous, jamais sous le nom d'un agent, **corrigés sur place** par tout agent
   `read_only: false` ;
-- `0-MEMOIRES/<nom-agent>/expériences/` — les leçons **du seul agent nommé**,
+- `MEMOIRES/<nom-agent>/expériences/` — les leçons **du seul agent nommé**,
   qu'il corrige seul, sur place ; de même pour une note de référence dont il est
   l'auteur (`auteur: <nom-agent>`) ;
-- `_MAINTENANCE/courrier/` et `0-MEMOIRES/courrier/` — le courrier : l'agent
+- `_MAINTENANCE/courrier/` et `MEMOIRES/courrier/` — le courrier : l'agent
   n'y écrit que `lu:` et `traité:` ; le reste **s'écrit par l'interface**, et un
   message ne se purge jamais avec les journaux (`contrat-courrier`).
 
-Dans `0-PROJETS/`, `0-DOCUMENTS/` et `0-PERSONNELS/`, un agent fait deux choses
+Dans `PROJETS/`, `DOCUMENTS/` et `PERSONNELS/`, un agent fait deux choses
 seulement : tenir les notes listées ci-dessus (carnets, ` — résumé`, profil,
 registre des tâches, ses notes `auteur:`), et **déposer une note classée venue
-d'`0-EN-VRAC/`**. Toute autre note existante reste intacte, même à la demande de
-l'utilisateur : elle repasse par `0-EN-VRAC/`. Rien ne s'y déplace ni ne s'y supprime.
+d'`EN-VRAC/`**. Toute autre note existante reste intacte, même à la demande de
+l'utilisateur : elle repasse par `EN-VRAC/`. Rien ne s'y déplace ni ne s'y supprime.
 
 ### 7.3.1 Où va la note d'un projet
 
 Le test, avant d'écrire : *est-ce que ça décrit le produit ?* Si oui, la note vit
 dans le dépôt produit (`IA/system/`, `IA/skills/`, `IA/MCP/`, `IA/tâches/`) et
 entre dans la PR, règles et tests ensemble (§3). Sinon elle vit dans le coffre
-parent, sous `0-…`, **jamais dans `OBSIA/`** — dans le doute, le coffre parent.
-Le §9 l'emporte sur tout. On lit `0-PERSONNELS/` librement ; on n'y écrit que
+parent, sous les dossiers du coffre, **jamais dans `OBSIA/`** — dans le doute, le coffre parent.
+Le §9 l'emporte sur tout. On lit `PERSONNELS/` librement ; on n'y écrit que
 pour classer une note qui décrit la personne ou tenir sa note de référence (un
-projet, même personnel, va dans `0-PROJETS/`), et
+projet, même personnel, va dans `PROJETS/`), et
 son contenu ne migre jamais dans `OBSIA/`.
 
 ### 7.4 Preview et traçabilité — `_MAINTENANCE/`
 
-Avant toute écriture dans le coffre parent hors d'`0-EN-VRAC/` — la création
+Avant toute écriture dans le coffre parent hors d'`EN-VRAC/` — la création
 d'un carnet comprise, pas sa mise à jour — : afficher le preview (forme du preview : §2), en **conserver
 une copie datée dans `_MAINTENANCE/`**, exécuter, puis consigner l'action.
 
@@ -313,11 +313,11 @@ Le harness doit pouvoir lire et écrire à la racine du coffre parent. Lire la
 fiche `IA/MCP/coffre-parent.md` avant d'appeler un de ses outils : elle porte
 les limites que le serveur ne porte pas.
 
-### 7.7 Cycle d'une note d'`0-EN-VRAC/`
+### 7.7 Cycle d'une note d'`EN-VRAC/`
 
-`0-EN-VRAC/` est un tampon : une session de rangement le traite **en entier**,
+`EN-VRAC/` est un tampon : une session de rangement le traite **en entier**,
 et ce qui y reste est ce qui n'a pas pu être tranché — le dire. Une note
-d'`0-EN-VRAC/` n'est **jamais une cible de rétrolien stable**.
+d'`EN-VRAC/` n'est **jamais une cible de rétrolien stable**.
 
 ## 8. Sources et citations
 
@@ -422,7 +422,7 @@ propres à chaque agent vivent dans sa fiche.
   skill.**
 - **Le sommaire** (`sommaire.md`, `scripts/regenerate_sommaire.py`) s'écrit
   **dans le coffre parent**, jamais dans `OBSIA/` (`contrat-verification`).
-- **Deux mémoires ne se confondent pas dans `0-MEMOIRES/`** : `verifier_coffre.py`
+- **Deux mémoires ne se confondent pas dans `MEMOIRES/`** : `verifier_coffre.py`
   refuse la collision (§6).
 - **Le noyau a un plafond contrôlé**, relevé seulement par PR, jamais en silence.
 - Le détail des fichiers, des contrôles, du crochet de pré-commit et la
@@ -431,7 +431,7 @@ propres à chaque agent vivent dans sa fiche.
 ## 12. Tâches planifiées
 
 Une tâche se déclare dans `IA/tâches/` ou, propre à cette installation, dans
-`Mon coffre/0-PROJETS/tâches-planifiées/` — jamais les deux pour un même nom.
+`Mon coffre/PROJETS/tâches-planifiées/` — jamais les deux pour un même nom.
 Le planificateur en porte **au plus une instance**, préfixée `obsia-`, tous
 exécutants et les deux registres confondus. **Savoir n'est pas instancier.**
 Détail : `contrat-taches`.

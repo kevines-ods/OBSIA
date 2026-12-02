@@ -103,7 +103,7 @@ adaptateur (`IA/system/adaptateurs-harness/`).
 - **Lecture seule, toujours.** Ne jamais demander d'écriture : privé de
   l'outil, un petit modèle boucle au lieu de refuser.
 - **Les chemins en entier** dans la consigne, et le compte à rendre :
-  « N reçues / N traitées ». Rien sous `0-PERSONNELS/` sans demande explicite
+  « N reçues / N traitées ». Rien sous `PERSONNELS/` sans demande explicite
   de l'utilisateur.
 - **Lire dans la sortie du harnais quel modèle a répondu**, à chaque appel :
   l'agent dédié peut être servi par un autre modèle que celui attendu,
@@ -118,7 +118,7 @@ adaptateur (`IA/system/adaptateurs-harness/`).
 Le contenu transmis quitte le processus de l'agent. Le serveur configuré doit
 rester **sous le contrôle de l'utilisateur** — sur la machine ou sur son
 réseau privé. Si son adresse désigne un service tiers, ne rien transmettre de
-`0-PERSONNELS/` ni aucun secret, et le signaler à l'utilisateur.
+`PERSONNELS/` ni aucun secret, et le signaler à l'utilisateur.
 
 ## Tracer
 

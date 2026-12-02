@@ -47,7 +47,7 @@ module: noyau
   travailler reste chez lui.
 
   ```
-  0-PROJETS/<projet>/                    un projet du coffre
+  PROJETS/<projet>/                    un projet du coffre
   ├── <projet> — résumé.md               état vivant, mis à jour sur place
   ├── <projet> — vision.md               finalité — visionnaire seul (§7.3)
   ├── carnets/AAAA-MM-JJ-<projet>-<sujet>.md  carnets du jour, hors chantier
@@ -59,7 +59,7 @@ module: noyau
       ├── documents/                     cadrages, plans, schémas du chantier
       └── code/                          le dépôt git, quand il n'appartient qu'à lui
 
-  0-MEMOIRES/                             une mémoire qui vit, une qui est gelée
+  MEMOIRES/                             une mémoire qui vit, une qui est gelée
   ├── préférences/<sujet>.md             goûts et règles transversaux, corrigés sur place
   ├── courrier/<AAAA-MM-JJ>-<agent>-<sujet>.md  messages traités, à plat, corrigés sur place
   ├── <nom-agent>/expériences/<sujet>.md leçons de l'agent, corrigées sur place
@@ -69,18 +69,18 @@ module: noyau
       └── carnets/                       carnets de séance sans chantier, clos, gelés
           └── AAAA-MM-JJ-<projet>-<sujet>.md
 
-  0-PERSONNELS/
+  PERSONNELS/
   └── profil-utilisateur.md              faits stables sur l'utilisateur et sa machine
   ```
 
-  `0-MEMOIRES/` porte **une mémoire qui vit et une qui est gelée**. La mémoire
+  `MEMOIRES/` porte **une mémoire qui vit et une qui est gelée**. La mémoire
   vivante — `préférences/`, `courrier/` et `<nom-agent>/expériences/` — se
   corrige sur place, comme le profil. Seuls les **chantiers clos** y sont
   gelés : le dossier du chantier n'y entre qu'au moment de la clôture, tel quel,
-  et ne se modifie plus ensuite. Un dossier `0-MEMOIRES/` par projet n'existe que
+  et ne se modifie plus ensuite. Un dossier `MEMOIRES/` par projet n'existe que
   s'il a des chantiers clos.
 
-  Un nom de premier niveau sous `0-MEMOIRES/` est donc, et rien d'autre :
+  Un nom de premier niveau sous `MEMOIRES/` est donc, et rien d'autre :
   `préférences`, `courrier`, le nom d'un agent, ou un projet gelé. **Un projet
   ne peut porter aucun de ces trois premiers noms** : la collision rendrait la
   mémoire vivante indistinguable d'un chantier gelé, et `verifier_coffre.py` la
@@ -97,27 +97,27 @@ module: noyau
 
   | Ce qu'on a appris | Destination | Commun ? |
   | --- | --- | --- |
-  | un fait stable sur l'utilisateur, son poste, son infrastructure | `0-PERSONNELS/profil-utilisateur.md`, **mis à jour sur place** | oui |
-  | un goût ou une règle qui vaudra pour d'autres projets | `0-MEMOIRES/préférences/<sujet>.md` | oui |
-  | l'état d'un projet | `0-PROJETS/<projet>/<projet> — résumé.md`, **mis à jour sur place** | oui |
-  | l'état d'un chantier | `0-PROJETS/<projet>/<chantier>/<chantier> — résumé.md`, **mis à jour sur place** | oui |
-  | une demande, un plan, une étape, une action sur un chantier | `0-PROJETS/<projet>/<chantier>/carnets/AAAA-MM-JJ-<chantier>-<sujet>.md` | oui |
-  | une séance sans chantier qui laisse un suspens | `0-PROJETS/<projet>/carnets/AAAA-MM-JJ-<projet>-<sujet>.md` | oui |
+  | un fait stable sur l'utilisateur, son poste, son infrastructure | `PERSONNELS/profil-utilisateur.md`, **mis à jour sur place** | oui |
+  | un goût ou une règle qui vaudra pour d'autres projets | `MEMOIRES/préférences/<sujet>.md` | oui |
+  | l'état d'un projet | `PROJETS/<projet>/<projet> — résumé.md`, **mis à jour sur place** | oui |
+  | l'état d'un chantier | `PROJETS/<projet>/<chantier>/<chantier> — résumé.md`, **mis à jour sur place** | oui |
+  | une demande, un plan, une étape, une action sur un chantier | `PROJETS/<projet>/<chantier>/carnets/AAAA-MM-JJ-<chantier>-<sujet>.md` | oui |
+  | une séance sans chantier qui laisse un suspens | `PROJETS/<projet>/carnets/AAAA-MM-JJ-<projet>-<sujet>.md` | oui |
   | une séance sans chantier bouclée — ses actions | `_MAINTENANCE/journal-des-seances.md`, une ligne par action | oui |
-  | une leçon tirée d'un échec ou d'une manœuvre qui a marché | `0-MEMOIRES/<nom-agent>/expériences/<sujet>.md` | non — chez l'agent |
-  | un savoir détaché de tout chantier | `0-SAVOIRS/` | oui |
+  | une leçon tirée d'un échec ou d'une manœuvre qui a marché | `MEMOIRES/<nom-agent>/expériences/<sujet>.md` | non — chez l'agent |
+  | un savoir détaché de tout chantier | `SAVOIRS/` | oui |
 
-  Les notes de `0-PROJETS/`, `0-PERSONNELS/`, `0-MEMOIRES/préférences/` et
-  `0-SAVOIRS/` ne sont **pas datées** : une préférence qui change se corrige,
+  Les notes de `PROJETS/`, `PERSONNELS/`, `MEMOIRES/préférences/` et
+  `SAVOIRS/` ne sont **pas datées** : une préférence qui change se corrige,
   elle ne s'empile pas ; `expériences/` non plus. Seuls les carnets et les
   **messages du courrier** portent une date, parce qu'ils racontent une
   chronologie.
 
   Dans le doute, écrire dans le carnet : un carnet peut être distillé
-  plus tard vers `0-MEMOIRES/préférences/` ou `0-MEMOIRES/<agent>/expériences/`,
+  plus tard vers `MEMOIRES/préférences/` ou `MEMOIRES/<agent>/expériences/`,
   l'inverse fait perdre le contexte.
 
-- **Tout projet vit dans `0-PROJETS/`** — celui du coffre comme celui de
+- **Tout projet vit dans `PROJETS/`** — celui du coffre comme celui de
   l'utilisateur. Le test qui les sépare est le §7.3.1 : *est-ce que ça décrit le
   produit ?* Si oui, la note va dans `OBSIA/` ; sinon, dans le coffre parent.
   Le dépôt produit se publie (`scripts/publier.py` en dérive un miroir
@@ -133,11 +133,11 @@ module: noyau
   touche la base.
 
 - **Un chantier est un dossier à lui.** Sous son projet :
-  `0-PROJETS/<projet>/<chantier>/`, avec ses `carnets/`, ses `documents/` et son
+  `PROJETS/<projet>/<chantier>/`, avec ses `carnets/`, ses `documents/` et son
   `<chantier> — résumé.md` — mis à jour sur place, comme le résumé du projet.
   Le `carnets/` du projet ne garde que les carnets du jour, ceux d'une séance
   hors chantier. Un seul niveau : un dossier de chantier n'en contient pas
   d'autre. Le nom du dossier dit le chantier, pas l'agent
-  (`souverainete-des-donnees`, pas `batisseur`) : il devient le nom du carnet et
-  le dossier de `0-MEMOIRES/` à la clôture.
+  (`renommage-dossiers`, pas `batisseur`) : il devient le nom du carnet et
+  le dossier de `MEMOIRES/` à la clôture.
 

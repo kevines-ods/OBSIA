@@ -99,8 +99,9 @@ subfolder. If you use Obsidian, open it on the whole vault, not on `OBSIA/`
 alone: that is what lets links between notes work everywhere.
 
 Your memory (project summaries, work logs, knowledge, profile) lives in the
-vault's `0-…` folders, with its own Git history. `OBSIA/` holds none of it: you
-can update or reinstall the tool without ever touching your notes.
+vault's folders (`PROJETS/`, `MEMOIRES/`, …), with its own Git history. `OBSIA/`
+holds none of it: you can update or reinstall the tool without ever touching
+your notes.
 
 ## Your vault — your memory
 
@@ -109,12 +110,12 @@ few fixed folders:
 
 | Folder | What it holds |
 | --- | --- |
-| `0-EN-VRAC/` | what you drop in loose; the agents complete it, then file it |
-| `0-SAVOIRS/` | your knowledge: reference notes |
-| `0-PROJETS/` | your current projects, with their summaries and work logs |
-| `0-MEMOIRES/` | what the agents have learnt, and finished projects |
-| `0-DOCUMENTS/` | your documents |
-| `0-PERSONNELS/` | what concerns you: your profile, your preferences |
+| `EN-VRAC/` | what you drop in loose; the agents complete it, then file it |
+| `SAVOIRS/` | your knowledge: reference notes |
+| `PROJETS/` | your current projects, with their summaries and work logs |
+| `MEMOIRES/` | what the agents have learnt, and finished projects |
+| `DOCUMENTS/` | your documents |
+| `PERSONNELS/` | what concerns you: your profile, your preferences |
 | `_MAINTENANCE/` | the trace of what the agents did |
 
 Only you create or rename these folders. The agents read the whole vault, but
@@ -356,7 +357,7 @@ repository, on the other hand, starts clean — `publier.py` writes into a fresh
 clone, without pouring in the private history.
 
 ```bash
-git clone https://github.com/my-account/OBSIA ~/OBSIA-public     # once
+git clone https://github.com/kevines-ods/OBSIA ~/OBSIA-public     # once
 python3 scripts/publier.py --cible ~/OBSIA-public              # preview
 python3 scripts/publier.py --cible ~/OBSIA-public --appliquer
 python3 scripts/publier.py --cible ~/OBSIA-public --appliquer \

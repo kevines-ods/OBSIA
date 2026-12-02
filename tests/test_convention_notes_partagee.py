@@ -126,13 +126,13 @@ class TestParcoursCaracterise(unittest.TestCase):
 
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
-        self.dossier = Path(self._tmp.name) / "0-SAVOIRS"
+        self.dossier = Path(self._tmp.name) / "SAVOIRS"
         self.dossier.mkdir()
         (self.dossier / "note.md").write_text(NOTE, encoding="utf-8")
         (self.dossier / "sans.md").write_text(SANS, encoding="utf-8")
         (self.dossier / "sommaire.md").write_text("# Sommaire\n", encoding="utf-8")
         (self.dossier / "README.md").write_text("# Dossier\n", encoding="utf-8")
-        (self.dossier / "index-0-savoirs.md").write_text(
+        (self.dossier / "index-savoirs.md").write_text(
             "# Index\n", encoding="utf-8")
         # Un dossier caché : hors mémoire, des deux côtés.
         cache = self.dossier / ".cache"
@@ -167,7 +167,7 @@ class TestParcoursCaracterise(unittest.TestCase):
         # Le `.md` caché et le `.md` en majuscules, eux, sont des notes.
         self.assertEqual(
             self._relatives(APPLICATEUR.notes_du_dossier(self.dossier)),
-            [".apercu.md", "MAJUSCULE.MD", "index-0-savoirs.md", "note.md",
+            [".apercu.md", "MAJUSCULE.MD", "index-savoirs.md", "note.md",
              "sans.md", "sous/note2.md"])
 
     def test_l_indexeur_ne_liste_plus_les_fichiers_du_dossier(self):
@@ -177,12 +177,12 @@ class TestParcoursCaracterise(unittest.TestCase):
         # propre index — mais il liste, comme l'applicateur, le `.md` caché et
         # le `.md` en majuscules.
         self.assertEqual(
-            _noms_listes(INDEXEUR.rendre("0-SAVOIRS", self.dossier)),
+            _noms_listes(INDEXEUR.rendre("SAVOIRS", self.dossier)),
             [".apercu.md", "MAJUSCULE.MD", "note.md", "sans.md", "note2.md"])
 
     def test_l_indexeur_ne_se_liste_pas_lui_meme(self):
-        rendu = INDEXEUR.rendre("0-SAVOIRS", self.dossier)
-        self.assertNotIn("| `index-0-savoirs.md` |", rendu)
+        rendu = INDEXEUR.rendre("SAVOIRS", self.dossier)
+        self.assertNotIn("| `index-savoirs.md` |", rendu)
 
     def test_l_indexeur_choisit_les_memes_notes_que_l_applicateur(self):
         # Une seule définition de « note » (phase 1 du plan) : l'indexeur liste
@@ -190,7 +190,7 @@ class TestParcoursCaracterise(unittest.TestCase):
         au_moteur = [p.name for p in APPLICATEUR.notes_du_dossier(self.dossier)
                      if p.name not in INDEXEUR.INDEX_GENERES]
         self.assertEqual(
-            _noms_listes(INDEXEUR.rendre("0-SAVOIRS", self.dossier)), au_moteur)
+            _noms_listes(INDEXEUR.rendre("SAVOIRS", self.dossier)), au_moteur)
 
 
 class TestFrontiereDeMemoireCaracterise(unittest.TestCase):
@@ -222,7 +222,7 @@ class TestFrontiereDeMemoireCaracterise(unittest.TestCase):
             self.assertTrue(SOMMAIRE.dossier_hors_memoire(
                 str(self.racine / nom)))
         self.assertFalse(SOMMAIRE.dossier_hors_memoire(
-            str(self.racine / "0-SAVOIRS")))
+            str(self.racine / "SAVOIRS")))
 
     def test_le_point_de_depart_ecarte_les_memes_zones(self):
         coffre = self.racine / "coffre"
@@ -232,7 +232,7 @@ class TestFrontiereDeMemoireCaracterise(unittest.TestCase):
         self.assertTrue(APPLICATEUR.point_de_depart_ecarte(
             coffre / ".cache", coffre))
         self.assertFalse(APPLICATEUR.point_de_depart_ecarte(
-            coffre / "0-SAVOIRS", coffre))
+            coffre / "SAVOIRS", coffre))
 
 
 @unittest.skipIf(MOTEUR is None, "moteur partagé absent (avant l'extraction P1)")
@@ -303,7 +303,7 @@ class TestMoteurPartage(unittest.TestCase):
     def test_dossier_hors_memoire_se_lit_sur_la_copie_unique(self):
         self.assertTrue(MOTEUR.dossier_hors_memoire("code"))
         self.assertTrue(MOTEUR.dossier_hors_memoire("node_modules"))
-        self.assertFalse(MOTEUR.dossier_hors_memoire("0-SAVOIRS"))
+        self.assertFalse(MOTEUR.dossier_hors_memoire("SAVOIRS"))
 
     def test_les_constantes_de_la_convention(self):
         self.assertEqual(sorted(MOTEUR.DOSSIERS_HORS_MEMOIRE),
@@ -355,7 +355,7 @@ class TestMoteurPartage(unittest.TestCase):
         # La règle vit dans le moteur ; la carte et la porte l'empruntent.
         self.assertTrue(MOTEUR.partie_hors_memoire("code"))
         self.assertTrue(MOTEUR.partie_hors_memoire(".cache"))
-        self.assertFalse(MOTEUR.partie_hors_memoire("0-SAVOIRS"))
+        self.assertFalse(MOTEUR.partie_hors_memoire("SAVOIRS"))
 
     def test_un_agent_se_declare_en_fichier_plat_ou_en_dossier(self):
         # Les deux formes du §5 comptent : un agent déclaré en dossier a lui
@@ -414,15 +414,15 @@ class TestMatriceDuContrat(unittest.TestCase):
         return MOTEUR.zone_autorisee(chemin, auteur, nature)[0]
 
     def test_le_vrac_et_les_savoirs_sont_ouverts_a_tout_auteur(self):
-        # `0-EN-VRAC/` se remplit et se classe ; `0-SAVOIRS/` se complète.
+        # `EN-VRAC/` se remplit et se classe ; `SAVOIRS/` se complète.
         for auteur in ("utilisateur", "assistant", "batisseur"):
-            self.assertTrue(self.ouvert("0-EN-VRAC/docker.md", auteur), auteur)
-            self.assertTrue(self.ouvert("0-SAVOIRS/docker.md", auteur), auteur)
-        self.assertTrue(self.ouvert("0-EN-VRAC/docker.md", "assistant",
+            self.assertTrue(self.ouvert("EN-VRAC/docker.md", auteur), auteur)
+            self.assertTrue(self.ouvert("SAVOIRS/docker.md", auteur), auteur)
+        self.assertTrue(self.ouvert("EN-VRAC/docker.md", "assistant",
                                     MOTEUR.NATURE_DEPOSER))
 
     def test_une_vision_n_est_ouverte_qu_au_visionnaire(self):
-        chemin = "0-PROJETS/mon-projet/mon-projet — vision.md"
+        chemin = "PROJETS/mon-projet/mon-projet — vision.md"
         self.assertTrue(self.ouvert(chemin, MOTEUR.AUTEUR_VISIONNAIRE))
         self.assertFalse(self.ouvert(chemin, "batisseur"))
         # L'utilisateur lui-même ne l'écrit pas en direct : le §7.3 la réserve au
@@ -434,7 +434,7 @@ class TestMatriceDuContrat(unittest.TestCase):
     def test_une_vision_tient_sur_le_nom_reel_du_dossier(self):
         # Le dossier porte `Homelab` : c'est bien `Homelab — vision.md` qui est
         # *sa* vision, réservée au visionnaire.
-        chemin = "0-PROJETS/Homelab/Homelab — vision.md"
+        chemin = "PROJETS/Homelab/Homelab — vision.md"
         self.assertTrue(self.ouvert(chemin, MOTEUR.AUTEUR_VISIONNAIRE))
         self.assertFalse(self.ouvert(chemin, "batisseur"))
         self.assertFalse(self.ouvert(chemin, MOTEUR.AUTEUR_UTILISATEUR))
@@ -443,11 +443,11 @@ class TestMatriceDuContrat(unittest.TestCase):
         # Majuscules, espaces, accents : le nom du dossier et le nom de la note
         # se comparent sous forme normalisée, pas au caractère près — une casse
         # ou un accent d'écart ne doit pas sortir la note de sa règle.
-        for chemin in ("0-PROJETS/mon coffre/mon coffre — vision.md",
-                       "0-PROJETS/préférences/preferences — vision.md",
-                       "0-PROJETS/préférences/préférences-vision.md",
-                       "0-PROJETS/Homelab/homelab — vision.md",
-                       "0-PROJETS/Homelab/homelab-vision.md"):
+        for chemin in ("PROJETS/mon coffre/mon coffre — vision.md",
+                       "PROJETS/préférences/preferences — vision.md",
+                       "PROJETS/préférences/préférences-vision.md",
+                       "PROJETS/Homelab/homelab — vision.md",
+                       "PROJETS/Homelab/homelab-vision.md"):
             self.assertTrue(self.ouvert(chemin, MOTEUR.AUTEUR_VISIONNAIRE), chemin)
             self.assertFalse(self.ouvert(chemin, "batisseur"), chemin)
             self.assertFalse(self.ouvert(chemin, MOTEUR.AUTEUR_UTILISATEUR), chemin)
@@ -455,57 +455,57 @@ class TestMatriceDuContrat(unittest.TestCase):
     def test_une_note_hors_projet_n_est_pas_la_vision(self):
         # La comparaison porte sur le nom **du dossier** : `autre-projet — vision`
         # dans le dossier `Homelab` n'est pas la vision de `Homelab`.
-        hors = "0-PROJETS/Homelab/autre — vision.md"
+        hors = "PROJETS/Homelab/autre — vision.md"
         self.assertNotEqual(MOTEUR.regle_de_zone(hors),
-                            MOTEUR.regle_de_zone("0-PROJETS/Homelab/Homelab — vision.md"))
+                            MOTEUR.regle_de_zone("PROJETS/Homelab/Homelab — vision.md"))
 
     def test_la_vision_n_a_qu_une_regle_pour_deux_graphies(self):
         # `Homelab — vision.md` et `homelab-vision.md` désignent la même note :
         # les comparer en normalisé interdit qu'un doublon se glisse entre deux
         # règles et échappe au visionnaire seul.
-        tiret = "0-PROJETS/Homelab/Homelab — vision.md"
-        trait = "0-PROJETS/Homelab/homelab-vision.md"
+        tiret = "PROJETS/Homelab/Homelab — vision.md"
+        trait = "PROJETS/Homelab/homelab-vision.md"
         self.assertEqual(MOTEUR.regle_de_zone(tiret), MOTEUR.regle_de_zone(trait))
         self.assertFalse(self.ouvert(trait, "batisseur"))
 
     def test_les_carnets_et_documents_d_un_chantier_sont_modelises(self):
-        # Le §7.3 (annexe) : `0-PROJETS/<projet>/<chantier>/` porte ses
+        # Le §7.3 (annexe) : `PROJETS/<projet>/<chantier>/` porte ses
         # `carnets/`, ses `documents/` et son `<chantier> — résumé.md` ; un seul
         # niveau.
-        carnet = "0-PROJETS/projet/chantier/carnets/jour.md"
+        carnet = "PROJETS/projet/chantier/carnets/jour.md"
         self.assertTrue(self.ouvert(carnet, "batisseur", MOTEUR.NATURE_CREER))
-        document = "0-PROJETS/projet/chantier/documents/spec.md"
+        document = "PROJETS/projet/chantier/documents/spec.md"
         self.assertTrue(self.ouvert(document, "batisseur", MOTEUR.NATURE_DEPOSER))
-        resume = "0-PROJETS/projet/chantier/chantier — résumé.md"
+        resume = "PROJETS/projet/chantier/chantier — résumé.md"
         self.assertTrue(self.ouvert(resume, "batisseur", MOTEUR.NATURE_CREER))
         # Deux niveaux de chantier n'existent pas : plus de tenue sur place.
-        trop = "0-PROJETS/projet/chantier/sous-chantier/carnets/jour.md"
+        trop = "PROJETS/projet/chantier/sous-chantier/carnets/jour.md"
         self.assertFalse(self.ouvert(trop, "batisseur", MOTEUR.NATURE_CREER))
 
     def test_le_dossier_d_un_projet_ne_s_ouvre_pas_sans_projet(self):
-        # `0-PROJETS/` seul n'est pas un projet, et `0-PROJETS/<projet>/` seul ne
+        # `PROJETS/` seul n'est pas un projet, et `PROJETS/<projet>/` seul ne
         # reçoit qu'un dépôt de note classée — jamais une note neuve.
-        self.assertIsNone(MOTEUR.regle_de_zone("0-PROJETS"))
-        self.assertFalse(self.ouvert("0-PROJETS/projet/inventee.md", "batisseur",
+        self.assertIsNone(MOTEUR.regle_de_zone("PROJETS"))
+        self.assertFalse(self.ouvert("PROJETS/projet/inventee.md", "batisseur",
                                      MOTEUR.NATURE_CREER))
 
     def test_les_experiences_d_un_agent_ne_sont_ouvertes_qu_a_lui(self):
-        chemin = "0-MEMOIRES/batisseur/expériences/lecon.md"
+        chemin = "MEMOIRES/batisseur/expériences/lecon.md"
         self.assertTrue(self.ouvert(chemin, "batisseur"))
         self.assertFalse(self.ouvert(chemin, "assistant"))
         self.assertFalse(self.ouvert(chemin, MOTEUR.AUTEUR_UTILISATEUR))
 
     def test_les_preferences_et_le_profil_restent_vivants(self):
-        # La moitié vivante de `0-MEMOIRES/`, et le profil : c'est ce qui
+        # La moitié vivante de `MEMOIRES/`, et le profil : c'est ce qui
         # distingue une mémoire qui vit d'un chantier gelé (§6).
-        self.assertTrue(self.ouvert("0-MEMOIRES/préférences/style.md", "assistant"))
-        self.assertTrue(self.ouvert("0-PERSONNELS/profil-utilisateur.md", "batisseur"))
+        self.assertTrue(self.ouvert("MEMOIRES/préférences/style.md", "assistant"))
+        self.assertTrue(self.ouvert("PERSONNELS/profil-utilisateur.md", "batisseur"))
 
     def test_la_note_de_reference_d_un_agent_se_tient_sur_place(self):
-        # La note de référence de `0-PERSONNELS/` : l'agent que son champ `auteur:`
+        # La note de référence de `PERSONNELS/` : l'agent que son champ `auteur:`
         # nomme la tient **sur place** ; tout autre agent ne l'écrit pas. Le **dépôt**
         # d'une note classée y reste ouvert à tous — c'est la nature qui sépare les deux.
-        chemin = "0-PERSONNELS/ordonnanceur.md"
+        chemin = "PERSONNELS/ordonnanceur.md"
         texte = "---\nauteur: batisseur\nkind: note\ntags:\n- coffre\n---\n\n# Là\n"
         ouvert, _ = MOTEUR.zone_autorisee(chemin, "batisseur", MOTEUR.NATURE_COMPLETER,
                                           note=texte, avant=texte)
@@ -523,7 +523,7 @@ class TestMatriceDuContrat(unittest.TestCase):
         # Double condition : le champ `auteur:` doit nommer l'agent **dans la note
         # existante** et **dans le texte proposé**. Ni une note à un autre qu'on
         # s'attribue, ni un texte qui change de main.
-        chemin = "0-PERSONNELS/ordonnanceur.md"
+        chemin = "PERSONNELS/ordonnanceur.md"
         mien = "---\nauteur: batisseur\nkind: note\n---\n\n# Mien\n"
         sien = "---\nauteur: assistant\nkind: note\n---\n\n# Sien\n"
         self.assertFalse(MOTEUR.zone_autorisee(chemin, "batisseur",
@@ -537,9 +537,9 @@ class TestMatriceDuContrat(unittest.TestCase):
                          "on ne pose pas une note de référence au nom d'un autre")
 
     def test_un_chantier_de_memoire_est_ferme(self):
-        # Un chantier de `0-MEMOIRES/` n'est pas une zone de la matrice, et le
+        # Un chantier de `MEMOIRES/` n'est pas une zone de la matrice, et le
         # refus doit le dire comme un chantier gelé, pas comme un dossier inconnu.
-        chemin = "0-MEMOIRES/2026-01-chantier/note.md"
+        chemin = "MEMOIRES/2026-01-chantier/note.md"
         self.assertIsNone(MOTEUR.regle_de_zone(chemin))
         ouvert, motif = MOTEUR.zone_autorisee(chemin, "assistant")
         self.assertFalse(ouvert)
@@ -565,26 +565,26 @@ class TestMatriceDuContrat(unittest.TestCase):
         # Échec fermé : un auteur absent ne fait pas retomber le §7.3 sur
         # « tout est ouvert » — il le ferme, et d'un seul mot.
         for auteur in (None, "", "   "):
-            ouvert, motif = MOTEUR.zone_autorisee("0-EN-VRAC/docker.md", auteur)
+            ouvert, motif = MOTEUR.zone_autorisee("EN-VRAC/docker.md", auteur)
             self.assertFalse(ouvert, auteur)
             self.assertEqual(motif, MOTEUR.MOTIF_AUTEUR_ABSENT)
 
     def test_la_nature_d_ecriture_est_verifiee(self):
-        # `0-SAVOIRS/` ne reçoit pas de note neuve : le §7.3 y ouvre la
+        # `SAVOIRS/` ne reçoit pas de note neuve : le §7.3 y ouvre la
         # complétion d'une note déposée par l'utilisateur, et le classement d'une
-        # note venue d'`0-EN-VRAC/` — jamais la création.
-        self.assertTrue(self.ouvert("0-SAVOIRS/docker.md", "assistant",
+        # note venue d'`EN-VRAC/` — jamais la création.
+        self.assertTrue(self.ouvert("SAVOIRS/docker.md", "assistant",
                                     MOTEUR.NATURE_COMPLETER))
-        self.assertTrue(self.ouvert("0-SAVOIRS/docker.md", "assistant",
+        self.assertTrue(self.ouvert("SAVOIRS/docker.md", "assistant",
                                     MOTEUR.NATURE_DEPOSER))
-        self.assertFalse(self.ouvert("0-SAVOIRS/docker.md", "assistant",
+        self.assertFalse(self.ouvert("SAVOIRS/docker.md", "assistant",
                                      MOTEUR.NATURE_CREER))
-        _, motif = MOTEUR.zone_autorisee("0-SAVOIRS/docker.md", "assistant",
+        _, motif = MOTEUR.zone_autorisee("SAVOIRS/docker.md", "assistant",
                                          MOTEUR.NATURE_CREER)
         self.assertIn(MOTEUR.NATURE_COMPLETER, motif)
 
     def test_la_matrice_ne_reconnait_que_les_dossiers_du_contrat(self):
-        self.assertIn("0-PROJETS", MOTEUR.ZONES_DU_CONTRAT)
+        self.assertIn("PROJETS", MOTEUR.ZONES_DU_CONTRAT)
         self.assertIn(MOTEUR.MEMOIRES, MOTEUR.ZONES_DU_CONTRAT)
         self.assertIn(MOTEUR.MAINTENANCE, MOTEUR.ZONES_DU_CONTRAT)
         self.assertNotIn("1-ARCHIVES", MOTEUR.ZONES_DU_CONTRAT)
@@ -592,7 +592,7 @@ class TestMatriceDuContrat(unittest.TestCase):
     def test_la_table_nomme_les_tetes_simples_du_contrat(self):
         # La table est l'exemplaire lisible de la matrice : les têtes sans
         # sous-règle y sont nommées, et rien d'autre.
-        for tete in ("0-EN-VRAC", "0-SAVOIRS", "0-DOCUMENTS", "0-PERSONNELS",
+        for tete in ("EN-VRAC", "SAVOIRS", "DOCUMENTS", "PERSONNELS",
                      MOTEUR.MAINTENANCE):
             self.assertIn(tete, MOTEUR.MATRICE_MEMOIRE)
         self.assertNotIn("1-ARCHIVES", MOTEUR.MATRICE_MEMOIRE)
@@ -657,15 +657,15 @@ class TestLeNomDUnApercu(unittest.TestCase):
     """
 
     def test_deux_chemins_ressemblants_donnent_deux_apercus(self):
-        # `0-SAVOIRS/reseau-note.md` — dossier `0-SAVOIRS`, puis un nom qui porte un
-        # tiret — et `0-SAVOIRS/Réseau/note.md` — dossier plus profond, puis un nom
+        # `SAVOIRS/reseau-note.md` — dossier `SAVOIRS`, puis un nom qui porte un
+        # tiret — et `SAVOIRS/Réseau/note.md` — dossier plus profond, puis un nom
         # nu. Joints par un simple tiret, les deux replis tombaient sur la même
-        # suite : `2026-10-09-apercu-0-savoirs-reseau-note.md`.
-        premier = MOTEUR.nom_de_l_apercu("2026-10-09", "reseau-note.md", "0-SAVOIRS")
-        second = MOTEUR.nom_de_l_apercu("2026-10-09", "note.md", "0-SAVOIRS/Réseau")
+        # suite : `2026-10-09-apercu-savoirs-reseau-note.md`.
+        premier = MOTEUR.nom_de_l_apercu("2026-10-09", "reseau-note.md", "SAVOIRS")
+        second = MOTEUR.nom_de_l_apercu("2026-10-09", "note.md", "SAVOIRS/Réseau")
         self.assertNotEqual(premier, second)
-        self.assertEqual("2026-10-09-apercu-0-savoirs--reseau-note.md", premier)
-        self.assertEqual("2026-10-09-apercu-0-savoirs-reseau--note.md", second)
+        self.assertEqual("2026-10-09-apercu-savoirs--reseau-note.md", premier)
+        self.assertEqual("2026-10-09-apercu-savoirs-reseau--note.md", second)
 
     def test_le_separateur_ne_peut_pas_venir_d_une_tige(self):
         # C'est ce qui rend la relecture sûre : une tige ramène toute suite de
@@ -679,9 +679,9 @@ class TestLeNomDUnApercu(unittest.TestCase):
         # bilans du même sujet, ouverts à deux dates, partageaient alors l'aperçu du
         # jour (`2026-10-09-apercu-obsia-bilan.md`). Le nom entier les sépare.
         veille = MOTEUR.nom_de_l_apercu(
-            "2026-10-09", "2026-10-08-obsia-bilan.md", "0-PROJETS/obsia/carnets")
+            "2026-10-09", "2026-10-08-obsia-bilan.md", "PROJETS/obsia/carnets")
         jour = MOTEUR.nom_de_l_apercu(
-            "2026-10-09", "2026-10-09-obsia-bilan.md", "0-PROJETS/obsia/carnets")
+            "2026-10-09", "2026-10-09-obsia-bilan.md", "PROJETS/obsia/carnets")
         self.assertNotEqual(veille, jour)
         self.assertEqual("2026-10-09-apercu-2026-10-08-obsia-bilan.md", veille)
         self.assertEqual("2026-10-09-apercu-2026-10-09-obsia-bilan.md", jour)
@@ -706,6 +706,37 @@ class TestLAuteurDUneNote(unittest.TestCase):
         une = "---\nkind: note\nauteur: batisseur\n---\n\n# Là\n"
         self.assertEqual("batisseur", MOTEUR.auteur_de_la_note(une))
         self.assertEqual("", MOTEUR.auteur_de_la_note("---\nkind: note\n---\n\n# Là\n"))
+
+
+class TestRenommageRetrocompatibilite(unittest.TestCase):
+    """Le renommage des dossiers (`0-X` → `X`) garde les anciens noms reconnus.
+
+    `nom_canonique` replie les trois générations (`-…`, `0-…`, `…`) vers le nom
+    canonique, si bien qu'un coffre d'avant la bascule reste lu par la règle —
+    le temps que la migration du chantier `renommage-dossiers` finisse.
+    """
+
+    def test_nom_canonique_replie_les_anciens_noms(self):
+        for ancien, canonique in (
+            ("0-PROJETS", "PROJETS"), ("-PROJETS", "PROJETS"),
+            ("0-MEMOIRES", "MEMOIRES"), ("-MEMOIRES", "MEMOIRES"),
+            ("0-EN-VRAC", "EN-VRAC"), ("-EN-VRAC", "EN-VRAC"),
+            ("0-SAVOIRS", "SAVOIRS"), ("-SAVOIRS", "SAVOIRS"),
+            ("0-PERSONNELS", "PERSONNELS"), ("-PERSONNELS", "PERSONNELS"),
+            ("0-DOCUMENTS", "DOCUMENTS"), ("-DOCUMENTS", "DOCUMENTS"),
+        ):
+            self.assertEqual(canonique, MOTEUR.nom_canonique(ancien))
+
+    def test_nom_canonique_laisse_intacts_le_canonique_et_linconnu(self):
+        self.assertEqual("PROJETS", MOTEUR.nom_canonique("PROJETS"))
+        self.assertEqual("_MAINTENANCE", MOTEUR.nom_canonique("_MAINTENANCE"))
+        self.assertEqual("un-autre", MOTEUR.nom_canonique("un-autre"))
+
+    def test_regle_de_zone_reconnait_lancien_nom(self):
+        canonique = MOTEUR.regle_de_zone("PROJETS/un-projet/carnets/carnet.md")
+        ancienne = MOTEUR.regle_de_zone("0-PROJETS/un-projet/carnets/carnet.md")
+        self.assertIsNotNone(canonique)
+        self.assertEqual(canonique, ancienne)
 
 
 if __name__ == "__main__":

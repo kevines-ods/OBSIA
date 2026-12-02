@@ -12,7 +12,10 @@ read_only: true
 
 > **Adaptation.** Condense `code-review-and-quality`, `security-and-hardening`
 > et le persona de revue d'`addyosmani/agent-skills` (MIT) en une procédure.
-> L'axe sécurité reprend l'essentiel de leur liste de menaces.
+> L'axe sécurité reprend l'essentiel de leur liste de menaces. L'inventaire de
+> couverture et l'extrait cité viennent des consignes de
+> revue d'`alibaba/open-code-review` (Apache-2.0), comme les règles par chemin et le
+> découpage des gros diffs.
 
 Une relecture sans méthode trouve ce qui saute aux yeux : le nommage et le
 style. Ce sont les deux choses qu'un outil fait mieux, et pendant qu'on les
@@ -20,6 +23,17 @@ regarde, l'erreur de logique passe.
 
 D'où cinq axes, **dans cet ordre** : le premier est celui qui coûte le plus
 cher quand on le rate.
+
+## Avant les axes : les règles du projet, et la taille du diff
+
+Si le dépôt porte un `CONSTRAINTS.md` avec des **règles de revue par chemin**
+(`plancher-qualite`), chaque règle dont le chemin est touché par le diff
+devient une question de la revue ; une règle non tenue est un constat **à
+corriger**, et l'inventaire final nomme les règles appliquées.
+
+Au-delà d'**une quinzaine de fichiers du diff** (générés exclus), une seule
+revue survole. Le dire, et demander le découpage en lots plutôt que rendre une
+revue mince sur tout (`livraison-git` dit comment l'auteur découpe).
 
 ## L'ordre des axes
 
@@ -34,6 +48,11 @@ rapide.
 - Les erreurs sont-elles traitées, ou avalées ? Un `catch` qui ne fait rien
   cache la panne au lieu de la gérer.
 - La condition inversée, le `<=` qui devait être `<`, l'indice décalé d'un.
+- Une vérification qui passerait **sans** le correctif ne prouve rien : un
+  `all(...)` sur une liste vide, une sonde qui cherche au mauvais endroit, un
+  processus lancé dont on ne lit pas le code de sortie. La question : ce test
+  échouerait-il si l'on retirait la ligne qu'il prétend garder ? (Sauf si le
+  plancher du projet mesure déjà la mutation.)
 
 ### 2. Lisibilité — le prochain lecteur comprendra-t-il ?
 
@@ -91,10 +110,24 @@ Classés par gravité, la plus forte d'abord :
 
 Chaque constat porte **trois** choses : l'emplacement, ce qui cloche, et **le
 scénario d'échec** — quelles entrées produisent quel résultat faux.
+L'emplacement, c'est `fichier:ligne` **et la ligne citée** telle qu'elle est
+dans le diff : un numéro seul dérive dès que le diff bouge, l'extrait se
+retrouve.
 
 Un constat sans scénario est une opinion. « Cette fonction est fragile » ne
 s'actionne pas ; « avec une liste vide, elle renvoie `None` et l'appelant fait
 `len(None)` » se corrige en trois minutes.
+
+La revue se termine par **ce qui a été relu** : chaque fichier de
+`git diff --stat`, relu, survolé ou exclu — et pour chaque exclu, la raison
+(généré, binaire, hors de la tranche). « Relu » veut dire ouvert dans cette
+revue ; un fichier parcouru en diagonale se dit survolé. Un fichier qui n'apparaît nulle part est un
+fichier dont personne ne sait s'il a été lu.
+
+**Au second tour** — la contre-relecture d'un correctif —, la revue part des
+constats du premier : chacun est confirmé fermé, la preuve de chaque constat
+écarté est vérifiée, puis le diff du correctif se relit pour ce qu'il a pu
+casser (le tri et ses trois sorts : `livraison-git`).
 
 Ce qui ne se rapporte **pas** : ce que le formateur range, ce que l'analyse
 statique signale, ce que le plancher de qualité du projet contrôle déjà, et le

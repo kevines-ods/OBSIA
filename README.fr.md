@@ -88,9 +88,9 @@ coffre entier, pas sur `OBSIA/` seul : c'est ce qui permet aux liens entre
 notes de fonctionner partout.
 
 Ta mémoire (résumés de projets, carnets de travail, savoirs, profil) vit dans
-les dossiers `0-…` du coffre, avec son propre historique Git. `OBSIA/` n'en
-contient aucune : tu peux mettre l'outil à jour ou le réinstaller sans jamais
-toucher à tes notes.
+les dossiers du coffre (`PROJETS/`, `SAVOIRS/`, `MEMOIRES/`, …), avec son propre
+historique Git. `OBSIA/` n'en contient aucune : tu peux mettre l'outil à jour ou
+le réinstaller sans jamais toucher à tes notes.
 
 ## Ton coffre — ta mémoire
 
@@ -99,12 +99,12 @@ en quelques dossiers fixes :
 
 | Dossier | Ce qu'il contient |
 | --- | --- |
-| `0-EN-VRAC/` | ce que tu déposes en vrac ; les agents le complètent puis le rangent |
-| `0-SAVOIRS/` | tes connaissances : fiches, notes de référence |
-| `0-PROJETS/` | tes projets en cours, avec leurs résumés et carnets de travail |
-| `0-MEMOIRES/` | ce que les agents ont appris, et les projets terminés |
-| `0-DOCUMENTS/` | tes documents |
-| `0-PERSONNELS/` | ce qui te concerne : ton profil, tes préférences |
+| `EN-VRAC/` | ce que tu déposes en vrac ; les agents le complètent puis le rangent |
+| `SAVOIRS/` | tes connaissances : fiches, notes de référence |
+| `PROJETS/` | tes projets en cours, avec leurs résumés et carnets de travail |
+| `MEMOIRES/` | ce que les agents ont appris, et les projets terminés |
+| `DOCUMENTS/` | tes documents |
+| `PERSONNELS/` | ce qui te concerne : ton profil, tes préférences |
 | `_MAINTENANCE/` | la trace de ce que les agents ont fait |
 
 Toi seul crées ou renommes ces dossiers. Les agents lisent tout le coffre,
@@ -312,7 +312,7 @@ son passé**, qui reste chez qui l'a cloné. Le dépôt public, lui, part propre
 `publier.py` écrit dans un clone neuf, sans y verser l'historique du privé.
 
 ```bash
-git clone https://github.com/mon-compte/OBSIA ~/OBSIA-public      # une fois
+git clone https://github.com/kevines-ods/OBSIA ~/OBSIA-public      # une fois
 python3 scripts/publier.py --cible ~/OBSIA-public              # aperçu
 python3 scripts/publier.py --cible ~/OBSIA-public --appliquer
 python3 scripts/publier.py --cible ~/OBSIA-public --appliquer \

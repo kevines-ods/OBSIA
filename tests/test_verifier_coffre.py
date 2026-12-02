@@ -339,11 +339,11 @@ class TestTachesCoffre(BaseVerificateur):
 
     def test_le_sommaire_genere_est_ignore(self):
         # `regenerate_sommaire.py` pose un `sommaire.md` sans frontmatter sous
-        # tout dossier de `0-PROJETS/` (§11) — le registre n'y échappe pas,
+        # tout dossier de `PROJETS/` (§11) — le registre n'y échappe pas,
         # et ce n'est pas une tâche à juger, à condition qu'il porte sa
         # marque de fichier généré.
         self.ecrire_coffre(
-            "0-PROJETS/tâches-planifiées/sommaire.md",
+            "PROJETS/tâches-planifiées/sommaire.md",
             "# Sommaire — tâches-planifiées\n\n"
             "> Généré par `scripts/regenerate_sommaire.py` depuis le contenu "
             "des notes.\n")
@@ -355,22 +355,22 @@ class TestTachesCoffre(BaseVerificateur):
         # Un fichier nommé `sommaire.md` mais sans la marque du générateur
         # n'est pas forcément ce qu'il prétend être : il reste jugé comme
         # une tâche, et refusé pour de bonnes raisons.
-        self.ecrire_coffre("0-PROJETS/tâches-planifiées/sommaire.md",
+        self.ecrire_coffre("PROJETS/tâches-planifiées/sommaire.md",
                           "# Pas vraiment un sommaire généré\n")
         VC.verifier_taches_coffre([], [])
         self.assertTrue(VC.erreurs, "sommaire.md sans marque jugé exempté à tort")
 
     def test_sommaire_et_deux_taches_une_valide_une_malformee(self):
         self.ecrire_coffre(
-            "0-PROJETS/tâches-planifiées/sommaire.md",
+            "PROJETS/tâches-planifiées/sommaire.md",
             "# Sommaire — tâches-planifiées\n\n"
             "> Généré par `scripts/regenerate_sommaire.py` depuis le contenu "
             "des notes.\n")
-        self.ecrire_coffre("0-PROJETS/tâches-planifiées/gamma.md", TACHE_TEST % "gamma")
+        self.ecrire_coffre("PROJETS/tâches-planifiées/gamma.md", TACHE_TEST % "gamma")
         # Frontmatter non fermé : `lire_frontmatter` rend `None`, et c'est le
         # seul cas où `verifier_taches` exclut le fichier de ses résultats
         # plutôt que de l'y garder malgré l'erreur.
-        self.ecrire_coffre("0-PROJETS/tâches-planifiées/delta.md",
+        self.ecrire_coffre("PROJETS/tâches-planifiées/delta.md",
                           "---\nschema: 1\nkind: tâche\nname: delta\n")
         resultats = VC.verifier_taches_coffre([], [])
         self.assertEqual([t["name"] for t in resultats], ["gamma"])
@@ -381,7 +381,7 @@ class TestTachesCoffre(BaseVerificateur):
         """Relie le générateur et le vérificateur : pas un sommaire écrit à la
         main pour simuler la marque, mais celui que `regenerate_sommaire.py`
         produit réellement sur le registre privé du coffre."""
-        self.ecrire_coffre("0-PROJETS/tâches-planifiées/gamma.md", TACHE_TEST % "gamma")
+        self.ecrire_coffre("PROJETS/tâches-planifiées/gamma.md", TACHE_TEST % "gamma")
         avant = (RS.RACINE, RS.COFFRE, RS.ANCIENNE_MEMOIRE)
         self.addCleanup(lambda: setattr(RS, "RACINE", avant[0]))
         self.addCleanup(lambda: setattr(RS, "COFFRE", avant[1]))
@@ -391,7 +391,7 @@ class TestTachesCoffre(BaseVerificateur):
         RS.ANCIENNE_MEMOIRE = str(self.racine / "mémoire")
         code = RS.main([])
         self.assertEqual(code, 0, "le générateur a échoué")
-        sommaire = self.parent / "0-PROJETS" / "tâches-planifiées" / "sommaire.md"
+        sommaire = self.parent / "PROJETS" / "tâches-planifiées" / "sommaire.md"
         self.assertTrue(sommaire.is_file(), "le générateur n'a pas écrit de sommaire")
 
         resultats = VC.verifier_taches_coffre([], [])
@@ -399,13 +399,13 @@ class TestTachesCoffre(BaseVerificateur):
         self.assertEqual(VC.erreurs, [])
 
     def test_une_tache_du_coffre_sans_doublon_passe(self):
-        self.ecrire_coffre("0-PROJETS/tâches-planifiées/gamma.md", TACHE_TEST % "gamma")
+        self.ecrire_coffre("PROJETS/tâches-planifiées/gamma.md", TACHE_TEST % "gamma")
         resultats = VC.verifier_taches_coffre([{"name": "alpha"}], [])
         self.assertEqual([t["name"] for t in resultats], ["gamma"])
         self.assertEqual(VC.erreurs, [])
 
     def test_un_nom_declare_aux_deux_registres_est_refuse(self):
-        self.ecrire_coffre("0-PROJETS/tâches-planifiées/alpha.md", TACHE_TEST % "alpha")
+        self.ecrire_coffre("PROJETS/tâches-planifiées/alpha.md", TACHE_TEST % "alpha")
         VC.verifier_taches_coffre([{"name": "alpha"}], [])
         self.assertTrue(VC.erreurs, "doublon de nom non signalé")
         self.assertIn("alpha", self.erreurs_texte())
@@ -414,7 +414,7 @@ class TestTachesCoffre(BaseVerificateur):
         # §5 : `module` est obligatoire sur toute déclaration, celle-ci
         # comprise — seule la confrontation au catalogue installable (§13)
         # ne s'y applique pas.
-        self.ecrire_coffre("0-PROJETS/tâches-planifiées/gamma.md",
+        self.ecrire_coffre("PROJETS/tâches-planifiées/gamma.md",
                           TACHE_TEST.replace("module: noyau\n", "") % "gamma")
         VC.verifier_taches_coffre([], [])
         self.assertTrue(VC.erreurs, "`module` manquant non signalé")
@@ -424,7 +424,7 @@ class TestTachesCoffre(BaseVerificateur):
         # `verifier_taches_coffre` ne passe jamais ses résultats à
         # `verifier_appartenance` : un `module` qui n'existe dans aucun
         # catalogue de IA/system/modules/ n'est donc pas une erreur ici.
-        self.ecrire_coffre("0-PROJETS/tâches-planifiées/gamma.md",
+        self.ecrire_coffre("PROJETS/tâches-planifiées/gamma.md",
                           TACHE_TEST.replace("module: noyau", "module: inexistant") % "gamma")
         VC.verifier_taches_coffre([], [])
         self.assertEqual(VC.erreurs, [])
@@ -438,9 +438,9 @@ class TestTachesCoffre(BaseVerificateur):
         self.assertEqual(VC.avertissements, [])
 
     def test_coffre_present_sans_registre_avertit(self):
-        # Le coffre parent existe (marqueurs présents), mais sans
-        # `0-PROJETS/tâches-planifiées/`.
-        (self.parent / "0-SAVOIRS").mkdir(parents=True)
+        # Le coffre parent existe (marqueur fort présent), mais sans
+        # `PROJETS/tâches-planifiées/`.
+        (self.parent / "_MAINTENANCE").mkdir(parents=True)
         resultats = VC.verifier_taches_coffre([], [])
         self.assertEqual(resultats, [])
         self.assertEqual(VC.erreurs, [])
@@ -526,7 +526,7 @@ class TestCarnets(BaseVerificateur):
         self.addCleanup(setattr, VC, "date", self._date_avant)
 
     def carnet(self, projet: str, nom: str, frontmatter: str) -> Path:
-        return self.ecrire_coffre("0-PROJETS/%s/carnets/%s" % (projet, nom),
+        return self.ecrire_coffre("PROJETS/%s/carnets/%s" % (projet, nom),
                                   "---\n%s\n---\n\nCorps.\n" % frontmatter)
 
     def test_un_carnet_conforme_est_muet(self):
@@ -593,7 +593,7 @@ class TestCarnets(BaseVerificateur):
         refusés.
         """
         self.ecrire_coffre(
-            "0-PROJETS/obsia/refonte/carnets/2026-10-02-refonte-t1.md",
+            "PROJETS/obsia/refonte/carnets/2026-10-02-refonte-t1.md",
             "---\nagent: assistant\nprojet: obsia\nstatut: en cours\n---\n\nCorps.\n")
 
         VC.verifier_carnets()
@@ -602,12 +602,12 @@ class TestCarnets(BaseVerificateur):
                       self.erreurs_texte())
 
     def test_un_sous_dossier_dans_carnets_est_refuse(self):
-        self.ecrire_coffre("0-PROJETS/un-projet/carnets/archive/vieux.md", "Corps.\n")
+        self.ecrire_coffre("PROJETS/un-projet/carnets/archive/vieux.md", "Corps.\n")
         VC.verifier_carnets()
         self.assertIn("sous-dossier dans `carnets/`", self.erreurs_texte())
 
     def test_les_archives_d_avant_la_cloture_avertissent(self):
-        """`archives/` n'existe plus : un chantier clos part dans `0-MEMOIRES/`.
+        """`archives/` n'existe plus : un chantier clos part dans `MEMOIRES/`.
 
         Tant que la bascule dure, l'ancienne forme avertit sans faire échouer :
         le contrôle des carnets doit être utilisable pendant qu'on migre. Le
@@ -615,14 +615,14 @@ class TestCarnets(BaseVerificateur):
         forme tombe, et un cas qui interroge l'horloge sans le dire rougit seul.
         """
         VC.date = FauxJour(date(2026, 12, 31))
-        self.ecrire_coffre("0-PROJETS/un-projet/carnets/archives/vieux.md", "Corps.\n")
-        self.ecrire_coffre("0-PROJETS/un-projet/archives/vieux.md", "Corps.\n")
+        self.ecrire_coffre("PROJETS/un-projet/carnets/archives/vieux.md", "Corps.\n")
+        self.ecrire_coffre("PROJETS/un-projet/archives/vieux.md", "Corps.\n")
 
         VC.verifier_carnets()
 
         self.assertEqual([], VC.erreurs, self.erreurs_texte())
         self.assertEqual(2, len(VC.avertissements), self.avertissements_texte())
-        self.assertIn("0-MEMOIRES", self.avertissements_texte())
+        self.assertIn("MEMOIRES", self.avertissements_texte())
 
     def test_la_memoire_se_lit_dans_l_ancien_emplacement_aussi(self):
         """Clause de transition : `mémoire/projets` se lit tant que la bascule dure."""
@@ -636,21 +636,21 @@ class TestCarnets(BaseVerificateur):
     def test_une_note_datee_a_plat_est_toleree(self):
         """Tolérée jusqu'au dernier jour : la date est épinglée, pas lue."""
         VC.date = FauxJour(date(2026, 12, 31))
-        self.ecrire_coffre("0-PROJETS/ancien-projet/2026-09-18-une-note.md",
+        self.ecrire_coffre("PROJETS/ancien-projet/2026-09-18-une-note.md",
                            "---\nagent: assistant\n---\n\nCorps.\n")
         VC.verifier_carnets()
         self.assertEqual([], VC.erreurs)
         self.assertIn("ancienne forme", self.avertissements_texte())
 
     def test_un_sous_projet_imbrique_est_refuse(self):
-        self.ecrire_coffre("0-PROJETS/un-projet/sous/encore/fichier.md", "Corps.\n")
+        self.ecrire_coffre("PROJETS/un-projet/sous/encore/fichier.md", "Corps.\n")
         VC.verifier_carnets()
         self.assertIn("chantier imbriqué", self.erreurs_texte())
 
     def test_un_seul_niveau_de_sous_projet_est_admis(self):
         self.carnet("un-projet", "2026-10-02-un-projet-t1.md",
                     "agent: assistant\nprojet: un-projet\nstatut: clos\n")
-        self.ecrire_coffre("0-PROJETS/un-projet/sous/carnets/2026-10-02-sous-t1.md",
+        self.ecrire_coffre("PROJETS/un-projet/sous/carnets/2026-10-02-sous-t1.md",
                            "---\nagent: assistant\nprojet: sous\nstatut: clos\n---\n\nCorps.\n")
         VC.verifier_carnets()
         self.assertEqual([], VC.erreurs)
@@ -678,7 +678,7 @@ class TestGabaritDuCarnet(unittest.TestCase):
 
 
 class TestNomsDeMemoire(BaseVerificateur):
-    """§6 : dans `0-MEMOIRES/`, la mémoire vivante et la mémoire gelée ne se confondent pas.
+    """§6 : dans `MEMOIRES/`, la mémoire vivante et la mémoire gelée ne se confondent pas.
 
     Le dossier porte la mémoire **vivante** des agents — `préférences/`,
     `<nom-agent>/expériences/` et `courrier/` — **et** les chantiers clos, gelés.
@@ -702,10 +702,10 @@ class TestNomsDeMemoire(BaseVerificateur):
         return chemin
 
     def test_une_memoire_bien_formee_est_muette(self):
-        self.ecrire_coffre("0-MEMOIRES/préférences/langue-des-notes.md", "Corps.\n")
-        self.ecrire_coffre("0-MEMOIRES/batisseur/expériences/un-verrou-qui-tient.md",
+        self.ecrire_coffre("MEMOIRES/préférences/langue-des-notes.md", "Corps.\n")
+        self.ecrire_coffre("MEMOIRES/batisseur/expériences/un-verrou-qui-tient.md",
                            "Corps.\n")
-        self.dossier("0-MEMOIRES/obsia/souverainete-des-donnees")
+        self.dossier("MEMOIRES/obsia/souverainete-des-donnees")
 
         VC.verifier_noms_de_memoire()
 
@@ -713,7 +713,7 @@ class TestNomsDeMemoire(BaseVerificateur):
 
     def test_un_projet_ne_peut_pas_s_appeler_preferences(self):
         """Sous `préférences/`, un dossier est un projet qui a volé le nom."""
-        self.dossier("0-MEMOIRES/préférences/un-projet")
+        self.dossier("MEMOIRES/préférences/un-projet")
 
         VC.verifier_noms_de_memoire()
 
@@ -721,7 +721,7 @@ class TestNomsDeMemoire(BaseVerificateur):
 
     def test_un_projet_ne_peut_pas_s_appeler_courrier(self):
         """Sous `courrier/`, un dossier est un projet qui a volé le nom."""
-        self.dossier("0-MEMOIRES/courrier/un-projet")
+        self.dossier("MEMOIRES/courrier/un-projet")
 
         VC.verifier_noms_de_memoire()
 
@@ -729,7 +729,7 @@ class TestNomsDeMemoire(BaseVerificateur):
 
     def test_les_messages_du_courrier_s_ecrivent_a_plat(self):
         """Un message daté à plat est la seule forme admise dans `courrier/`."""
-        self.ecrire_coffre("0-MEMOIRES/courrier/2026-11-10-batisseur-sujet.md",
+        self.ecrire_coffre("MEMOIRES/courrier/2026-11-10-batisseur-sujet.md",
                            "Corps.\n")
 
         VC.verifier_noms_de_memoire()
@@ -737,35 +737,65 @@ class TestNomsDeMemoire(BaseVerificateur):
         self.assertEqual([], VC.erreurs, self.erreurs_texte())
 
     def test_un_projet_ne_peut_pas_porter_le_nom_d_un_agent(self):
-        self.dossier("0-MEMOIRES/batisseur/chantier-gelat")
+        self.dossier("MEMOIRES/batisseur/chantier-gelat")
 
         VC.verifier_noms_de_memoire()
 
         self.assertIn("ne peut pas porter le nom d'un agent", self.erreurs_texte())
 
     def test_un_projet_gele_sans_chantier_est_refuse(self):
-        self.dossier("0-MEMOIRES/obsia")
+        self.dossier("MEMOIRES/obsia")
 
         VC.verifier_noms_de_memoire()
 
         self.assertIn("projet gelé sans chantier", self.erreurs_texte())
 
     def test_un_dossier_inconnu_au_premier_niveau_est_refuse(self):
-        self.ecrire_coffre("0-MEMOIRES/une-note-egaree.md", "Corps.\n")
+        self.ecrire_coffre("MEMOIRES/une-note-egaree.md", "Corps.\n")
 
         VC.verifier_noms_de_memoire()
 
         self.assertIn("n'accueille que des dossiers", self.erreurs_texte())
 
     def test_sans_coffre_parent_il_n_y_a_rien_a_controler(self):
-        """Un clone de la CI n'a pas de `0-MEMOIRES/` : le contrôle se tait."""
+        """Un clone de la CI n'a pas de `MEMOIRES/` : le contrôle se tait."""
         VC.verifier_noms_de_memoire()
 
         self.assertEqual([], VC.erreurs)
 
+    def test_un_dossier_vide_ne_cache_pas_la_generation_vivante(self):
+        """`MEMOIRES/` vide ne masque pas `0-MEMOIRES/` vivant.
+
+        La génération qui porte quelque chose fait foi, pas la première qui
+        existe : un dossier vide laissé derrière ne doit pas faire taire le
+        contrôle sur la mémoire encore vivante sous l'ancien nom.
+        """
+        self.dossier("MEMOIRES")                            # vide, mais présent
+        self.dossier("0-MEMOIRES/préférences/un-projet")    # la génération vivante
+
+        VC.verifier_noms_de_memoire()
+
+        self.assertIn("Un projet ne peut pas porter ce nom", self.erreurs_texte())
+
+    def test_un_dossier_qui_ne_porte_que_des_fichiers_systeme_est_vide(self):
+        """Un `.DS_Store`/`desktop.ini` ne fait pas un dossier vivant.
+
+        Le Finder ou l'explorateur pose ces fichiers dans un dossier qu'on a
+        ouvert une fois : `MEMOIRES/` ne doit pas être cru vivant pour autant,
+        sinon il masquerait `0-MEMOIRES/` qui, lui, porte vraiment la mémoire.
+        """
+        self.dossier("MEMOIRES")
+        (self.parent / "MEMOIRES" / ".DS_Store").write_text("", encoding="utf-8")
+        (self.parent / "MEMOIRES" / "desktop.ini").write_text("", encoding="utf-8")
+        self.dossier("0-MEMOIRES/préférences/un-projet")
+
+        VC.verifier_noms_de_memoire()
+
+        self.assertIn("Un projet ne peut pas porter ce nom", self.erreurs_texte())
+
     def test_le_controle_tourne_dans_la_verification(self):
         """Il part avec les autres : une mémoire mal nommée ne passe pas."""
-        self.dossier("0-MEMOIRES/préférences/un-projet")
+        self.dossier("MEMOIRES/préférences/un-projet")
 
         self.executer("--coffre", str(self.racine.parent))
 
@@ -916,7 +946,7 @@ class TestLigneDeCommandeDuCoffre(BaseVerificateur):
 
     def test_les_carnets_conformes_sortent_en_zero(self):
         self.preparer()
-        self.ecrire_coffre("0-PROJETS/un-projet/carnets/2026-01-01-un-projet-vrille.md",
+        self.ecrire_coffre("PROJETS/un-projet/carnets/2026-01-01-un-projet-vrille.md",
                            "---\nagent: batisseur\nprojet: un-projet\nstatut: en cours\n"
                            "---\n\nCorps.\n")
         self.assertEqual(0, self.executer("--coffre", str(self.parent), "--carnets"),
@@ -924,7 +954,7 @@ class TestLigneDeCommandeDuCoffre(BaseVerificateur):
 
     def test_un_carnet_fautif_sort_en_un(self):
         self.preparer()
-        self.ecrire_coffre("0-PROJETS/un-projet/carnets/carnet.md",
+        self.ecrire_coffre("PROJETS/un-projet/carnets/carnet.md",
                            "---\nagent: batisseur\nprojet: un-projet\nstatut: en cours\n"
                            "---\n\nCorps.\n")
         self.assertEqual(1, self.executer("--coffre", str(self.parent), "--carnets"))
@@ -944,7 +974,7 @@ class TestLigneDeCommandeDuCoffre(BaseVerificateur):
         dépôt produit ne se met pas à refuser ses commits pour un carnet — le
         contrôle du coffre, lui, a ses propres crochets (§7.1, M5)."""
         VC.MEMOIRE_STRICTE = False
-        self.ecrire_coffre("0-PROJETS/un-projet/carnets/carnet.md",
+        self.ecrire_coffre("PROJETS/un-projet/carnets/carnet.md",
                            "---\nagent: batisseur\nprojet: un-projet\n---\n\nCorps.\n")
         VC.verifier_carnets()
         self.assertEqual([], VC.erreurs)
@@ -1068,9 +1098,23 @@ class TestBasculeDatée(BaseVerificateur):
         self.assertIn("bascule non achevée", self.erreurs_texte())
         self.assertIn("-PROJETS", self.erreurs_texte())
 
-    def test_un_coffre_migre_passe_apres_le_jour_dit(self):
+    def test_avant_le_jour_dit_un_dossier_tiret_avertit(self):
+        """Avant l'échéance, le vestige est signalé sans faire échouer.
+
+        `signaler_bascule` avertit tant que la bascule dure : la migration est
+        en cours, et le coffre doit l'entendre avant de tomber, sans prévenir,
+        sur l'erreur du 1er janvier.
+        """
         self.coffre_prepare()
         (self.parent / "0-PROJETS").mkdir()
+        VC.verifier_bascule(date(2026, 12, 31))
+        self.assertEqual([], VC.erreurs, self.erreurs_texte())
+        self.assertTrue(any("tolérance de bascule" in a for a in VC.avertissements),
+                        VC.avertissements)
+
+    def test_un_coffre_migre_passe_apres_le_jour_dit(self):
+        self.coffre_prepare()
+        (self.parent / "PROJETS").mkdir()
         VC.verifier_bascule(date(2027, 1, 1))
         self.assertEqual([], VC.erreurs, self.erreurs_texte())
 
@@ -1113,7 +1157,7 @@ class TestBasculeDesFormesTolerees(BaseVerificateur):
     def test_aujourd_hui_une_note_a_plat_reste_toleree(self):
         """Le 2026-10-17, le coffre doit rester tolérant : avertir, pas refuser."""
         VC.date = FauxJour(date(2026, 10, 17))
-        self.ecrire_coffre("0-PROJETS/essai/2026-09-01-note.md", "Note.\n")
+        self.ecrire_coffre("PROJETS/essai/2026-09-01-note.md", "Note.\n")
         VC.verifier_carnets()
         self.assertEqual([], VC.erreurs, self.erreurs_texte())
         self.assertTrue(any("tolérance de bascule" in a for a in VC.avertissements),
@@ -1139,7 +1183,7 @@ class TestBasculeDesFormesTolerees(BaseVerificateur):
         self.assertIn("x.md", self.erreurs_texte())
         self.assertIn("2026-12-31", self.erreurs_texte())
         self.assertIn("§11", self.erreurs_texte())
-        self.assertIn("souverainete-des-donnees", self.erreurs_texte())
+        self.assertIn("renommage-dossiers", self.erreurs_texte())
 
     # --- les trois formes que `signaler_bascule` excuse
 
@@ -1151,7 +1195,7 @@ class TestBasculeDesFormesTolerees(BaseVerificateur):
         Le chemin était exercé, le message n'était épinglé par rien.
         """
         VC.date = FauxJour(date(2027, 1, 1))
-        self.ecrire_coffre("0-PROJETS/essai/2026-09-01-note.md", "Note.\n")
+        self.ecrire_coffre("PROJETS/essai/2026-09-01-note.md", "Note.\n")
         VC.verifier_carnets()
         self.assertIn("bascule non achevée", self.erreurs_texte())
         self.assertIn("2026-09-01-note.md", self.erreurs_texte())
@@ -1163,19 +1207,19 @@ class TestBasculeDesFormesTolerees(BaseVerificateur):
 
     def test_un_archives_de_projet_refuse_apres_le_jour_dit(self):
         VC.date = FauxJour(date(2027, 1, 1))
-        self.ecrire_coffre("0-PROJETS/essai/archives/2026-09-01-vieux.md", "Vieux.\n")
+        self.ecrire_coffre("PROJETS/essai/archives/2026-09-01-vieux.md", "Vieux.\n")
         VC.verifier_carnets()
         self.assertIn("bascule non achevée", self.erreurs_texte())
         self.assertIn("archives", self.erreurs_texte())
-        # Chaque point d'appel porte sa propre destination : ici `0-MEMOIRES/`,
+        # Chaque point d'appel porte sa propre destination : ici `MEMOIRES/`,
         # pas `carnets/`. Sans ces deux lignes, retirer « (§6) » de cet appel
         # laissait la suite entièrement verte — la preuve ne couvrait qu'un appel.
         self.assertIn("§6", self.erreurs_texte())
-        self.assertIn("0-MEMOIRES/", self.erreurs_texte())
+        self.assertIn("MEMOIRES/", self.erreurs_texte())
 
     def test_un_archives_de_projet_reste_tolere_avant_le_jour_dit(self):
         VC.date = FauxJour(date(2026, 12, 31))
-        self.ecrire_coffre("0-PROJETS/essai/archives/2026-09-01-vieux.md", "Vieux.\n")
+        self.ecrire_coffre("PROJETS/essai/archives/2026-09-01-vieux.md", "Vieux.\n")
         VC.verifier_carnets()
         self.assertEqual([], VC.erreurs, self.erreurs_texte())
         self.assertTrue(any("tolérance de bascule" in a for a in VC.avertissements),
@@ -1184,7 +1228,7 @@ class TestBasculeDesFormesTolerees(BaseVerificateur):
     def test_un_archives_de_carnets_refuse_apres_le_jour_dit(self):
         """Le troisième point d'appel : les archives sous `carnets/` du projet."""
         VC.date = FauxJour(date(2027, 1, 1))
-        self.ecrire_coffre("0-PROJETS/essai/carnets/archives/2026-09-01-vieux.md",
+        self.ecrire_coffre("PROJETS/essai/carnets/archives/2026-09-01-vieux.md",
                            "Vieux.\n")
         VC.verifier_carnets()
         self.assertIn("bascule non achevée", self.erreurs_texte())
@@ -1193,7 +1237,7 @@ class TestBasculeDesFormesTolerees(BaseVerificateur):
         # même exigence que les deux autres, vérifiée séparément parce qu'une
         # assertion posée sur un appel ne prouve rien des deux autres.
         self.assertIn("§6", self.erreurs_texte())
-        self.assertIn("0-MEMOIRES/", self.erreurs_texte())
+        self.assertIn("MEMOIRES/", self.erreurs_texte())
 
 
 class TestTailleDuFichierAgents(BaseVerificateur):
@@ -1642,13 +1686,13 @@ class TestFichiersEtrangers(BaseVerificateur):
         VC.MEMOIRE_STRICTE = True
 
     def test_une_copie_de_conflit_est_signalee(self):
-        self.ecrire_coffre("0-PROJETS/chantier.sync-conflict-20261018-140322-ABCD.md",
+        self.ecrire_coffre("PROJETS/chantier.sync-conflict-20261018-140322-ABCD.md",
                            "# Chantier\n")
         VC.verifier_fichiers_etrangers()
         self.assertIn("copie de conflit", self.erreurs_texte())
 
     def test_une_copie_de_conflit_au_fond_dun_sous_dossier_est_signalee(self):
-        self.ecrire_coffre("0-SAVOIRS/informatique/note.sync-conflict-20261024.md",
+        self.ecrire_coffre("SAVOIRS/informatique/note.sync-conflict-20261024.md",
                            "# Note\n")
         VC.verifier_fichiers_etrangers()
         self.assertIn("copie de conflit", self.erreurs_texte())
@@ -1671,7 +1715,7 @@ class TestFichiersEtrangers(BaseVerificateur):
 
     def test_un_coffre_ordinaire_passe(self):
         self.ecrire_coffre("AGENTS.md", "# Consignes\n")
-        self.ecrire_coffre("0-SAVOIRS/informatique/note.md", "# Note\n")
+        self.ecrire_coffre("SAVOIRS/informatique/note.md", "# Note\n")
         VC.verifier_fichiers_etrangers()
         self.assertEqual([], VC.erreurs, self.erreurs_texte())
 

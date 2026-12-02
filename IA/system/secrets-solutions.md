@@ -46,7 +46,7 @@ L'inventaire change la réponse : **l'outillage d'audit existe déjà**, à deux
 | `scripts/garde_secrets.py` | **pre-commit du dépôt de données** : refuse, dans ce qu'un commit *ajoute*, une valeur en forme de secret, un jeton isolé à forte entropie, un bloc base64 | **mémoire privée** |
 | `scripts/publier.py` (contrôle de fuite) | bloque à la **publication** : courriel, IP privée, nom d'hôte interne | **frontière publique** |
 | `skills/configuration-mcp.md` | les secrets des MCP vivent en **variables d'environnement**, hors dépôt | usage |
-| Leçon `0-MEMOIRES/administrateur/expériences/un-secret-se-cache-dans-ce-qui-le-decrit.md` | une valeur retirée reste ailleurs : rotation, purge des exports, régénération des index | méthode |
+| Leçon `MEMOIRES/administrateur/expériences/un-secret-se-cache-dans-ce-qui-le-decrit.md` | une valeur retirée reste ailleurs : rotation, purge des exports, régénération des index | méthode |
 
 **Conséquence décisive.** Le garde ne confond **pas** les deux frontières : il laisse
 passer une IP privée et un nom d'hôte interne dans la mémoire privée (légitimes),

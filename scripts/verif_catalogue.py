@@ -301,7 +301,7 @@ def verifier_taches(ctx, dossier: Path, agents: list[dict], *,
 
 
 def verifier_taches_coffre(ctx, taches_produit: list[dict], agents: list[dict]) -> list[dict]:
-    """Registre privé du coffre (`Mon coffre/0-PROJETS/tâches-planifiées/`,
+    """Registre privé du coffre (`Mon coffre/PROJETS/tâches-planifiées/`,
     §12) — tâches propres à cette installation. Mêmes règles que
     `verifier_taches`, `module` compris (§5) — mais sans le confronter au
     catalogue : ce registre ne fait pas partie des modules installables du
@@ -312,15 +312,23 @@ def verifier_taches_coffre(ctx, taches_produit: list[dict], agents: list[dict]) 
     Un nom déclaré aux deux registres est un doublon (§12) : l'invariant d'une
     seule instance vivante ne tient pas si la même tâche existe deux fois.
     """
-    dossier = ctx.coffre / "0-PROJETS" / "tâches-planifiées"
-    if not dossier.is_dir():
+    dossier = None
+    for nom in ("PROJETS", "0-PROJETS", "-PROJETS"):
+        candidat = ctx.coffre / nom / "tâches-planifiées"
+        if not candidat.is_dir():
+            continue
+        dossier = candidat
+        if MOD.porte_du_contenu(candidat):   # la génération vivante : elle porte quelque chose
+            break
+    if dossier is None:
         if _est_un_coffre_parent(ctx.coffre):
             ctx.avertir(ctx.coffre, "coffre parent trouvé, mais aucun registre "
-                            "`0-PROJETS/tâches-planifiées/` — aucune tâche liée "
-                            "au parc n'est lue (§12)")
+                            "`PROJETS/tâches-planifiées/` (ni `0-PROJETS/`, ni "
+                            "`-PROJETS/`) — aucune tâche liée au parc n'est "
+                            "lue (§12)")
         return []
 
-    # Ce dossier vit sous `0-PROJETS/` : `regenerate_sommaire.py` y pose un
+    # Ce dossier vit sous `PROJETS/` : `regenerate_sommaire.py` y pose un
     # `sommaire.md` sans frontmatter comme à tout projet (§11). On ne
     # l'exempte que s'il porte bien sa marque de fichier généré — un fichier
     # nommé ainsi mais sans cette marque reste jugé comme une tâche, et donc
@@ -390,6 +398,12 @@ RENVOIS_ADMIS = {
     ("diagnostic-linux", "remediation-linux", "batisseur"):
         "constater n'implique pas le droit de corriger la machine ; "
         "diagnostic-linux énonce la frontière et rend la main",
+    ("construction-dune-tranche", "documentation-du-projet", "codeur"):
+        "le codeur s'arrête après l'étape 5 et rend le diff ; "
+        "construction-dune-tranche énonce la frontière, la documentation revient au batisseur",
+    ("construction-dune-tranche", "livraison-git", "codeur"):
+        "le codeur s'arrête après l'étape 5 et rend le diff ; "
+        "construction-dune-tranche énonce la frontière, la livraison revient au batisseur",
 }
 
 
@@ -493,8 +507,7 @@ def verifier_agents_nommes(ctx, agents):
 # Un chemin cité entre accents graves, ou une cible de lien Markdown.
 # La mémoire est sortie du dépôt (§7.1) : elle ne s'y cite plus — sauf l'ancien
 # `mémoire/`, resté le temps de la bascule, dont les chemins cités restent donc
-# contrôlés. Cette ligne disparaît avec le dossier, à la fin de la migration du
-# chantier `souverainete-des-donnees`.
+# contrôlés. Cette ligne disparaît avec le dossier, à la fin de la bascule.
 CHEMIN_CITE = re.compile(
     r"`((?:IA|scripts|brouillon|mémoire)/[^`\s]+\.(?:md|py|json|yml|sh))`")
 # Un chemin relatif cité — `../system/VAULT-CONTRACT.md`. C'est la forme
@@ -603,7 +616,7 @@ def verifier_chemins_cites(ctx):
 #: La mémoire est sortie du dépôt (§7.1) : elle n'est plus citée — sauf l'ancien
 #: `mémoire/`, resté le temps de la bascule, qui reste donc dans la liste des
 #: zones qu'un fichier publié ne cite pas. Ces deux lignes disparaissent avec le
-#: dossier, à la fin de la migration du chantier `souverainete-des-donnees`.
+#: dossier, à la fin de la bascule.
 ZONES_PRIVEES = ("brouillon", ".archive", "IA/system/session-log", "mémoire")
 
 

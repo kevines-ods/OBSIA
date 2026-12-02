@@ -98,23 +98,23 @@ personne sur sa machine, pas le coffre.
 """
 
 
-GABARIT_MEMOIRES = """# 0-MEMOIRES/ — une mémoire vivante, une mémoire gelée
+GABARIT_MEMOIRES = """# MEMOIRES/ — une mémoire vivante, une mémoire gelée
 
 Ce dossier en porte deux, et il faut les distinguer :
 
 - **`préférences/`, `<nom-agent>/expériences/` et `courrier/`** — la mémoire des
   agents. Elle **vit** : une préférence qui change se corrige sur place, une leçon
-  se révise, comme le profil de `0-PERSONNELS/`. `préférences/` est posé par
+  se révise, comme le profil de `PERSONNELS/`. `préférences/` est posé par
   l'installation, même vide ; `<nom-agent>/expériences/` naît à la première leçon ;
   `courrier/` reçoit les messages archivés, **à plat et rien de plus profond** :
   `<AAAA-MM-JJ>-<agent>-<sujet>.md`. Un chantier ne vit pas là.
 - **`<projet>/<chantier>/`** — les chantiers clos. À la clôture, le **dossier
-  entier** du chantier quitte `0-PROJETS/` pour venir ici, tel quel : le résumé
+  entier** du chantier quitte `PROJETS/` pour venir ici, tel quel : le résumé
   devient un bilan avec une section « État », les carnets passent
   `statut: clos`, les documents suivent. Ces dossiers-là sont **gelés** : plus
   rien n'y est modifié, jamais, et le durable a été distillé avant vers
-  `0-SAVOIRS/`, `0-MEMOIRES/préférences/` ou `0-MEMOIRES/<nom-agent>/expériences/`.
-  Rouvrir un chantier le ramène dans `0-PROJETS/`, sans copie laissée derrière.
+  `SAVOIRS/`, `MEMOIRES/préférences/` ou `MEMOIRES/<nom-agent>/expériences/`.
+  Rouvrir un chantier le ramène dans `PROJETS/`, sans copie laissée derrière.
 
 Un nom de premier niveau ici est donc : `préférences`, `courrier`, le nom d'un
 agent, ou un projet gelé. **Un projet ne peut s'appeler ni `préférences`, ni
@@ -171,7 +171,7 @@ def ecrire_gabarits_dinstance(racine: Path) -> None:
     n'est écrit non plus à travers un lien : le gabarit atterrirait ailleurs.
     """
     # La bascule est faite : `session-log/` a quitté le dépôt pour
-    # `0-MEMOIRES/obsia/session-log/` (§11). Le recréer ici ferait échouer
+    # `MEMOIRES/obsia/session-log/` (§11). Le recréer ici ferait échouer
     # `verifier_coffre.py` passé le 2026-12-31 : il n'y a plus rien à poser.
     return
 
@@ -179,12 +179,14 @@ def ecrire_gabarits_dinstance(racine: Path) -> None:
 def ancien_profil_rempli(coffre: Path, produit: Path | None = None) -> Path | None:
     """Un profil d'avant la migration, et **rempli**.
 
-    Deux emplacements possibles, l'un dans le dépôt produit, l'autre dans le
-    coffre sous son ancien nom à tiret. Un profil identique au gabarit vide ne
-    compte pas : il n'y a rien à préserver. Un lien symbolique est ignoré — on
-    ne lit pas au travers (§13).
+    Quatre emplacements possibles : le dépôt produit (`mémoire/`), puis le coffre
+    sous ses trois générations — `PERSONNELS/` (canonique), `0-PERSONNELS/` et
+    `-PERSONNELS/`. Un profil identique au gabarit vide ne compte pas : il n'y a
+    rien à préserver. Un lien symbolique est ignoré — on ne lit pas au travers
+    (§13).
     """
-    candidats = [coffre / "-PERSONNELS/profil-utilisateur.md"]
+    candidats = [coffre / nom / "profil-utilisateur.md"
+                 for nom in ("PERSONNELS", "0-PERSONNELS", "-PERSONNELS")]
     if produit is not None:
         candidats.insert(0, produit / "mémoire/profil-utilisateur.md")
     for chemin in candidats:
@@ -198,14 +200,27 @@ def ancien_profil_rempli(coffre: Path, produit: Path | None = None) -> Path | No
             return chemin
     return None
 
+def _tete_de_memoire(coffre: Path, canonique: str) -> str:
+    """La génération réellement présente d'une zone de mémoire (§6).
+
+    On écrit dans la génération **vivante** — `PERSONNELS/`, `0-PERSONNELS/` ou
+    `-PERSONNELS/` selon ce qui existe — au lieu de poser un `PERSONNELS/` neuf à
+    côté d'un `0-PERSONNELS/` encore rempli (bascule `renommage-dossiers`). S'il
+    n'existe rien, on rend le nom canonique : l'installeur pose la structure neuve.
+    """
+    for nom in (canonique, "0-" + canonique, "-" + canonique):
+        if (coffre / nom).is_dir():
+            return nom
+    return canonique
+
 
 def ecrire_memoire_du_coffre(coffre: Path, produit: Path | None = None) -> list[str]:
-    """Prépare la mémoire d'un coffre parent : `0-PERSONNELS/` et `0-MEMOIRES/`.
+    """Prépare la mémoire d'un coffre parent : `PERSONNELS/` et `MEMOIRES/`.
 
     Un coffre tiers n'a pas forcément la structure de mémoire du §6 : l'installeur
-    la pose — le profil en gabarit, le README qui dit ce que `0-MEMOIRES/` garde,
-    `0-MEMOIRES/préférences/`, où la première préférence viendra se ranger, et
-    `0-MEMOIRES/courrier/`, l'archive des messages traités. La boîte du courrier,
+    la pose — le profil en gabarit, le README qui dit ce que `MEMOIRES/` garde,
+    `MEMOIRES/préférences/`, où la première préférence viendra se ranger, et
+    `MEMOIRES/courrier/`, l'archive des messages traités. La boîte du courrier,
     elle, vit dans `_MAINTENANCE/courrier/` (annexe `contrat-courrier.md`) et se
     pose à part, par `poser_la_boite_du_courrier` : ce dossier-là est un marqueur
     de coffre, il attend que le coffre existe.
@@ -215,23 +230,25 @@ def ecrire_memoire_du_coffre(coffre: Path, produit: Path | None = None) -> list[
 
     **Jamais de profil vide devant un ancien profil rempli.** Tant que la
     migration n'a pas déplacé le profil d'avant (`mémoire/profil-utilisateur.md`
-    dans le dépôt produit, ou `-PERSONNELS/…` dans le coffre), poser un gabarit
-    vide à côté le masquerait : le texte rendu n'est plus lu nulle part. On
-    préfère refuser et le dire. La liste rendue porte les refus, que l'appelant
-    affiche.
+    dans le dépôt produit, ou `PERSONNELS/…`, `0-PERSONNELS/…`, `-PERSONNELS/…`
+    dans le coffre), poser un gabarit vide à côté le masquerait : le texte rendu
+    n'est plus lu nulle part. On préfère refuser et le dire. La liste rendue
+    porte les refus, que l'appelant affiche.
     """
     refus = []
     ancien = ancien_profil_rempli(coffre, produit)
-    for relatif, gabarit in (("0-PERSONNELS/profil-utilisateur.md",
+    personnels = _tete_de_memoire(coffre, "PERSONNELS")
+    memoires = _tete_de_memoire(coffre, "MEMOIRES")
+    for relatif, gabarit in (("%s/profil-utilisateur.md" % personnels,
                               GABARIT_PROFIL_UTILISATEUR),
-                             ("0-MEMOIRES/README.md", GABARIT_MEMOIRES)):
+                             ("%s/README.md" % memoires, GABARIT_MEMOIRES)):
         chemin = coffre / relatif
         if chemin.is_file() or sous_un_lien(coffre, chemin) is not None:
             continue
         if relatif.endswith("profil-utilisateur.md") and ancien is not None:
             refus.append(
                 "profil non créé : un profil rempli existe déjà en %s. La migration "
-                "le déplacera vers 0-PERSONNELS/profil-utilisateur.md ; poser un "
+                "le déplacera vers PERSONNELS/profil-utilisateur.md ; poser un "
                 "gabarit vide ici le masquerait." % designation(ancien, coffre))
             continue
         try:
@@ -244,8 +261,8 @@ def ecrire_memoire_du_coffre(coffre: Path, produit: Path | None = None) -> list[
 
     # Les dossiers vides que le contrat donne pour posés : `préférences/` tant
     # que rien n'a été préféré, et `courrier/`, qui reçoit les messages traités.
-    refus.extend(_poser_dossier_vide(coffre, coffre / "0-MEMOIRES" / "préférences"))
-    refus.extend(_poser_dossier_vide(coffre, coffre / "0-MEMOIRES" / "courrier"))
+    refus.extend(_poser_dossier_vide(coffre, coffre / memoires / "préférences"))
+    refus.extend(_poser_dossier_vide(coffre, coffre / memoires / "courrier"))
     return refus
 
 
@@ -529,16 +546,66 @@ GESTIONNAIRES = (("pacman", "pacman"), ("apt", "apt"), ("dnf", "dnf"),
 
 #: Ce qui trahit un coffre — un coffre de travail, ou la cible d'une publication.
 #: Source **unique** : `publier.py` et `verifier_coffre.py` l'importent, si bien
-#: qu'un marqueur oublié ici ne l'est plus nulle part. Les deux noms du même
-#: dossier y sont — `0-…` depuis la bascule (§7.1), `-…` pour les coffres qui ne
-#: l'ont pas finie ; ces derniers disparaissent à la fin de la migration du
-#: chantier `souverainete-des-donnees`. `.obsidian` et `_MAINTENANCE` sont
-#: l'entourage du coffre, `Mon coffre` en est le nom d'écriture (§7.1).
+#: qu'un marqueur oublié ici ne l'est plus nulle part. Chaque zone y figure sous
+#: ses générations successives — `…` (canonique), `0-…` (depuis la bascule, §7.1)
+#: et `-…` (pour les coffres qui ne l'ont pas finie) ; `MEMOIRES` n'a pas de forme
+#: à tiret : avant la bascule, la mémoire vivait dans `mémoire/` du dépôt. Les
+#: anciens noms disparaissent à la fin du chantier `renommage-dossiers`.
+#: `.obsidian` et `_MAINTENANCE` sont l'entourage du coffre, `Mon coffre` en est
+#: le nom d'écriture (§7.1).
 MARQUEURS_COFFRE = (".obsidian", "_MAINTENANCE", "Mon coffre",
+                    "SAVOIRS", "EN-VRAC", "DOCUMENTS", "PROJETS",
+                    "MEMOIRES", "PERSONNELS",
                     "0-SAVOIRS", "0-EN-VRAC", "0-DOCUMENTS", "0-PROJETS",
                     "0-MEMOIRES", "0-PERSONNELS",
                     "-SAVOIRS", "-EN-VRAC", "-DOCUMENTS", "-PROJETS",
                     "-PERSONNELS")
+
+#: Les marqueurs assez forts pour qu'un **seul** d'entre eux trahisse un coffre.
+MARQUEURS_FORTS = (".obsidian", "_MAINTENANCE", "Mon coffre")
+
+#: Les noms de zone **canoniques** — trop ordinaires pour qu'un seul suffise.
+NOMS_DE_ZONE = frozenset(("SAVOIRS", "EN-VRAC", "DOCUMENTS", "PROJETS",
+                          "MEMOIRES", "PERSONNELS"))
+
+def porte_les_marques_de_coffre(chemin: Path) -> bool:
+    """Vrai si `chemin` est assez marqué pour être un coffre (§7.1).
+
+    Un marqueur fort (`.obsidian/`, `_MAINTENANCE/`, `Mon coffre/`) ou un ancien
+    nom (`0-…`, `-…`) suffit : il est propre à OBSIA, un dossier ordinaire n'en
+    porte pas. Les noms canoniques (`PROJETS/`, `SAVOIRS/`…) sont trop banals
+    pour qu'un seul prouve un coffre — il en faut alors **deux** zones distinctes.
+    """
+    if not chemin.is_dir():
+        return False
+    try:
+        noms = set(os.listdir(chemin))
+    except OSError:
+        return False
+    marques = noms & set(MARQUEURS_COFFRE)
+    if not marques:
+        return False
+    if marques & set(MARQUEURS_FORTS):
+        return True
+    if any(m.startswith(("0-", "-")) for m in marques):
+        return True
+    return len(marques & NOMS_DE_ZONE) >= 2
+
+
+def porte_du_contenu(dossier: Path) -> bool:
+    """Vrai si `dossier` porte autre chose que des fichiers système.
+
+    Un dossier « vide » peut garder un `.DS_Store` (macOS), un `Thumbs.db` ou
+    un `desktop.ini` (Windows) posé par l'explorateur : le compter vivant
+    masquerait la génération suivante (`MEMOIRES/` vide au profit de
+    `0-MEMOIRES/` vivant, par exemple). On ignore les entrées invisibles
+    (`.*`) et ces deux-là.
+    """
+    for entree in dossier.iterdir():
+        if entree.name.startswith(".") or entree.name in ("Thumbs.db", "desktop.ini"):
+            continue
+        return True
+    return False
 
 
 def detecter_systeme(racine: Path = RACINE_DEFAUT) -> dict:
@@ -556,7 +623,7 @@ def detecter_systeme(racine: Path = RACINE_DEFAUT) -> dict:
     }
 
     parent = racine.parent
-    if any((parent / m).exists() for m in MARQUEURS_COFFRE):
+    if porte_les_marques_de_coffre(parent):
         systeme["coffre_parent"] = parent.name
 
     return systeme

@@ -18,7 +18,9 @@ Une tranche, une branche, une pull request. Rien d'autre entre les deux.
 
 > **Adaptation.** Le journal de tranche et la revue en deux verdicts sont repris
 > de `obra/superpowers` (MIT), `skills/subagent-driven-development` ; la table
-> des preuves, de `skills/verification-before-completion`.
+> des preuves, de `skills/verification-before-completion`. La contre-relecture
+> du correctif reprend une idée de la documentation de Claude Ship
+> (code.claude.com/docs/en/claude-ship : un correctif relance une revue).
 
 ## 1. Relire, ne pas se souvenir
 
@@ -97,6 +99,7 @@ plupart des retours en arrière.
 | --- | --- | --- |
 | « les critères passent » | la commande de vérification, et sa sortie entière | un vert d'il y a une heure, un test vert sur une autre branche |
 | « c'est corrigé » | la reproduction qui échouait, rejouée | la confiance dans le diff |
+| « c'est protégé » (garde, masque, refus, test d'absence) | le test, ou à défaut la reproduction, **rouge** une fois le correctif retiré — la mutation | un vert qui passerait aussi sans le correctif |
 | « tout est vert » | le garde `plancher-qualite` en 0, **après** la dernière retouche | la sortie d'avant la dernière retouche |
 | « je n'ai touché qu'à ça » | le diff complet, relu | la phrase elle-même |
 
@@ -107,6 +110,10 @@ trouve le reste, pas la résumer.
 Pour une interface : `test-navigateur`. Il ouvre la page, lit le DOM rendu et
 la console, et produit la capture. Une interface décrite n'est pas une
 interface vue.
+
+Le `codeur` — l'agent qui n'exécute que la construction — s'arrête ici : il
+rend le diff et le journal des pas 1 à 5 au bâtisseur, qui mène la revue
+(étape 6) et la livraison (étape 7).
 
 ## 6. Faire relire la tranche, avant de la livrer
 
@@ -122,6 +129,13 @@ Celui qui a construit ne s'audite pas : sur une tranche fine, le plancher est un
 Quand le module `revue` est installé, `revue-de-code` le fait dans une
 conversation neuve — elle ne connaît pas l'intention, donc elle juge ce qui est
 écrit.
+
+**Un correctif se relit aussi.** Les constats traités, le diff du correctif
+repart chez le même relecteur, en session neuve, ses constats en main : il
+confirme chaque constat fermé, vérifie la preuve de chaque constat écarté, et
+cherche ce que la correction a cassé. Corriger un constat de sécurité en ouvre
+souvent un voisin. Cette contre-relecture clôt le tour qu'elle relit : elle ne
+compte pas comme un tour de plus.
 
 **Deux tours de correction, puis on remonte.** Un troisième tour qui trouve
 encore quelque chose de sérieux ne dit pas que le code est mauvais : il dit que

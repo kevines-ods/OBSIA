@@ -35,13 +35,13 @@ AUTEUR = "assistant"
 def _coffre(tmp):
     """Un coffre témoin : trois zones du contrat, plus une qu'on ne donnera pas."""
     coffre = Path(tmp)
-    for zone in ("0-EN-VRAC", "0-SAVOIRS", "_MAINTENANCE", "0-DOCUMENTS"):
+    for zone in ("EN-VRAC", "SAVOIRS", "_MAINTENANCE", "DOCUMENTS"):
         (coffre / zone).mkdir()
-    (coffre / "0-SAVOIRS" / "docker.md").write_text("note", encoding="utf-8")
-    (coffre / "0-SAVOIRS" / "réseau.md").write_text("note", encoding="utf-8")
-    (coffre / "0-SAVOIRS" / "sommaire.md").write_text("index", encoding="utf-8")
-    (coffre / "0-DOCUMENTS" / "prive.md").write_text("note", encoding="utf-8")
-    (coffre / "0-EN-VRAC" / "brouillon.md").write_text("note", encoding="utf-8")
+    (coffre / "SAVOIRS" / "docker.md").write_text("note", encoding="utf-8")
+    (coffre / "SAVOIRS" / "réseau.md").write_text("note", encoding="utf-8")
+    (coffre / "SAVOIRS" / "sommaire.md").write_text("index", encoding="utf-8")
+    (coffre / "DOCUMENTS" / "prive.md").write_text("note", encoding="utf-8")
+    (coffre / "EN-VRAC" / "brouillon.md").write_text("note", encoding="utf-8")
     return coffre
 
 
@@ -49,10 +49,10 @@ class TestCarteLegale(unittest.TestCase):
     def test_ne_montre_que_les_zones_autorisees(self):
         with tempfile.TemporaryDirectory() as tmp:
             coffre = _coffre(tmp)
-            carte = CARTE.carte_legale(coffre, ("0-SAVOIRS", "0-EN-VRAC"),
+            carte = CARTE.carte_legale(coffre, ("SAVOIRS", "EN-VRAC"),
                                        auteur=AUTEUR)
-            self.assertEqual(set(carte), {"0-SAVOIRS", "0-EN-VRAC"})
-            self.assertNotIn("0-DOCUMENTS", carte)
+            self.assertEqual(set(carte), {"SAVOIRS", "EN-VRAC"})
+            self.assertNotIn("DOCUMENTS", carte)
 
     def test_une_zone_hors_matrice_est_ecartee(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -68,7 +68,7 @@ class TestCarteLegale(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             coffre = _coffre(tmp)
             self.assertEqual(
-                CARTE.carte_legale(coffre, ("0-SAVOIRS", "0-EN-VRAC")), {})
+                CARTE.carte_legale(coffre, ("SAVOIRS", "EN-VRAC")), {})
 
     def test_la_maintenance_est_une_destination(self):
         # Previews, actions, registre `notes_remplies.md` : le §7.3 ouvre
@@ -81,13 +81,13 @@ class TestCarteLegale(unittest.TestCase):
     def test_la_carte_n_ouvre_a_l_auteur_que_les_zones_du_contrat(self):
         with tempfile.TemporaryDirectory() as tmp:
             coffre = _coffre(tmp)
-            carte = CARTE.carte_legale(coffre, ("0-SAVOIRS", "zone-témoin"),
+            carte = CARTE.carte_legale(coffre, ("SAVOIRS", "zone-témoin"),
                                        auteur=AUTEUR)
-            self.assertEqual(set(carte), {"0-SAVOIRS"})
-            self.assertEqual(carte["0-SAVOIRS"], ("docker.md", "réseau.md"))
+            self.assertEqual(set(carte), {"SAVOIRS"})
+            self.assertEqual(carte["SAVOIRS"], ("docker.md", "réseau.md"))
 
     def test_la_carte_juge_l_auteur_de_la_zone(self):
-        # `0-MEMOIRES/<agent>/expériences/` n'appartient qu'à l'agent nommé.
+        # `MEMOIRES/<agent>/expériences/` n'appartient qu'à l'agent nommé.
         with tempfile.TemporaryDirectory() as tmp:
             coffre = _coffre(tmp)
             zone = "%s/%s/%s" % (CONVENTION.MEMOIRES, "batisseur",
@@ -101,16 +101,16 @@ class TestCarteLegale(unittest.TestCase):
     def test_le_contenu_existant_est_liste_par_zone(self):
         with tempfile.TemporaryDirectory() as tmp:
             coffre = _coffre(tmp)
-            carte = CARTE.carte_legale(coffre, ("0-SAVOIRS", "0-EN-VRAC"),
+            carte = CARTE.carte_legale(coffre, ("SAVOIRS", "EN-VRAC"),
                                        auteur=AUTEUR)
-            self.assertEqual(carte["0-SAVOIRS"], ("docker.md", "réseau.md"))
-            self.assertEqual(carte["0-EN-VRAC"], ("brouillon.md",))
+            self.assertEqual(carte["SAVOIRS"], ("docker.md", "réseau.md"))
+            self.assertEqual(carte["EN-VRAC"], ("brouillon.md",))
 
     def test_un_fichier_de_dossier_n_est_pas_une_note(self):
         with tempfile.TemporaryDirectory() as tmp:
             coffre = _coffre(tmp)
-            carte = CARTE.carte_legale(coffre, ("0-SAVOIRS",), auteur=AUTEUR)
-            self.assertNotIn("sommaire.md", carte["0-SAVOIRS"])
+            carte = CARTE.carte_legale(coffre, ("SAVOIRS",), auteur=AUTEUR)
+            self.assertNotIn("sommaire.md", carte["SAVOIRS"])
 
     def test_une_note_en_sous_dossier_garde_son_chemin_relatif(self):
         # Un chemin **relatif à la zone**, pas un simple nom : le refus « nom
@@ -118,33 +118,33 @@ class TestCarteLegale(unittest.TestCase):
         # un homonyme rangé plus bas.
         with tempfile.TemporaryDirectory() as tmp:
             coffre = _coffre(tmp)
-            (coffre / "0-SAVOIRS" / "sous").mkdir()
-            (coffre / "0-SAVOIRS" / "sous" / "docker.md").write_text(
+            (coffre / "SAVOIRS" / "sous").mkdir()
+            (coffre / "SAVOIRS" / "sous" / "docker.md").write_text(
                 "note", encoding="utf-8")
-            carte = CARTE.carte_legale(coffre, ("0-SAVOIRS",), auteur=AUTEUR)
-            self.assertEqual(carte["0-SAVOIRS"],
+            carte = CARTE.carte_legale(coffre, ("SAVOIRS",), auteur=AUTEUR)
+            self.assertEqual(carte["SAVOIRS"],
                              ("docker.md", "réseau.md", "sous/docker.md"))
 
     def test_une_zone_absente_est_vide_pas_absente(self):
         with tempfile.TemporaryDirectory() as tmp:
             coffre = _coffre(tmp)
-            carte = CARTE.carte_legale(coffre, ("0-SAVOIRS/sous",), auteur=AUTEUR)
-            self.assertEqual(carte["0-SAVOIRS/sous"], ())
+            carte = CARTE.carte_legale(coffre, ("SAVOIRS/sous",), auteur=AUTEUR)
+            self.assertEqual(carte["SAVOIRS/sous"], ())
 
     def test_une_zone_sous_un_depot_imbrique_est_ecartee(self):
         with tempfile.TemporaryDirectory() as tmp:
             coffre = _coffre(tmp)
-            (coffre / "0-PROJETS" / "p" / "code").mkdir(parents=True)
+            (coffre / "PROJETS" / "p" / "code").mkdir(parents=True)
             carte = CARTE.carte_legale(
-                coffre, ("0-PROJETS/p/code", "0-SAVOIRS"), auteur=AUTEUR)
-            self.assertNotIn("0-PROJETS/p/code", carte)
-            self.assertIn("0-SAVOIRS", carte)
+                coffre, ("PROJETS/p/code", "SAVOIRS"), auteur=AUTEUR)
+            self.assertNotIn("PROJETS/p/code", carte)
+            self.assertIn("SAVOIRS", carte)
 
     def test_une_zone_sous_un_dossier_cache_est_ecartee(self):
         with tempfile.TemporaryDirectory() as tmp:
             coffre = _coffre(tmp)
             (coffre / ".journal").mkdir()
-            carte = CARTE.carte_legale(coffre, (".journal", "0-SAVOIRS"),
+            carte = CARTE.carte_legale(coffre, (".journal", "SAVOIRS"),
                                        auteur=AUTEUR)
             self.assertNotIn(".journal", carte)
 
@@ -155,7 +155,7 @@ class TestCarteLegale(unittest.TestCase):
             coffre = _coffre(tmp)
             self.assertFalse(CARTE.zone_legale(coffre, "/etc", auteur=AUTEUR))
             self.assertFalse(
-                CARTE.zone_legale(coffre, str(coffre / "0-SAVOIRS"),
+                CARTE.zone_legale(coffre, str(coffre / "SAVOIRS"),
                                   auteur=AUTEUR))
             self.assertEqual(CARTE.contenu_existant(coffre, "/etc"), ())
 
@@ -166,9 +166,9 @@ class TestCarteLegale(unittest.TestCase):
             coffre = _coffre(tmp)
             gele = "%s/%s/%s" % (CONVENTION.MEMOIRES, "obsia", "chantier-clos")
             (coffre / gele).mkdir(parents=True)
-            carte = CARTE.carte_legale(coffre, (gele, "0-SAVOIRS"), auteur=AUTEUR)
+            carte = CARTE.carte_legale(coffre, (gele, "SAVOIRS"), auteur=AUTEUR)
             self.assertNotIn(gele, carte)
-            self.assertIn("0-SAVOIRS", carte)
+            self.assertIn("SAVOIRS", carte)
 
     def test_les_experiences_d_un_agent_non_declare_sont_ecartees(self):
         # Le §6 seul le dit : `expériences/` n'est vivant que si le dossier porte
@@ -183,7 +183,7 @@ class TestCarteLegale(unittest.TestCase):
                 zone, CARTE.carte_legale(coffre, (zone,), auteur=AUTEUR))
 
     def test_la_memoire_vivante_reste_une_destination(self):
-        # `0-MEMOIRES/préférences/` est la mémoire vivante : elle s'écrit (§6).
+        # `MEMOIRES/préférences/` est la mémoire vivante : elle s'écrit (§6).
         with tempfile.TemporaryDirectory() as tmp:
             coffre = _coffre(tmp)
             vivante = "%s/%s" % (CONVENTION.MEMOIRES, CONVENTION.PREFERENCES)
@@ -191,7 +191,7 @@ class TestCarteLegale(unittest.TestCase):
             self.assertTrue(CARTE.zone_legale(coffre, vivante, auteur=AUTEUR))
 
     def test_la_memoire_d_un_agent_declare_reste_une_destination(self):
-        # `0-MEMOIRES/<agent>/expériences/` est vivant **parce que** `<agent>` est
+        # `MEMOIRES/<agent>/expériences/` est vivant **parce que** `<agent>` est
         # un agent : c'est la même liste des deux formes qui le dit (§6).
         with tempfile.TemporaryDirectory() as tmp:
             coffre = _coffre(tmp)
@@ -205,7 +205,7 @@ class TestCarteLegale(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             coffre = _coffre(tmp)
             avant = sorted(str(p) for p in coffre.rglob("*"))
-            CARTE.carte_legale(coffre, ("0-SAVOIRS", "0-EN-VRAC"), auteur=AUTEUR)
+            CARTE.carte_legale(coffre, ("SAVOIRS", "EN-VRAC"), auteur=AUTEUR)
             self.assertEqual(sorted(str(p) for p in coffre.rglob("*")), avant)
 
 

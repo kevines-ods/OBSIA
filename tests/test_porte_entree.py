@@ -8,7 +8,7 @@ exerçant chaque refus, et en montrant qu'un coffre témoin est identique avant 
 après un jugement refusé (pas un octet, pas une date).
 
 Le §7.3, lui, est une règle du **contrat** : les zones portent donc les noms du
-contrat (`0-SAVOIRS`, `_MAINTENANCE/`…), et la matrice qui les ouvre vit dans le
+contrat (`SAVOIRS`, `_MAINTENANCE/`…), et la matrice qui les ouvre vit dans le
 moteur partagé — la porte la lit, elle ne la réécrit pas (`docs/PLAN.md`).
 
 Deux déclarations sont **obligatoires** : `auteur` et `coffre`. Sans elles, la
@@ -119,7 +119,7 @@ COFFRE_TEMOIN = tempfile.TemporaryDirectory(prefix="porte-entree-")
 #: L'auteur des tests : un agent du contrat, assez nommé pour juger le §7.3.
 AUTEUR = "administrateur"
 
-#: Les agents vivants du témoin : `0-MEMOIRES/<agent>/expériences/` leur reste
+#: Les agents vivants du témoin : `MEMOIRES/<agent>/expériences/` leur reste
 #: ouvert, quand un dossier inconnu est pris pour un chantier clos.
 AGENTS = frozenset(("administrateur", "assistant", "batisseur", "visionnaire"))
 
@@ -128,7 +128,7 @@ AGENTS = frozenset(("administrateur", "assistant", "batisseur", "visionnaire"))
 COFFRE_PAR_DEFAUT = object()
 
 
-def contexte(zones=("0-EN-VRAC", "0-SAVOIRS"), presents=None,
+def contexte(zones=("EN-VRAC", "SAVOIRS"), presents=None,
              vocabulaire=("docker", "sauvegarde"), auteur=AUTEUR,
              coffre=COFFRE_PAR_DEFAUT, agents=AGENTS,
              nature=NATURE_DEPOSER, notes_du_coffre=()):
@@ -190,42 +190,42 @@ class TestNomDejaCalcule(unittest.TestCase):
                            contexte(zones=zones or (zone,), nature=nature))
 
     def test_un_nom_calculé_est_pris_tel_quel(self):
-        v = self._carnet("0-PROJETS/Homelab/carnets", "Bilan",
+        v = self._carnet("PROJETS/Homelab/carnets", "Bilan",
                          "2026-10-09-Homelab-bilan.md")
         self.assertIsNone(v.refus)
-        self.assertEqual("0-PROJETS/Homelab/carnets/2026-10-09-Homelab-bilan.md",
+        self.assertEqual("PROJETS/Homelab/carnets/2026-10-09-Homelab-bilan.md",
                          v.destination)
 
     def test_la_casse_du_dossier_vient_de_la_zone(self):
         # Le dossier garde l'orthographe réelle : `Homelab`, jamais `homelab`.
-        v = self._carnet("0-PROJETS/Homelab/carnets", "Bilan",
+        v = self._carnet("PROJETS/Homelab/carnets", "Bilan",
                          "2026-10-09-homelab-bilan.md")
         self.assertIsNotNone(v.refus)
         self.assertEqual(v.refus.controle, "aucun chemin ne vient du modèle")
 
     def test_un_nom_forgé_différent_du_dérivé_est_refusé(self):
         # Le sujet dit « Bilan », le nom prétend « X — vision » : refusé.
-        v = self._carnet("0-PROJETS/obsia/carnets", "Bilan",
+        v = self._carnet("PROJETS/obsia/carnets", "Bilan",
                          "2026-10-09-obsia-X — vision.md")
         self.assertIsNotNone(v.refus)
         self.assertEqual(v.refus.controle, "aucun chemin ne vient du modèle")
 
     def test_un_nom_sans_md_est_refusé(self):
         # `abc/x` : sans `.md`, l'ancienne coupe écrivait un sous-dossier.
-        v = self._carnet("0-PROJETS/obsia/carnets", "Bilan", "abc/x")
+        v = self._carnet("PROJETS/obsia/carnets", "Bilan", "abc/x")
         self.assertIsNotNone(v.refus)
         self.assertEqual(v.refus.controle, "aucun chemin ne vient du modèle")
         self.assertIn("`.md`", v.refus.constat, v.refus.constat)
 
     def test_un_nom_qui_porte_un_chemin_est_refusé(self):
-        v = self._carnet("0-PROJETS/obsia/carnets", "Bilan", "abc/x.md")
+        v = self._carnet("PROJETS/obsia/carnets", "Bilan", "abc/x.md")
         self.assertIsNotNone(v.refus)
         self.assertEqual(v.refus.controle, "aucun chemin ne vient du modèle")
         self.assertIn("nom de fichier", v.refus.constat, v.refus.constat)
 
     def test_un_nom_hors_d_un_carnet_est_refusé(self):
         # Hors d'un `carnets/` ou de `_MAINTENANCE/`, le nom n'est pas libre.
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "Bilan", "Corps.\n",
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "Bilan", "Corps.\n",
                                        "2026-10-09-x-bilan.md"),
                         contexte())
         self.assertIsNotNone(v.refus)
@@ -235,7 +235,7 @@ class TestNomDejaCalcule(unittest.TestCase):
         # Le plafond se mesure sur le nom **réel**, pas sur une forme repliée :
         # `ż` (2 octets) se replie en `-` (1 octet), et le nom dépasserait sinon.
         dossier = "\u017c" * 120
-        zone = "0-PROJETS/%s/carnets" % dossier
+        zone = "PROJETS/%s/carnets" % dossier
         nom = PORTE.CONVENTION.nom_de_carnet("2026-10-09", dossier, "Bilan")
         v = self._carnet(zone, "Bilan", nom)
         self.assertIsNotNone(v.refus)
@@ -244,12 +244,12 @@ class TestNomDejaCalcule(unittest.TestCase):
     def test_un_aperçu_dérive_de_son_carnet(self):
         carnet = "2026-10-09-mcp-outils-du-coffre-ouverture.md"
         copie = PORTE.CONVENTION.nom_de_l_apercu("2026-10-09", carnet,
-                                                 "0-PROJETS/obsia/carnets")
+                                                 "PROJETS/obsia/carnets")
         self.assertEqual("2026-10-09-apercu-2026-10-09-mcp-outils-du-coffre-ouverture.md",
                          copie)
         v = PORTE.juger(
             PORTE.Candidat(PORTE.CONVENTION.MAINTENANCE, carnet, "Aperçu.\n",
-                           copie, dossier="0-PROJETS/obsia/carnets"),
+                           copie, dossier="PROJETS/obsia/carnets"),
             contexte(zones=(PORTE.CONVENTION.MAINTENANCE,),
                      nature=NATURE_CREER))
         self.assertIsNone(v.refus)
@@ -269,7 +269,7 @@ class TestNomDejaCalcule(unittest.TestCase):
         # Dix caractères de bruit au lieu d'une date : le nom se recalculerait à
         # l'identique, et le coffre ne reconnaîtrait plus un carnet (il exige
         # `AAAA-MM-JJ-`). La forme se vérifie donc **avant** de recalculer.
-        v = self._carnet("0-PROJETS/obsia/carnets", "Bilan",
+        v = self._carnet("PROJETS/obsia/carnets", "Bilan",
                          "!@#$%^&*()-obsia-bilan.md")
         self.assertIsNotNone(v.refus)
         self.assertEqual(v.refus.controle, "aucun chemin ne vient du modèle")
@@ -282,11 +282,11 @@ class TestNomDejaCalcule(unittest.TestCase):
         # de tête de l'aperçu est celle de l'**acte**.
         carnet = "2025-01-01-obsia-bilan.md"
         apercu = PORTE.CONVENTION.nom_de_l_apercu("2026-10-09", carnet,
-                                                  "0-PROJETS/obsia/carnets")
+                                                  "PROJETS/obsia/carnets")
         self.assertEqual("2026-10-09-apercu-2025-01-01-obsia-bilan.md", apercu)
         v = PORTE.juger(
             PORTE.Candidat(PORTE.CONVENTION.MAINTENANCE, carnet, "Aperçu.\n", apercu,
-                           dossier="0-PROJETS/obsia/carnets"),
+                           dossier="PROJETS/obsia/carnets"),
             contexte(zones=(PORTE.CONVENTION.MAINTENANCE,), nature=NATURE_CREER))
         self.assertIsNone(v.refus, v.refus)
         self.assertEqual("_MAINTENANCE/" + apercu, v.destination)
@@ -296,8 +296,8 @@ class TestNomDejaCalcule(unittest.TestCase):
         # qui s'attribue le dossier d'un autre est forgé.
         v = PORTE.juger(
             PORTE.Candidat(PORTE.CONVENTION.MAINTENANCE, "note.md", "Aperçu.\n",
-                           "2026-10-09-apercu-0-documents-note.md",
-                           dossier="0-SAVOIRS"),
+                           "2026-10-09-apercu-documents-note.md",
+                           dossier="SAVOIRS"),
             contexte(zones=(PORTE.CONVENTION.MAINTENANCE,), nature=NATURE_CREER))
         self.assertIsNotNone(v.refus)
         self.assertEqual(v.refus.controle, "aucun chemin ne vient du modèle")
@@ -350,22 +350,22 @@ class TestNomDejaCalcule(unittest.TestCase):
         self.assertIn("unique", seconde.refus.controle)
 
     def test_sans_nom_calculé_le_sujet_donne_le_nom(self):
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "Ma note sur Docker",
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "Ma note sur Docker",
                                        "Corps.\n"),
                         contexte())
         self.assertIsNone(v.refus)
-        self.assertEqual("0-SAVOIRS/ma-note-sur-docker.md", v.destination)
+        self.assertEqual("SAVOIRS/ma-note-sur-docker.md", v.destination)
 
 
 class TestAucunCheminDuModele(unittest.TestCase):
     """Le geste interdit : glisser un chemin dans le sujet."""
 
     def _refus(self, sujet):
-        return PORTE.juger(PORTE.Candidat("0-SAVOIRS", sujet, note()),
+        return PORTE.juger(PORTE.Candidat("SAVOIRS", sujet, note()),
                            contexte()).refus
 
     def test_un_fragment_de_chemin_est_refuse(self):
-        r = self._refus("0-SAVOIRS/docker")
+        r = self._refus("SAVOIRS/docker")
         self.assertIsNotNone(r)
         self.assertEqual(r.controle, "aucun chemin ne vient du modèle")
         self.assertIn("§6", r.regle)
@@ -387,7 +387,7 @@ class TestAucunCheminDuModele(unittest.TestCase):
                          "aucun chemin ne vient du modèle")
 
     def test_un_titre_avec_des_points_reste_un_titre(self):
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "Points de suspension…",
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "Points de suspension…",
                                        note()), contexte())
         self.assertTrue(v.accepte)
 
@@ -407,15 +407,15 @@ class TestZoneAutorisee(unittest.TestCase):
         self.assertIn("§7.3", v.refus.regle)
 
     def test_une_zone_autorisee_passe(self):
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", note()),
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", note()),
                         contexte())
         self.assertTrue(v.accepte)
-        self.assertEqual(v.destination, "0-SAVOIRS/docker.md")
+        self.assertEqual(v.destination, "SAVOIRS/docker.md")
 
     def test_la_zone_du_modele_n_est_pas_un_chemin(self):
         # Une zone autorisée ne descend jamais : le modèle choisit un nom de
         # zone, pas une arborescence.
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS/sous", "docker", note()),
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS/sous", "docker", note()),
                         contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "zone autorisée")
@@ -453,14 +453,14 @@ class TestMatriceDuContratALaPorte(unittest.TestCase):
         self.assertEqual(v.refus.controle, "zone du contrat")
 
     def test_une_vision_est_refusee_a_un_autre_agent(self):
-        v = self.juger("0-PROJETS/mon-projet", "mon-projet — vision", "batisseur",
+        v = self.juger("PROJETS/mon-projet", "mon-projet — vision", "batisseur",
                        nature=NATURE_CREER)
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "zone du contrat")
         self.assertIn("visionnaire", v.refus.constat)
 
     def test_une_vision_est_acceptee_au_visionnaire(self):
-        v = self.juger("0-PROJETS/mon-projet", "mon-projet — vision",
+        v = self.juger("PROJETS/mon-projet", "mon-projet — vision",
                        "visionnaire", nature=NATURE_CREER)
         self.assertTrue(v.accepte, v.refus)
 
@@ -468,25 +468,25 @@ class TestMatriceDuContratALaPorte(unittest.TestCase):
         # Deux règles rencontrent cette note : le §7.3 (visionnaire seul) et
         # l'unicité. Le dossier s'écrit `Homelab`, la note `Homelab — vision.md` ;
         # le sujet `Homelab — vision` dérive `homelab-vision.md` — la même note.
-        refuse = self.juger("0-PROJETS/Homelab", "Homelab — vision", "batisseur",
+        refuse = self.juger("PROJETS/Homelab", "Homelab — vision", "batisseur",
                             nature=NATURE_CREER)
-        accepte = self.juger("0-PROJETS/Homelab", "Homelab — vision",
+        accepte = self.juger("PROJETS/Homelab", "Homelab — vision",
                              "visionnaire", nature=NATURE_CREER)
         self.assertFalse(refuse.accepte)
         self.assertIn("visionnaire", refuse.refus.constat)
         self.assertTrue(accepte.accepte, accepte.refus)
         # Moitié règle tenue. Moitié unicité : la vision déjà posée, écrite
         # `Homelab — vision.md`, bloque le même sujet — même au visionnaire.
-        doublon = self.juger("0-PROJETS/Homelab", "Homelab — vision", "visionnaire",
+        doublon = self.juger("PROJETS/Homelab", "Homelab — vision", "visionnaire",
                              nature=NATURE_CREER,
-                             presents={"0-PROJETS/Homelab": ("Homelab — vision.md",)})
+                             presents={"PROJETS/Homelab": ("Homelab — vision.md",)})
         self.assertFalse(doublon.accepte, doublon.refus)
         self.assertEqual(doublon.refus.controle, "nom unique")
 
     def test_une_vision_tient_sur_un_nom_a_accent(self):
         # `Café` et `cafe` désignent le même projet : l'accent n'ouvre pas la
         # vision à un autre auteur.
-        v = self.juger("0-PROJETS/Café", "Café — vision", "batisseur",
+        v = self.juger("PROJETS/Café", "Café — vision", "batisseur",
                        nature=NATURE_CREER)
         self.assertFalse(v.accepte)
         self.assertIn("visionnaire", v.refus.constat)
@@ -494,54 +494,54 @@ class TestMatriceDuContratALaPorte(unittest.TestCase):
     def test_une_tache_planifiee_du_coffre_est_acceptee_a_tout_agent(self):
         # §12 : le registre privé des tâches liées au parc de machines, pas
         # un projet — à plat, ouvert à tout agent qui écrit.
-        v = self.juger("0-PROJETS/tâches-planifiées", "tache-exemple",
+        v = self.juger("PROJETS/tâches-planifiées", "tache-exemple",
                        "assistant", nature=NATURE_CREER)
         self.assertTrue(v.accepte, v.refus)
 
     def test_les_experiences_d_un_agent_sont_refusees_a_un_autre(self):
-        v = self.juger("0-MEMOIRES/batisseur/expériences", "lecon-docker",
+        v = self.juger("MEMOIRES/batisseur/expériences", "lecon-docker",
                        "assistant", nature=NATURE_CREER)
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "zone du contrat")
 
     def test_les_experiences_sont_acceptees_a_l_agent_nomme(self):
-        v = self.juger("0-MEMOIRES/batisseur/expériences", "lecon-docker",
+        v = self.juger("MEMOIRES/batisseur/expériences", "lecon-docker",
                        "batisseur", nature=NATURE_CREER)
         self.assertTrue(v.accepte, v.refus)
 
     def test_creer_une_note_neuve_dans_les_savoirs_est_refuse(self):
-        # `0-SAVOIRS/` ne s'ouvre qu'au complément et au dépôt : on n'y crée pas
+        # `SAVOIRS/` ne s'ouvre qu'au complément et au dépôt : on n'y crée pas
         # une note neuve (§7.3).
-        v = self.juger("0-SAVOIRS", "docker", "assistant",
+        v = self.juger("SAVOIRS", "docker", "assistant",
                        nature=NATURE_CREER)
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "zone du contrat")
         self.assertIn("créer", v.refus.constat)
 
     def test_deposer_une_note_classee_dans_les_savoirs_est_accepte(self):
-        # Le classement d'une note venue d'`0-EN-VRAC/` peut aboutir aux savoirs.
-        v = self.juger("0-SAVOIRS", "docker", "assistant",
+        # Le classement d'une note venue d'`EN-VRAC/` peut aboutir aux savoirs.
+        v = self.juger("SAVOIRS", "docker", "assistant",
                        nature=NATURE_DEPOSER)
         self.assertTrue(v.accepte, v.refus)
 
     def test_sans_nature_declaree_l_acte_le_plus_etroit_s_applique(self):
         # Ne rien dire de l'acte ne dispense pas de le juger : c'est « créer ».
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", note()),
-                        contexte(zones=("0-SAVOIRS",), auteur=AUTEUR, nature=""))
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", note()),
+                        contexte(zones=("SAVOIRS",), auteur=AUTEUR, nature=""))
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "zone du contrat")
 
     def test_sans_auteur_declare_la_porte_refuse(self):
         # La matrice est une fonction de l'auteur : sans auteur, il n'y a rien à
         # juger — et l'ignorance n'ouvre pas, elle ferme.
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", note()),
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", note()),
                         contexte(auteur=""))
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "zone du contrat")
         self.assertIn("auteur", v.refus.constat)
 
     def test_un_auteur_blanc_ne_vaut_pas_mieux_qu_un_auteur_absent(self):
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", note()),
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", note()),
                         contexte(auteur="   "))
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "zone du contrat")
@@ -565,23 +565,23 @@ class TestMemoireGelee(unittest.TestCase):
                      agents=self.agents, nature=nature))
 
     def test_un_chantier_clos_est_refuse(self):
-        v = self.juger("0-MEMOIRES/2026-01-chantier", "note", "assistant")
+        v = self.juger("MEMOIRES/2026-01-chantier", "note", "assistant")
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "mémoire gelée")
 
     def test_les_preferences_restent_vivantes(self):
-        v = self.juger("0-MEMOIRES/préférences", "style", "assistant")
+        v = self.juger("MEMOIRES/préférences", "style", "assistant")
         self.assertTrue(v.accepte, v.refus)
 
     def test_les_experiences_de_l_agent_restent_vivantes(self):
-        v = self.juger("0-MEMOIRES/batisseur/expériences", "lecon", "batisseur")
+        v = self.juger("MEMOIRES/batisseur/expériences", "lecon", "batisseur")
         self.assertTrue(v.accepte, v.refus)
 
     def test_sans_coffre_la_porte_refuse_de_juger_le_gel(self):
         # Sans coffre, le §6 ne se lit pas : la porte refuse plutôt que de
         # laisser écrire dans un chantier clos faute d'avoir regardé.
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", note()),
-                        contexte(zones=("0-SAVOIRS",), auteur=AUTEUR, coffre=None))
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", note()),
+                        contexte(zones=("SAVOIRS",), auteur=AUTEUR, coffre=None))
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "mémoire gelée")
         self.assertIn("coffre", v.refus.constat)
@@ -591,27 +591,27 @@ class TestDepotImbrique(unittest.TestCase):
     def test_une_part_de_depot_imbrique_est_refusee(self):
         # `code/` est hors mémoire : la règle vit dans le moteur partagé, la carte
         # légale l'applique, la porte l'emprunte à la carte — une seule règle.
-        v = PORTE.juger(PORTE.Candidat("0-PROJETS/p/code", "docker", note()),
-                        contexte(zones=("0-PROJETS/p/code",)))
+        v = PORTE.juger(PORTE.Candidat("PROJETS/p/code", "docker", note()),
+                        contexte(zones=("PROJETS/p/code",)))
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "dépôt imbriqué")
 
     def test_le_refus_nomme_la_part_qui_sort_de_la_memoire(self):
-        v = PORTE.juger(PORTE.Candidat("0-PROJETS/p/code", "docker", note()),
-                        contexte(zones=("0-PROJETS/p/code",)))
+        v = PORTE.juger(PORTE.Candidat("PROJETS/p/code", "docker", note()),
+                        contexte(zones=("PROJETS/p/code",)))
         self.assertIn("code", v.refus.constat)
 
     def test_une_zone_propre_passe(self):
-        v = PORTE.juger(PORTE.Candidat("0-PROJETS/p/documents", "docker", note()),
-                        contexte(zones=("0-PROJETS/p/documents",)))
+        v = PORTE.juger(PORTE.Candidat("PROJETS/p/documents", "docker", note()),
+                        contexte(zones=("PROJETS/p/documents",)))
         self.assertTrue(v.accepte)
 
 
 class TestNomUniqueEtReserve(unittest.TestCase):
     def test_un_nom_deja_pris_est_refuse(self):
         v = PORTE.juger(
-            PORTE.Candidat("0-SAVOIRS", "docker", note()),
-            contexte(presents={"0-SAVOIRS": ("docker.md",)}))
+            PORTE.Candidat("SAVOIRS", "docker", note()),
+            contexte(presents={"SAVOIRS": ("docker.md",)}))
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "nom unique")
         self.assertIn("§6", v.refus.regle)
@@ -621,35 +621,35 @@ class TestNomUniqueEtReserve(unittest.TestCase):
         # `Homelab — vision.md` : c'est **la même note**. Comparer octet à octet
         # laisserait passer un doublon en silence — la comparaison se fait donc sur
         # la même clé des deux côtés (`nom_comparable`, le moteur partagé).
-        presents = {"0-PROJETS/Homelab": ("Homelab — vision.md",)}
+        presents = {"PROJETS/Homelab": ("Homelab — vision.md",)}
         v = PORTE.juger(
-            PORTE.Candidat("0-PROJETS/Homelab", "Homelab — vision", note()),
-            contexte(zones=("0-PROJETS/Homelab",), auteur="visionnaire",
+            PORTE.Candidat("PROJETS/Homelab", "Homelab — vision", note()),
+            contexte(zones=("PROJETS/Homelab",), auteur="visionnaire",
                      nature=NATURE_CREER, presents=presents))
         self.assertFalse(v.accepte, v.refus)
         self.assertEqual(v.refus.controle, "nom unique")
         # Et il cite la note qui existe — pas le kebab qu'on allait écrire.
         self.assertIn("Homelab — vision.md", v.refus.constat)
-        self.assertIn("0-PROJETS/Homelab/Homelab — vision.md", v.refus.geste)
+        self.assertIn("PROJETS/Homelab/Homelab — vision.md", v.refus.geste)
 
     def test_le_refus_unique_dit_ou_vit_la_note_homonyme(self):
         # Le geste doit envoyer le modèle au bon endroit, pas seulement lui dire
         # « non » : le chemin qu'il cite est celui d'une note qui **existe** dans
         # le dossier de destination — pas un chemin inventé.
-        presents = {"0-SAVOIRS": ("archives.md", "docker.md")}
+        presents = {"SAVOIRS": ("archives.md", "docker.md")}
         v = PORTE.juger(
-            PORTE.Candidat("0-SAVOIRS", "docker", note()),
+            PORTE.Candidat("SAVOIRS", "docker", note()),
             contexte(presents=presents))
         self.assertEqual(v.refus.controle, "nom unique")
         cite = v.refus.geste.split("`")[1]        # le chemin entre accents graves
         zone, _, relatif = cite.partition("/")
         self.assertIn(relatif, presents[zone])    # il existe bien dans la zone
-        self.assertEqual(cite, "0-SAVOIRS/docker.md")
+        self.assertEqual(cite, "SAVOIRS/docker.md")
 
     def test_le_meme_nom_dans_une_autre_zone_passe(self):
         v = PORTE.juger(
-            PORTE.Candidat("0-SAVOIRS", "docker", note()),
-            contexte(presents={"0-EN-VRAC": ("docker.md",)}))
+            PORTE.Candidat("SAVOIRS", "docker", note()),
+            contexte(presents={"EN-VRAC": ("docker.md",)}))
         self.assertTrue(v.accepte)
 
     def test_un_homonyme_en_sous_dossier_ne_bloque_pas_la_racine(self):
@@ -658,8 +658,8 @@ class TestNomUniqueEtReserve(unittest.TestCase):
         # porte que sur le même dossier — et son geste ne cite donc jamais un
         # chemin qui n'existe pas.
         v = PORTE.juger(
-            PORTE.Candidat("0-SAVOIRS", "docker", note()),
-            contexte(presents={"0-SAVOIRS": ("sous/docker.md",)}))
+            PORTE.Candidat("SAVOIRS", "docker", note()),
+            contexte(presents={"SAVOIRS": ("sous/docker.md",)}))
         self.assertTrue(v.accepte)
 
     def test_un_sous_dossier_ne_se_confond_pas_avec_un_titre_de_la_racine(self):
@@ -668,12 +668,12 @@ class TestNomUniqueEtReserve(unittest.TestCase):
         # pourtant pas les mêmes dossiers — le préfixe de dossier se compare à
         # l'identique, et seul le nom de fichier passe par la forme comparable.
         v = PORTE.juger(
-            PORTE.Candidat("0-SAVOIRS", "sous docker", note()),
-            contexte(presents={"0-SAVOIRS": ("sous/docker.md",)}))
+            PORTE.Candidat("SAVOIRS", "sous docker", note()),
+            contexte(presents={"SAVOIRS": ("sous/docker.md",)}))
         self.assertTrue(v.accepte, v.refus)
 
     def test_un_nom_reserve_est_refuse(self):
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "sommaire", note()),
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "sommaire", note()),
                         contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "nom réservé")
@@ -681,26 +681,26 @@ class TestNomUniqueEtReserve(unittest.TestCase):
 
 class TestFrontmatter(unittest.TestCase):
     def test_un_frontmatter_sain_passe(self):
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", note()), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", note()), contexte())
         self.assertTrue(v.accepte)
 
     def test_un_second_bloc_de_frontmatter_est_refuse(self):
         texte = note(corps="\n---\nkind: note\n---\n\ncorps\n")
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "frontmatter conforme")
         self.assertIn("§5", v.refus.regle)
 
     def test_une_cle_repetee_est_refusee(self):
         texte = note(front="kind: note\nkind: projet\n---")
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "frontmatter conforme")
         self.assertIn("kind", v.refus.constat)
 
     def test_un_frontmatter_non_ferme_est_refuse(self):
         texte = "---\nkind: note\nUn corps qui n'est jamais refermé."
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "frontmatter conforme")
 
@@ -709,7 +709,7 @@ class TestFrontmatter(unittest.TestCase):
         # serait lue comme un tag unique `[docker, reseau]` : le refus parlerait
         # du vocabulaire, hors sujet, et n'enverrait pas réécrire la liste.
         texte = note(front="kind: note\ntags: [docker, reseau]\n---")
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "listes YAML sur une ligne")
         self.assertIn("§5", v.refus.regle)
@@ -718,18 +718,18 @@ class TestFrontmatter(unittest.TestCase):
 
     def test_la_meme_liste_en_colonne_passe(self):
         texte = note(front="kind: note\ntags:\n  - docker\n---")
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertTrue(v.accepte)
 
     def test_un_sujet_trop_long_est_refuse(self):
         sujet = "mot " * PORTE.NOM_MAX_OCTETS
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", sujet, note()), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", sujet, note()), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "sujet exploitable")
 
     def test_une_note_sans_frontmatter_passe(self):
         # Le frontmatter se pose plus tard (P4/P5) : son absence n'est pas un refus.
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", "Un simple corps."),
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", "Un simple corps."),
                         contexte())
         self.assertTrue(v.accepte)
 
@@ -737,7 +737,7 @@ class TestFrontmatter(unittest.TestCase):
 class TestTagsDuVocabulaire(unittest.TestCase):
     def test_un_tag_du_frontmatter_hors_vocabulaire_est_refuse(self):
         texte = note(front="kind: note\ntags:\n  - hors-registre\n---")
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "tags du vocabulaire")
         self.assertIn("hors-registre", v.refus.constat)
@@ -745,33 +745,33 @@ class TestTagsDuVocabulaire(unittest.TestCase):
 
     def test_un_tag_inline_hors_vocabulaire_est_refuse(self):
         texte = note(corps="\n\nUn corps #hors-registre.")
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "tags du vocabulaire")
 
     def test_des_tags_du_vocabulaire_passent(self):
         texte = note(front="kind: note\ntags:\n  - docker\n---",
                      corps="\n\nUn corps #sauvegarde.")
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertTrue(v.accepte)
 
 
 class TestAbsenceDeSecret(unittest.TestCase):
     def test_un_secret_nomme_est_refuse(self):
         texte = note(corps="\n\njeton = " + JETON)
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "absence de secret")
         self.assertIn("§7.1", v.refus.regle)
 
     def test_le_secret_n_est_pas_recopie_dans_le_refus(self):
         texte = note(corps="\n\njeton = " + JETON)
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertNotIn(JETON, v.refus.constat)
 
     def test_une_note_propre_passe(self):
         texte = note(corps="\n\nAucun secret ici, seulement de la prose.")
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertTrue(v.accepte)
 
     def test_un_jeton_isole_dans_le_corps_est_refuse(self):
@@ -782,7 +782,7 @@ class TestAbsenceDeSecret(unittest.TestCase):
         de l'écrivain. Il se juge maintenant sur le corps, hors frontmatter.
         """
         texte = note(corps="\n\n" + JETON)
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "absence de secret")
         self.assertNotIn(JETON, v.refus.constat)
@@ -790,7 +790,7 @@ class TestAbsenceDeSecret(unittest.TestCase):
     def test_un_bloc_de_base64_est_refuse(self):
         """La clé recopiée sans son en-tête — le cas qu'a montré le Contradicteur."""
         texte = note(corps="\n\n" + BLOC_BASE64)
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "absence de secret")
         self.assertNotIn(BLOC_BASE64.splitlines()[0], v.refus.constat)
@@ -798,7 +798,7 @@ class TestAbsenceDeSecret(unittest.TestCase):
     def test_trois_empreintes_consecutives_passent(self):
         """Un journal d'empreintes n'est pas un secret : le hex n'est pas du base64 de clé."""
         texte = note(corps="\n\n" + TROIS_EMPREINTES)
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertTrue(v.accepte)
 
     def test_une_cle_pgp_publique_passe(self):
@@ -810,19 +810,19 @@ class TestAbsenceDeSecret(unittest.TestCase):
         """
         texte = note(corps="\n\nLa clé publique du dépôt, à recopier :\n\n"
                            + CLE_PGP_PUBLIQUE)
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertTrue(v.accepte)
 
     def test_un_certificat_public_passe(self):
         texte = note(corps="\n\nLe certificat public du service :\n\n"
                            + CERTIFICAT_PUBLIC)
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertTrue(v.accepte)
 
     def test_une_cle_privee_en_armure_est_refusee(self):
         """Seuls les en-têtes publics exemptent : une clé privée en armure reste refusée."""
         texte = note(corps="\n\nLa clé privée du dépôt :\n\n" + CLE_PGP_PRIVEE)
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "absence de secret")
 
@@ -830,7 +830,7 @@ class TestAbsenceDeSecret(unittest.TestCase):
         """Un `BEGIN` orphelin n'ouvre pas un trou : la paire complète est requise."""
         texte = note(corps="\n\nLa clé, à recopier :\n\n"
                            "-----BEGIN CERTIFICATE-----\n" + BLOC_BASE64)
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "absence de secret")
 
@@ -842,7 +842,7 @@ class TestAbsenceDeSecret(unittest.TestCase):
         """
         texte = note(corps="\n\nLa clé privée du dépôt :\n\n"
                            + DEBUT_ARMURE_PRIVEE)
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "absence de secret")
         self.assertNotIn(DEBUT_ARMURE_PRIVEE, v.refus.constat)
@@ -851,7 +851,7 @@ class TestAbsenceDeSecret(unittest.TestCase):
         """Le détournement prouvé : le délimiteur intérieur fait tomber l'exemption."""
         texte = note(corps="\n\nLe certificat public du service :\n\n"
                            + CLE_PRIVEE_DANS_UN_CADRE_PUBLIC)
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "absence de secret")
 
@@ -865,7 +865,7 @@ class TestAbsenceDeSecret(unittest.TestCase):
         """
         texte = note(corps="\n\nLe certificat public du service :\n\n"
                            + CORPS_NU_ENTRE_FAUX_CADRES)
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertTrue(v.accepte)
 
     def test_un_mot_de_passe_en_phrase_est_une_limite_connue(self):
@@ -878,7 +878,7 @@ class TestAbsenceDeSecret(unittest.TestCase):
         filet, pas un mur.
         """
         texte = note(corps="\n\nLe mot de passe du routeur est Tr0ub4dor&3x9.")
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertTrue(v.accepte)
 
     def test_un_secret_nu_est_une_limite_connue(self):
@@ -889,7 +889,7 @@ class TestAbsenceDeSecret(unittest.TestCase):
         `read` qu'il faut borner, pas le filet qu'il faut épaissir sans fin.
         """
         texte = note(corps="\n\nTr0ub4dor&3")
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertTrue(v.accepte)
 
 
@@ -913,7 +913,7 @@ class TestLeSecretAvantLaForme(unittest.TestCase):
     def test_une_cle_privee_dans_un_corps_qui_commence_par_trois_tirets(self):
         """La clé privée complète, derrière des `---` : le refus parle du secret."""
         texte = note(corps="\n---\n\nLa clé privée du dépôt :\n\n" + CLE_PGP_PRIVEE)
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "absence de secret")
         self.assertIn("§7.1", v.refus.regle)
@@ -923,7 +923,7 @@ class TestLeSecretAvantLaForme(unittest.TestCase):
         """Sans corps de base64 : c'est le motif de ligne qui refuse, et il gagne."""
         texte = note(corps="\n---\n\nLa clé privée du dépôt :\n\n"
                            + DEBUT_ARMURE_PRIVEE)
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "absence de secret")
         self.assertNotIn(DEBUT_ARMURE_PRIVEE, v.refus.constat)
@@ -931,7 +931,7 @@ class TestLeSecretAvantLaForme(unittest.TestCase):
     def test_un_corps_qui_commence_par_trois_tirets_sans_secret_dit_le_cinq(self):
         """Sans secret, le §5 retrouve la parole — et son message, mot pour mot."""
         texte = note(corps="\n---\n\nAucun secret ici, seulement de la prose.")
-        v = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", texte), contexte())
+        v = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", texte), contexte())
         self.assertFalse(v.accepte)
         self.assertEqual(v.refus.controle, "frontmatter conforme")
         self.assertIn("§5", v.refus.regle)
@@ -954,13 +954,13 @@ class TestAucunOctetSurLeDisque(unittest.TestCase):
     def test_un_texte_fautif_ne_touche_rien(self):
         with tempfile.TemporaryDirectory() as tmp:
             coffre = Path(tmp)
-            (coffre / "0-SAVOIRS").mkdir()
-            (coffre / "0-SAVOIRS" / "existant.md").write_text(
+            (coffre / "SAVOIRS").mkdir()
+            (coffre / "SAVOIRS" / "existant.md").write_text(
                 "---\nkind: note\n---\n\nDéjà là.", encoding="utf-8")
             avant = self._photo(coffre)
 
             candidat = PORTE.Candidat(
-                "0-SAVOIRS", "existant",
+                "SAVOIRS", "existant",
                 note(corps="\n\njeton = " + JETON))
             verdict = PORTE.juger(candidat, contexte())
 
@@ -971,12 +971,12 @@ class TestAucunOctetSurLeDisque(unittest.TestCase):
         # Une écriture « invisible » (même contenu, mtime neuf) se verrait ici.
         with tempfile.TemporaryDirectory() as tmp:
             coffre = Path(tmp)
-            fichier = coffre / "0-SAVOIRS" / "existant.md"
+            fichier = coffre / "SAVOIRS" / "existant.md"
             fichier.parent.mkdir()
             fichier.write_text("contenu", encoding="utf-8")
             os.utime(fichier, (1_000_000, 1_000_000))
             avant = fichier.stat().st_mtime_ns
-            PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker",
+            PORTE.juger(PORTE.Candidat("SAVOIRS", "docker",
                                        note(corps="\n\njeton = " + JETON)),
                         contexte())
             self.assertEqual(fichier.stat().st_mtime_ns, avant)
@@ -1000,10 +1000,10 @@ class TestPuretePositive(unittest.TestCase):
                 mock.patch.object(Path, "write_bytes", sabotage), \
                 mock.patch.object(Path, "mkdir", sabotage), \
                 mock.patch.object(Path, "touch", sabotage):
-            accepte = PORTE.juger(PORTE.Candidat("0-SAVOIRS", "docker", note()),
+            accepte = PORTE.juger(PORTE.Candidat("SAVOIRS", "docker", note()),
                                   contexte())
             refuse = PORTE.juger(
-                PORTE.Candidat("0-SAVOIRS", "docker",
+                PORTE.Candidat("SAVOIRS", "docker",
                                note(corps="\n\njeton = " + JETON)),
                 contexte())
 
@@ -1049,27 +1049,27 @@ class TestLeRangementEtLaCompletion(unittest.TestCase):
 
     def test_ranger_depuis_le_vrac_ne_fait_que_deplacer(self):
         verdict = PORTE.juger(
-            PORTE.Candidat("0-SAVOIRS", "note docker", note(),
-                           nom="note-docker.md", source="0-EN-VRAC/note-docker.md"),
-            contexte(zones=("0-EN-VRAC", "0-SAVOIRS"), nature=NATURE_DEPOSER,
-                     notes_du_coffre=("0-EN-VRAC/note-docker.md",)))
+            PORTE.Candidat("SAVOIRS", "note docker", note(),
+                           nom="note-docker.md", source="EN-VRAC/note-docker.md"),
+            contexte(zones=("EN-VRAC", "SAVOIRS"), nature=NATURE_DEPOSER,
+                     notes_du_coffre=("EN-VRAC/note-docker.md",)))
         self.assertTrue(verdict.accepte, verdict.refus)
-        self.assertEqual("0-SAVOIRS/note-docker.md", verdict.destination)
+        self.assertEqual("SAVOIRS/note-docker.md", verdict.destination)
 
     def test_le_vrac_seul_est_une_source(self):
         verdict = PORTE.juger(
-            PORTE.Candidat("0-SAVOIRS", "note docker", note(),
-                           nom="note-docker.md", source="0-SAVOIRS/note-docker.md"),
-            contexte(zones=("0-EN-VRAC", "0-SAVOIRS"), nature=NATURE_DEPOSER,
-                     notes_du_coffre=("0-SAVOIRS/note-docker.md",)))
+            PORTE.Candidat("SAVOIRS", "note docker", note(),
+                           nom="note-docker.md", source="SAVOIRS/note-docker.md"),
+            contexte(zones=("EN-VRAC", "SAVOIRS"), nature=NATURE_DEPOSER,
+                     notes_du_coffre=("SAVOIRS/note-docker.md",)))
         self.assertEqual("le vrac seul est une source",
                          self._controle(verdict))
 
     def test_la_note_visee_n_est_pas_la(self):
         verdict = PORTE.juger(
-            PORTE.Candidat("0-SAVOIRS", "note docker", note(),
-                           nom="note-docker.md", source="0-EN-VRAC/note-docker.md"),
-            contexte(zones=("0-EN-VRAC", "0-SAVOIRS"), nature=NATURE_DEPOSER,
+            PORTE.Candidat("SAVOIRS", "note docker", note(),
+                           nom="note-docker.md", source="EN-VRAC/note-docker.md"),
+            contexte(zones=("EN-VRAC", "SAVOIRS"), nature=NATURE_DEPOSER,
                      notes_du_coffre=()))
         self.assertEqual("la note visée n'est pas là",
                          self._controle(verdict))
@@ -1077,40 +1077,40 @@ class TestLeRangementEtLaCompletion(unittest.TestCase):
     def test_le_geste_et_le_chemin_s_accordent(self):
         # Ranger vers la zone d'où la note vient : la destination est la source.
         verdict = PORTE.juger(
-            PORTE.Candidat("0-EN-VRAC", "note docker", note(),
-                           nom="note-docker.md", source="0-EN-VRAC/note-docker.md"),
-            contexte(zones=("0-EN-VRAC",), nature=NATURE_DEPOSER,
-                     notes_du_coffre=("0-EN-VRAC/note-docker.md",)))
+            PORTE.Candidat("EN-VRAC", "note docker", note(),
+                           nom="note-docker.md", source="EN-VRAC/note-docker.md"),
+            contexte(zones=("EN-VRAC",), nature=NATURE_DEPOSER,
+                     notes_du_coffre=("EN-VRAC/note-docker.md",)))
         self.assertEqual("le geste et le chemin s'accordent",
                          self._controle(verdict))
 
     def test_le_geste_et_le_chemin_s_accordent_quand_on_deplace(self):
         # Compléter, à l'inverse, ne déplace pas : une destination autre refuse.
         verdict = PORTE.juger(
-            PORTE.Candidat("0-SAVOIRS", "note docker", note(),
-                           nom="note-docker.md", source="0-EN-VRAC/note-docker.md"),
-            contexte(zones=("0-EN-VRAC", "0-SAVOIRS"), nature=NATURE_COMPLETER,
-                     notes_du_coffre=("0-EN-VRAC/note-docker.md",)))
+            PORTE.Candidat("SAVOIRS", "note docker", note(),
+                           nom="note-docker.md", source="EN-VRAC/note-docker.md"),
+            contexte(zones=("EN-VRAC", "SAVOIRS"), nature=NATURE_COMPLETER,
+                     notes_du_coffre=("EN-VRAC/note-docker.md",)))
         self.assertEqual("le geste et le chemin s'accordent",
                          self._controle(verdict))
 
     def test_nom_unique_dans_le_coffre(self):
         # Un homonyme ailleurs dans le coffre interdit le rangement (§6, tout le coffre).
         verdict = PORTE.juger(
-            PORTE.Candidat("0-SAVOIRS", "note docker", note(),
-                           nom="note-docker.md", source="0-EN-VRAC/note-docker.md"),
-            contexte(zones=("0-EN-VRAC", "0-SAVOIRS"), nature=NATURE_DEPOSER,
-                     notes_du_coffre=("0-EN-VRAC/note-docker.md",
-                                      "0-DOCUMENTS/note-docker.md")))
+            PORTE.Candidat("SAVOIRS", "note docker", note(),
+                           nom="note-docker.md", source="EN-VRAC/note-docker.md"),
+            contexte(zones=("EN-VRAC", "SAVOIRS"), nature=NATURE_DEPOSER,
+                     notes_du_coffre=("EN-VRAC/note-docker.md",
+                                      "DOCUMENTS/note-docker.md")))
         self.assertEqual("nom unique dans le coffre", self._controle(verdict))
 
     def test_completer_juge_la_note_presente(self):
         # Sans le texte d'avant, l'ajout ne se mesure pas : échec fermé.
         verdict = PORTE.juger(
-            PORTE.Candidat("0-SAVOIRS", "note docker", note(),
-                           nom="note-docker.md", source="0-SAVOIRS/note-docker.md"),
-            contexte(zones=("0-SAVOIRS",), nature=NATURE_COMPLETER,
-                     notes_du_coffre=("0-SAVOIRS/note-docker.md",)))
+            PORTE.Candidat("SAVOIRS", "note docker", note(),
+                           nom="note-docker.md", source="SAVOIRS/note-docker.md"),
+            contexte(zones=("SAVOIRS",), nature=NATURE_COMPLETER,
+                     notes_du_coffre=("SAVOIRS/note-docker.md",)))
         self.assertEqual("compléter juge la note présente",
                          self._controle(verdict))
 
@@ -1121,11 +1121,11 @@ class TestLeRangementEtLaCompletion(unittest.TestCase):
         # référence d'un agent, la garde du champ `auteur:` se lisait dans un texte
         # absent (l'`AttributeError` que ce test refuse de laisser passer).
         verdict = PORTE.juger(
-            PORTE.Candidat("0-SAVOIRS", "note docker",
+            PORTE.Candidat("SAVOIRS", "note docker",
                            note(corps="\n\nUn corps corrigé."),
-                           nom="note-docker.md", source="0-SAVOIRS/note-docker.md"),
-            contexte(zones=("0-SAVOIRS",), nature=NATURE_CORRIGER,
-                     notes_du_coffre=("0-SAVOIRS/note-docker.md",)))
+                           nom="note-docker.md", source="SAVOIRS/note-docker.md"),
+            contexte(zones=("SAVOIRS",), nature=NATURE_CORRIGER,
+                     notes_du_coffre=("SAVOIRS/note-docker.md",)))
         self.assertEqual("corriger juge la note présente",
                          self._controle(verdict))
 
@@ -1135,12 +1135,12 @@ class TestLeRangementEtLaCompletion(unittest.TestCase):
         # passerait. Seul le texte d'avant est exigé, pour que la garde du champ
         # `auteur:` ait de quoi se lire.
         verdict = PORTE.juger(
-            PORTE.Candidat("0-SAVOIRS", "note docker",
+            PORTE.Candidat("SAVOIRS", "note docker",
                            note(corps="\n\nUn corps corrigé."),
-                           nom="note-docker.md", source="0-SAVOIRS/note-docker.md",
+                           nom="note-docker.md", source="SAVOIRS/note-docker.md",
                            avant=note(corps="\n\nUn corps propre.")),
-            contexte(zones=("0-SAVOIRS",), nature=NATURE_CORRIGER,
-                     notes_du_coffre=("0-SAVOIRS/note-docker.md",)))
+            contexte(zones=("SAVOIRS",), nature=NATURE_CORRIGER,
+                     notes_du_coffre=("SAVOIRS/note-docker.md",)))
         self.assertTrue(verdict.accepte, verdict.refus)
 
     def test_completer_une_note_au_texte_vide_est_juge(self):
@@ -1153,29 +1153,29 @@ class TestLeRangementEtLaCompletion(unittest.TestCase):
                            "Un aperçu du jour.\n",
                            nom="2026-10-09-apercu-x-y.md",
                            source="_MAINTENANCE/2026-10-09-apercu-x-y.md",
-                           avant="", dossier="0-PROJETS/x/carnets"),
+                           avant="", dossier="PROJETS/x/carnets"),
             contexte(zones=(PORTE.CONVENTION.MAINTENANCE,), nature=NATURE_COMPLETER,
                      notes_du_coffre=("_MAINTENANCE/2026-10-09-apercu-x-y.md",)))
         self.assertTrue(verdict.accepte, verdict.refus)
 
     def test_une_note_de_reference_de_personnels_est_tenue_par_son_auteur(self):
-        # La note de référence de `0-PERSONNELS/` s'ouvre à l'agent que son champ
+        # La note de référence de `PERSONNELS/` s'ouvre à l'agent que son champ
         # `auteur:` nomme — dans la note **et** dans le texte proposé — et à personne
         # d'autre. C'est le champ, non le chemin, qui la désigne : le §7.3 la confie à
         # son auteur, comme un carnet l'est à qui le tient.
-        chemin = "0-PERSONNELS/ordonnanceur.md"
+        chemin = "PERSONNELS/ordonnanceur.md"
         avant = note(front="kind: note\nauteur: batisseur\n---", corps="\n\nUn corps.")
         apres = avant + "\n\nUne ligne de plus.\n"
-        candidat = PORTE.Candidat("0-PERSONNELS", "ordonnanceur", apres,
+        candidat = PORTE.Candidat("PERSONNELS", "ordonnanceur", apres,
                                   nom="ordonnanceur.md", source=chemin, avant=avant)
         chez_lui = PORTE.juger(
             candidat,
-            contexte(zones=("0-PERSONNELS",), auteur="batisseur",
+            contexte(zones=("PERSONNELS",), auteur="batisseur",
                      nature=NATURE_COMPLETER, notes_du_coffre=(chemin,)))
         self.assertTrue(chez_lui.accepte, chez_lui.refus)
         chez_un_autre = PORTE.juger(
             candidat,
-            contexte(zones=("0-PERSONNELS",), auteur="assistant",
+            contexte(zones=("PERSONNELS",), auteur="assistant",
                      nature=NATURE_COMPLETER, notes_du_coffre=(chemin,)))
         self.assertFalse(chez_un_autre.accepte)
         self.assertIn("auteur", chez_un_autre.refus.constat)
@@ -1185,55 +1185,55 @@ class TestLeRangementEtLaCompletion(unittest.TestCase):
         # qu'une, la dernière. `batisseur` s'y trouverait donc, à la faveur d'une
         # ligne qui écrase celle d'`assistant` — un champ qui se contredit ne désigne
         # personne, et la tenue sur place ne s'ouvre pas.
-        chemin = "0-PERSONNELS/ordonnanceur.md"
+        chemin = "PERSONNELS/ordonnanceur.md"
         avant = note(front="kind: note\nauteur: assistant\nauteur: batisseur\n---",
                      corps="\n\nUn corps.")
         apres = note(front="kind: note\nauteur: batisseur\n---", corps="\n\nUn corps.")
-        candidat = PORTE.Candidat("0-PERSONNELS", "ordonnanceur", apres,
+        candidat = PORTE.Candidat("PERSONNELS", "ordonnanceur", apres,
                                   nom="ordonnanceur.md", source=chemin, avant=avant)
         verdict = PORTE.juger(
             candidat,
-            contexte(zones=("0-PERSONNELS",), auteur="batisseur",
+            contexte(zones=("PERSONNELS",), auteur="batisseur",
                      nature=NATURE_COMPLETER, notes_du_coffre=(chemin,)))
         self.assertFalse(verdict.accepte)
         self.assertIn("auteur", verdict.refus.constat)
 
     def test_completer_n_ajoute_qu_a_la_fin(self):
         verdict = PORTE.juger(
-            PORTE.Candidat("0-SAVOIRS", "note docker",
+            PORTE.Candidat("SAVOIRS", "note docker",
                            note(corps="\n\nUn corps réécrit."),
-                           nom="note-docker.md", source="0-SAVOIRS/note-docker.md",
+                           nom="note-docker.md", source="SAVOIRS/note-docker.md",
                            avant=note(corps="\n\nUn corps propre.")),
-            contexte(zones=("0-SAVOIRS",), nature=NATURE_COMPLETER,
-                     notes_du_coffre=("0-SAVOIRS/note-docker.md",)))
+            contexte(zones=("SAVOIRS",), nature=NATURE_COMPLETER,
+                     notes_du_coffre=("SAVOIRS/note-docker.md",)))
         self.assertEqual("compléter n'ajoute qu'à la fin",
                          self._controle(verdict))
 
     def test_completer_garde_le_frontmatter(self):
         verdict = PORTE.juger(
-            PORTE.Candidat("0-SAVOIRS", "note docker",
+            PORTE.Candidat("SAVOIRS", "note docker",
                            note(front="kind: note\n---",
                                 corps="\n\nUn corps propre.\n\nSuite."),
-                           nom="note-docker.md", source="0-SAVOIRS/note-docker.md",
+                           nom="note-docker.md", source="SAVOIRS/note-docker.md",
                            avant=note(front="kind: note\ntag: docker\n---",
                                       corps="\n\nUn corps propre.")),
-            contexte(zones=("0-SAVOIRS",), nature=NATURE_COMPLETER,
-                     notes_du_coffre=("0-SAVOIRS/note-docker.md",)))
+            contexte(zones=("SAVOIRS",), nature=NATURE_COMPLETER,
+                     notes_du_coffre=("SAVOIRS/note-docker.md",)))
         self.assertEqual("compléter garde le frontmatter",
                          self._controle(verdict))
 
     def test_completer_ajoute_a_la_fin_et_accepte(self):
         verdict = PORTE.juger(
-            PORTE.Candidat("0-SAVOIRS", "note docker",
+            PORTE.Candidat("SAVOIRS", "note docker",
                            note(front="kind: note\ntags:\n- docker\n- sauvegarde\n---",
                                 corps="\n\nUn corps propre.\n\nSuite."),
-                           nom="note-docker.md", source="0-SAVOIRS/note-docker.md",
+                           nom="note-docker.md", source="SAVOIRS/note-docker.md",
                            avant=note(front="kind: note\ntags:\n- docker\n---",
                                       corps="\n\nUn corps propre.")),
-            contexte(zones=("0-SAVOIRS",), nature=NATURE_COMPLETER,
-                     notes_du_coffre=("0-SAVOIRS/note-docker.md",)))
+            contexte(zones=("SAVOIRS",), nature=NATURE_COMPLETER,
+                     notes_du_coffre=("SAVOIRS/note-docker.md",)))
         self.assertTrue(verdict.accepte, verdict.refus)
-        self.assertEqual("0-SAVOIRS/note-docker.md", verdict.destination)
+        self.assertEqual("SAVOIRS/note-docker.md", verdict.destination)
 
 
 class TestDossierJumeau(unittest.TestCase):
@@ -1255,21 +1255,21 @@ class TestDossierJumeau(unittest.TestCase):
     def _deposer(self, coffre, zone):
         return PORTE.juger(
             PORTE.Candidat(zone, "Note", note(), nom="Note.md",
-                           source="0-EN-VRAC/Note.md"),
-            contexte(zones=("0-EN-VRAC", zone), coffre=coffre,
+                           source="EN-VRAC/Note.md"),
+            contexte(zones=("EN-VRAC", zone), coffre=coffre,
                      nature=NATURE_DEPOSER,
-                     notes_du_coffre=("0-EN-VRAC/Note.md",)))
+                     notes_du_coffre=("EN-VRAC/Note.md",)))
 
     def test_un_dossier_jumeau_est_refuse(self):
-        coffre = self._coffre(("0-SAVOIRS/Réseau",))
-        verdict = self._deposer(coffre, "0-SAVOIRS/reseau")
+        coffre = self._coffre(("SAVOIRS/Réseau",))
+        verdict = self._deposer(coffre, "SAVOIRS/reseau")
         self.assertFalse(verdict.accepte)
         self.assertEqual("dossier jumeau", verdict.refus.controle)
         self.assertIn("Réseau", verdict.refus.constat)
 
     def test_un_dossier_au_nom_distinct_est_accepte(self):
-        coffre = self._coffre(("0-SAVOIRS/Réseau",))
-        verdict = self._deposer(coffre, "0-SAVOIRS/Stockage")
+        coffre = self._coffre(("SAVOIRS/Réseau",))
+        verdict = self._deposer(coffre, "SAVOIRS/Stockage")
         self.assertTrue(verdict.accepte, verdict.refus)
 
 

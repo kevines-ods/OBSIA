@@ -69,8 +69,10 @@ class BaseCrochet(unittest.TestCase):
         self.coffre = self.parent / "coffre"
         self.coffre.mkdir()
         # Le dépôt de données n'est outillé qu'autour d'un vrai coffre (§7.1) :
-        # un marqueur de coffre suffit à l'installeur pour le reconnaître.
-        (self.coffre / "0-SAVOIRS").mkdir()
+        # un marqueur fort (`_MAINTENANCE/`) suffit à l'installeur pour le
+        # reconnaître — un simple `SAVOIRS/` est trop banal à lui seul.
+        (self.coffre / "SAVOIRS").mkdir()
+        (self.coffre / "_MAINTENANCE").mkdir()
         # Le produit vit à la racine du coffre, comme après une installation :
         # le crochet l'appelle par `$racine/@PRODUIT@`. C'est une **copie**, et
         # pas un lien vers le vrai dépôt : tant que c'en était un, le crochet
@@ -108,7 +110,7 @@ class TestLeCrochetRefuseUnSecret(BaseCrochet):
 
     def test_un_secret_mis_a_l_index_arrete_le_commit(self):
         self.ecrire_et_indexer(
-            "0-SAVOIRS/avec-secret.md",
+            "SAVOIRS/avec-secret.md",
             "---\nkind: note\ntags:\n  - docker\n---\n\njeton = \"%s\"\n"
             % une_valeur_qui_a_forme_de_jeton())
         avant = self.tete()
@@ -116,7 +118,7 @@ class TestLeCrochetRefuseUnSecret(BaseCrochet):
         # Le refus doit venir du crochet : son message, pas une erreur de git.
         self.assertIn("Refusé : ce commit ajoute une valeur à forme de secret",
                       resultat.stderr, resultat.stdout)
-        self.assertIn("0-SAVOIRS/avec-secret.md", resultat.stderr,
+        self.assertIn("SAVOIRS/avec-secret.md", resultat.stderr,
                       "le refus doit nommer le fichier fautif")
         self.assertNotEqual(resultat.returncode, 0, "le commit a été accepté")
         self.assertEqual(self.tete(), avant, "un commit a été créé malgré le refus")
@@ -126,7 +128,7 @@ class TestLeCrochetQuiAvertitLaissePasser(BaseCrochet):
     """Un crochet qui ne peut pas vérifier avertit et laisse le commit passer."""
 
     def test_sans_ecrivain_declare_le_commit_passe_et_le_dit(self):
-        self.ecrire_et_indexer("0-SAVOIRS/une-note.md", NOTE_PROPRE)
+        self.ecrire_et_indexer("SAVOIRS/une-note.md", NOTE_PROPRE)
         resultat = self.commit("une note propre")
         self.assertEqual(resultat.returncode, 0,
                          resultat.stderr or resultat.stdout)
@@ -145,7 +147,7 @@ class TestLeCrochetQuiAvertitLaissePasser(BaseCrochet):
         """
         (self.produit / "obsia.local.yml").write_text(
             "ecrivain: %s\n" % MOD.nom_machine(), encoding="utf-8")
-        self.ecrire_et_indexer("0-SAVOIRS/une-note.md", NOTE_PROPRE)
+        self.ecrire_et_indexer("SAVOIRS/une-note.md", NOTE_PROPRE)
         resultat = self.commit("une note propre")
         self.assertEqual(resultat.returncode, 0,
                          resultat.stderr or resultat.stdout)
@@ -164,7 +166,7 @@ class TestLeCrochetLaissePasserCeQuiEstPropre(BaseCrochet):
     """Contrôle : le crochet n'est pas un mur — une note saine est acceptée."""
 
     def test_une_note_sans_secret_est_acceptee(self):
-        self.ecrire_et_indexer("0-SAVOIRS/une-note.md", NOTE_PROPRE)
+        self.ecrire_et_indexer("SAVOIRS/une-note.md", NOTE_PROPRE)
         resultat = self.commit("une note propre")
         self.assertEqual(resultat.returncode, 0,
                          resultat.stderr or resultat.stdout)

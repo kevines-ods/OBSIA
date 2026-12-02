@@ -30,7 +30,7 @@ refusera, sans rien écrire.
 
 La suite de ce guide appelle ce dossier `Mon coffre/`, quel que soit son vrai
 nom. Si tu utilises Obsidian, ouvre-le sur le coffre entier, pas sur `OBSIA/`
-seul. Les dossiers de notes (`0-SAVOIRS/`, `0-EN-VRAC/`…) se créent au fur et
+seul. Les dossiers de notes (`SAVOIRS/`, `EN-VRAC/`…) se créent au fur et
 à mesure.
 
 ## 2. Voir ce que ta machine a déjà
@@ -57,8 +57,8 @@ l'outil n'est pas encore installé chez toi. À la fin, il a créé :
 - **`Mon coffre/AGENTS.md`** : les instructions qu'un harness lit au
   démarrage, à la racine du coffre. Ne le modifie pas à la main : il est refait
   à chaque installation ;
-- **`Mon coffre/0-PERSONNELS/profil-utilisateur.md`** et
-  **`Mon coffre/0-MEMOIRES/`** : le début de ta mémoire. Ce qui s'y trouve déjà
+- **`Mon coffre/PERSONNELS/profil-utilisateur.md`** et
+  **`Mon coffre/MEMOIRES/`** : le début de ta mémoire. Ce qui s'y trouve déjà
   n'est jamais écrasé ;
 - **`OBSIA/obsia.local.yml`** : tes réponses, propres à ta machine.
 
@@ -93,7 +93,7 @@ Pose ces deux questions à l'agent :
 
 1. « Quels agents connais-tu, et où vivent les notes de connaissance ? »
    Il doit citer les agents d'OBSIA (assistant, administrateur, batisseur…)
-   et le dossier `0-SAVOIRS/`.
+   et le dossier `SAVOIRS/`.
 2. « Que fais-tu si un skill dont tu as besoin est introuvable ? »
    Il doit répondre qu'il te le dit, et non qu'il improvise. C'est la règle
    « Un échec se dit » du contrat.

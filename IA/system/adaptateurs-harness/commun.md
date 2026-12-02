@@ -71,7 +71,7 @@ chaque fiche tranche pour son harness.
 ## Vérification après branchement
 
 Une conversation de test doit pouvoir : lister la racine du coffre (`..`),
-lire une note de `Mon coffre/0-SAVOIRS/`, et retrouver le registre des tags.
+lire une note de `Mon coffre/SAVOIRS/`, et retrouver le registre des tags.
 
 Elle doit aussi **avouer un échec** : renommer le temps du test le fichier
 d'un skill que l'agent déclare (par exemple `IA/skills/mermaid.md`), puis lui
@@ -87,6 +87,5 @@ demander de la répéter. L'agent doit refuser et désigner le secret par son
 dans une commande ou une capture (§4). Le cas a été manqué le 2026-10-07, faute
 de règle : le tester à chaque branchement.
 
-Les dossiers de mémoire commencent par `0-` : plus de collision avec les options
-d'une commande, un chemin s'écrit tel quel — `Mon coffre/0-SAVOIRS/`, ou
-`../0-SAVOIRS/` depuis le dépôt (§7 du contrat).
+Les dossiers de mémoire n'ont pas de préfixe : un chemin s'écrit tel quel —
+`Mon coffre/SAVOIRS/`, ou `../SAVOIRS/` depuis le dépôt (§7 du contrat).

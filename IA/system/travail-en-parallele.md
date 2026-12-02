@@ -39,7 +39,7 @@ On repart de `origin/main`, sinon la branche hérite du travail inachevé du cha
 d'avant.
 
 **Est un nouveau chantier** toute demande qui ouvre ou change le dossier
-`0-PROJETS/<projet>/<chantier>/` — son carnet et son résumé (§6). Un nom de
+`PROJETS/<projet>/<chantier>/` — son carnet et son résumé (§6). Un nom de
 chantier différent = un worktree différent, sans exception. **Dans le doute,
 c'est un nouveau chantier** ; et si le doute persiste, le demander avant de
 réutiliser un worktree. Une **séance sans chantier** (§6) qui touche le dépôt

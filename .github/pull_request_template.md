@@ -21,7 +21,7 @@ reste possible.
 
 ## Relecture
 
-Relecture : <!-- lien vers la relecture, ou résumé de ses constats -->
+Relecture : <!-- les deux tours : constats et sort de chacun (corrigé, écarté, reporté), puis la mention du second tour, mot pour mot (§5 de IA/skills/livraison-git.md) -->
 
 - [ ] Relu par le contradicteur
 

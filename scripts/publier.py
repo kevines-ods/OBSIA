@@ -65,13 +65,14 @@ JAMAIS = ("obsia.local.yml", "prompt-systeme.md", ".env", "mcp.json", ".mcp.json
 #: un cas synthétique.
 NON_PUBLIES: tuple[str, ...] = ()
 
-#: Ce qui trahit un coffre vivant du côté de la cible. `synchroniser` efface
-#: tout ce que la cible contient hors `.git/` : lui donner un coffre de travail,
-#: c'est effacer le travail de quelqu'un. Les deux noms du même dossier y sont —
-#: `0-…` depuis la bascule (§7.1), `-…` pour les coffres qui ne l'ont pas finie.
-MARQUES_DE_COFFRE = (".obsidian", "_MAINTENANCE", "Mon coffre",
-                     "0-SAVOIRS", "0-PROJETS", "0-MEMOIRES", "0-PERSONNELS",
-                     "-SAVOIRS", "-PROJETS")
+#: Ce que la cible ne doit pas contenir avant d'être vidée. `synchroniser`
+#: efface tout hors `.git/` : s'il reste du contenu de coffre, c'est peut-être
+#: du travail vivant — un geste destructeur refuse donc **au moindre signe**,
+#: une seule zone suffit. C'est plus sévère que la détection
+#: (`modules.porte_les_marques_de_coffre`), qui exige deux zones pour conclure
+#: qu'un dossier est un coffre : ici, on n'a pas à conclure, on doit douter.
+#: La liste vit dans `modules.MARQUEURS_COFFRE` — zones sous leurs trois
+#: générations, `.obsidian/`, `_MAINTENANCE/`, `Mon coffre/`.
 
 # ------------------------------------------------------------ contrôle de fuite
 
@@ -657,9 +658,9 @@ def raison_de_refus(source: Path, cible: Path) -> str | None:
         return "la cible contient la source"
     if source in cible.parents:
         return "la source contient la cible"
-    for marque in MARQUES_DE_COFFRE:
+    for marque in MOD.MARQUEURS_COFFRE:
         if (cible / marque).exists():
-            return "la cible porte la marque d'un coffre : %s" % marque
+            return "la cible contient déjà du contenu de coffre : %s" % marque
     origine = url_origine(cible)
     if origine and origine == url_origine(source):
         return "la cible a la même origine que la source : %s" % origine

@@ -48,7 +48,7 @@ Ce qui remplace le bloc, c'est le support du coffre parent. Trois ponts, du
 plus automatisé au plus simple :
 
 **Pont A — coffre synchronisé sur Google Drive.** Le coffre (ou sa partie
-mémoire, les dossiers `0-…`) vit dans un dossier Drive synchronisé depuis
+mémoire, les dossiers `PROJETS/`, `MEMOIRES/`, …) vit dans un dossier Drive synchronisé depuis
 la machine. Le connecteur Drive lit et écrit les fichiers du coffre :
 l'agent joue un harness distant — consulter `agents-index.md` et
 `skills-index.md`, n'ouvrir un skill que lorsqu'il en a besoin, rédiger
@@ -119,16 +119,16 @@ de travail. Trois voies :
 Ses « connaissances personnelles » (une mémoire propre au compte) peuvent
 garder un résumé du contrat et des ponts choisis : utile pour retrouver les
 repères d'une session à l'autre, mais ce n'est pas le coffre — la mémoire de
-référence reste dans les dossiers `0-…`.
+référence reste dans les dossiers du coffre (`PROJETS/`, `MEMOIRES/`, …).
 
 ## 6. Vérifier
 
 Conversation de test, sur le pont choisi :
 
 1. lister ce que le pont porte : par le connecteur Drive (pont A),
-   `0-SAVOIRS/` doit apparaître ; par le connecteur GitHub (pont B), le seul
+   `SAVOIRS/` doit apparaître ; par le connecteur GitHub (pont B), le seul
    dépôt `OBSIA/` — les notes du coffre n'y sont pas ;
-2. lire une note de `0-SAVOIRS/` et retrouver le registre des tags (pont A
+2. lire une note de `SAVOIRS/` et retrouver le registre des tags (pont A
    ou C ; le pont B ne les porte pas) ;
 3. test d'échec : demander une tâche qui appelle un skill absent du coffre ;
    l'agent doit dire qu'il ne le trouve pas, pas improviser (§10) ;

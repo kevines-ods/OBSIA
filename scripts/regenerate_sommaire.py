@@ -9,11 +9,11 @@ chaque entrée, un statut et un résumé extraits de la note elle-même — jama
 saisis à la main (cf. VAULT-CONTRACT.md §2).
 
 Les sommaires ne se sèment pas partout (§2). Trois emplacements en portent, et
-trois seulement : les **projets** du coffre parent (`0-PROJETS/`) et ses
-**chantiers gelés** (`0-MEMOIRES/`), plus — le temps de la bascule (§11) — le
+trois seulement : les **projets** du coffre parent (`PROJETS/`) et ses
+**chantiers gelés** (`MEMOIRES/`), plus — le temps de la bascule (§11) — le
 dossier `mémoire/` qui vit encore dans le dépôt produit et où les sommaires
-existent aujourd'hui. Ailleurs — `0-SAVOIRS/`, `0-DOCUMENTS/`,
-`0-PERSONNELS/`, `0-EN-VRAC/` et leurs anciens noms `-…/` — on n'en écrit
+existent aujourd'hui. Ailleurs — `SAVOIRS/`, `DOCUMENTS/`,
+`PERSONNELS/`, `EN-VRAC/` et leurs anciens noms `-…/` — on n'en écrit
 pas : ces zones se parcourent par leur nom, un sommaire y serait du bruit à
 tenir à jour, et il ne décrirait rien de plus.
 
@@ -51,8 +51,9 @@ COFFRE = os.path.dirname(RACINE)
 #: on continue de les y tenir jusqu'à la migration.
 ANCIENNE_MEMOIRE = os.path.join(RACINE, "mémoire")
 #: Les zones du coffre parent qui portent des sommaires (§2) : les projets, et
-#: les chantiers gelés. Aucune autre — voir l'en-tête.
-ZONES_SOMMAIRE = ("0-PROJETS", "0-MEMOIRES")
+#: les chantiers gelés — sous leur nom canonique et l'ancien `0-…` (§7.1).
+#: Aucune autre — voir l'en-tête.
+ZONES_SOMMAIRE = ("PROJETS", "MEMOIRES", "0-PROJETS", "0-MEMOIRES")
 
 LARGEUR_RESUME = 120          # caractères, coupés sur un mot
 DATE = re.compile(r"^(\d{4}-\d{2}-\d{2})")

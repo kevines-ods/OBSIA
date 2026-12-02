@@ -4,7 +4,7 @@
 Génère un index par dossier du coffre parent.
 
 Pour chacun des dossiers de premier niveau de `Mon coffre/` (_MAINTENANCE,
-0-PROJETS, 0-MEMOIRES, 0-DOCUMENTS, 0-PERSONNELS, 0-SAVOIRS, 0-EN-VRAC), écrit
+PROJETS, MEMOIRES, DOCUMENTS, PERSONNELS, SAVOIRS, EN-VRAC), écrit
 `Mon coffre/_MAINTENANCE/index-<dossier>.md` : une ligne par note, avec son
 fichier, sa description, son type et ses tags.
 
@@ -13,7 +13,7 @@ qui évite de charger huit notes pour en trouver une. C'est le pendant, pour le
 coffre parent, des index de `IA/system/` : un fichier dérivé, produit par
 script, jamais saisi à la main (VAULT-CONTRACT.md §11).
 
-`0-MEMOIRES/` est indexé **en lecture seule** : l'indexeur ne fait que lire les
+`MEMOIRES/` est indexé **en lecture seule** : l'indexeur ne fait que lire les
 notes, y compris celles d'un chantier gelé, et n'écrit que `_MAINTENANCE/`. Un
 dossier qui n'est jamais modifié se lit encore — c'est même tout l'intérêt de
 l'indexer (§6, §11).
@@ -38,7 +38,7 @@ Bibliothèque standard uniquement ; outil de la machine, pas de CI.
 Usage :
     python3 indexer_coffre_parent.py                # aperçu, n'écrit rien
     python3 indexer_coffre_parent.py --appliquer
-    python3 indexer_coffre_parent.py --verifier     # n'écrit rien, sort 1 si périmé
+    python3 indexer_coffre_parent.py --verifier     # n'écrit rien, sort 1 si périmé, absent ou orphelin
     python3 indexer_coffre_parent.py --racine /chemin/du/coffre
 """
 
@@ -75,16 +75,18 @@ from convention_des_notes import (  # noqa: E402
     corps, est_note, extraire_frontmatter, notes_du_dossier)
 
 # Dossiers de premier niveau du coffre parent (§7.1), dans l'ordre d'affichage.
-# `0-MEMOIRES/` porte les préférences et les expériences (vivantes) **et** les
+# `MEMOIRES/` porte les préférences et les expériences (vivantes) **et** les
 # chantiers clos (gelés) : on les indexe, on ne les modifie jamais (§6).
-DOSSIERS = ("0-SAVOIRS", "0-PERSONNELS", "0-PROJETS", "0-MEMOIRES", "0-DOCUMENTS",
-            "0-EN-VRAC", "_MAINTENANCE")
+DOSSIERS = ("SAVOIRS", "PERSONNELS", "PROJETS", "MEMOIRES", "DOCUMENTS",
+            "EN-VRAC", "_MAINTENANCE",
+            "0-SAVOIRS", "0-PERSONNELS", "0-PROJETS", "0-MEMOIRES",
+            "0-DOCUMENTS", "0-EN-VRAC")
 
 LONGUEUR_DESCRIPTION = 140
 
 
 def nom_index(dossier: str) -> str:
-    """Nom du fichier d'index d'un dossier — `index-0-savoirs.md`, etc."""
+    """Nom du fichier d'index d'un dossier — `index-savoirs.md`, etc."""
     return "index-%s.md" % dossier.lstrip("_").lower()
 
 
@@ -169,7 +171,8 @@ def main() -> int:
     ap.add_argument("--appliquer", action="store_true",
                     help="écrit les index (défaut : aperçu, n'écrit rien)")
     ap.add_argument("--verifier", action="store_true",
-                    help="n'écrit rien, sort 1 si un index est périmé ou absent")
+                    help="n'écrit rien, sort 1 si un index est périmé, absent "
+                         "ou orphelin")
     ap.add_argument("--racine", type=Path, default=None,
                     help="racine du coffre parent (défaut : parent du dépôt OBSIA)")
     args = ap.parse_args()
@@ -184,12 +187,19 @@ def main() -> int:
 
     perimes: list[str] = []
     absents: list[str] = []
+    orphelins: list[str] = []
     ecrits = 0
 
     for nom in DOSSIERS:
         dossier = coffre / nom
         if not dossier.is_dir():
             absents.append(nom)
+            # Un index dont le dossier a disparu (bascule `renommage-dossiers` :
+            # `index-0-projets.md` resté après `0-PROJETS/` → `PROJETS/`) est un
+            # orphelin à retirer.
+            cible = sortie / nom_index(nom)
+            if cible.is_file():
+                orphelins.append(str(cible.relative_to(coffre)))
             continue
         cible = sortie / nom_index(nom)
         neuf = rendre(nom, dossier)
@@ -213,11 +223,17 @@ def main() -> int:
               file=sys.stderr)
 
     if args.verifier:
-        if perimes:
-            print("Index périmés ou absents (%d) :" % len(perimes),
-                  file=sys.stderr)
-            for p in perimes:
-                print("  - %s" % p, file=sys.stderr)
+        if perimes or orphelins:
+            if orphelins:
+                print("Index orphelins (%d) — leur dossier n'existe plus :"
+                      % len(orphelins), file=sys.stderr)
+                for o in orphelins:
+                    print("  - %s" % o, file=sys.stderr)
+            if perimes:
+                print("Index périmés ou absents (%d) :" % len(perimes),
+                      file=sys.stderr)
+                for p in perimes:
+                    print("  - %s" % p, file=sys.stderr)
             print("Lancer : python3 IA/skills/traitement-des-notes/scripts/"
                   "indexer_coffre_parent.py --appliquer", file=sys.stderr)
             return 1
@@ -225,8 +241,13 @@ def main() -> int:
         return 0
 
     if args.appliquer:
+        for rel in orphelins:
+            (coffre / rel).unlink(missing_ok=True)
+            print("  - retiré : %s" % rel)
         print("\nFait : %d index écrit(s)." % ecrits)
     else:
+        for rel in orphelins:
+            print("  - %s (orphelin, serait retiré)" % rel)
         print("\nAperçu — relancer avec --appliquer pour écrire. "
               "Rien n'a été modifié.")
     return 0

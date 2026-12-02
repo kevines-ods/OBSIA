@@ -2,7 +2,7 @@
 schema: 1
 kind: skill
 name: cloture-de-session
-description: Tenir le carnet d'un chantier et clore une séance — reprendre un chantier interrompu au démarrage, écrire l'étape en cours avant d'agir, mettre à jour le résumé du projet, distiller le durable vers profil/préférences/expériences, geler un chantier clos dans `0-MEMOIRES/`. À charger au démarrage pour reprendre après une coupure, et en fin de séance ou quand un lot de travail est livré.
+description: Tenir le carnet d'un chantier et clore une séance — reprendre un chantier interrompu au démarrage, écrire l'étape en cours avant d'agir, mettre à jour le résumé du projet, distiller le durable vers profil/préférences/expériences, geler un chantier clos dans `MEMOIRES/`. À charger au démarrage pour reprendre après une coupure, et en fin de séance ou quand un lot de travail est livré.
 module: noyau
 type: core
 read_only: false
@@ -33,29 +33,30 @@ Ne pas se fier à sa mémoire de la conversation : lire le diff.
 
 | La séance portait sur… | Carnet et résumé dans… |
 | --- | --- |
-| l'outil lui-même — un skill, un agent, un script du dépôt | `Mon coffre/0-PROJETS/obsia/<chantier>/` |
-| un autre projet — du coffre ou de l'utilisateur | `Mon coffre/0-PROJETS/<projet>/<chantier>/` |
-| rien de tout cela — dépannage, correction ponctuelle — qui laisse un suspens | le carnet du jour du projet de domaine (§6) : `Mon coffre/0-PROJETS/obsia/carnets/`, ou `0-PROJETS/<domaine>/carnets/` ; aucun projet : demander |
+| l'outil lui-même — un skill, un agent, un script du dépôt | `Mon coffre/PROJETS/obsia/<chantier>/` |
+| un autre projet — du coffre ou de l'utilisateur | `Mon coffre/PROJETS/<projet>/<chantier>/` |
+| rien de tout cela — dépannage, correction ponctuelle — qui laisse un suspens | le carnet du jour du projet de domaine (§6) : `Mon coffre/PROJETS/obsia/carnets/`, ou `PROJETS/<domaine>/carnets/` ; aucun projet : demander |
 | la même chose, bouclée dans la séance | aucun carnet : les actions au journal `Mon coffre/_MAINTENANCE/journal-des-seances.md`, la leçon dans `expériences/` (`contrat-memoire-cloture`) |
-| une tâche terminée qui laisse un état à tenir à jour | `Mon coffre/0-PERSONNELS/<sujet>.md`, avec `auteur: <nom-agent>` |
+| une tâche terminée qui laisse un état à tenir à jour | `Mon coffre/PERSONNELS/<sujet>.md`, avec `auteur: <nom-agent>` |
 
 Test (§7.3.1) : *est-ce que ça décrit le produit ?* Si oui, ça s'écrit dans le
 dépôt produit — `IA/`, `scripts/` — et se relit dans la PR. Sinon, c'est de
-la mémoire, et elle vit dans le coffre parent, sous `0-…`. Le carnet et le
+la mémoire, et elle vit dans le coffre parent, sous les dossiers du coffre
+(`PROJETS/`, `MEMOIRES/`, …). Le carnet et le
 résumé sont **toujours** de la mémoire : coffre parent, même pour un chantier
 du dépôt. Dans le doute, demander plutôt que de créer un projet par défaut — une
 tâche terminée n'est pas un projet.
 
 **Le carnet** — `carnets/AAAA-MM-JJ-<chantier>-<sujet>.md`, un par chantier. Il
 vit dans le `carnets/` du **dossier de son chantier** —
-`0-PROJETS/<projet>/<chantier>/carnets/`. Le garde (§6, `verifier_carnet`)
+`PROJETS/<projet>/<chantier>/carnets/`. Le garde (§6, `verifier_carnet`)
 exige que le nom du fichier et le champ `projet:` portent tous deux le nom de
 **ce dossier** : le chantier ici, et le projet pour une séance sans chantier,
 écrite dans le `carnets/` du projet. Il s'écrit **pendant** la séance (voir
 « En cours de route » plus bas) ; à la clôture, on le relit, on complète, on
 règle `statut:`.
 
-**Un chantier est un dossier à lui** — `0-PROJETS/<projet>/<chantier>/`, avec
+**Un chantier est un dossier à lui** — `PROJETS/<projet>/<chantier>/`, avec
 ses `carnets/`, ses `documents/` et son `<chantier> — résumé.md`. Le nom du
 dossier dit le chantier, pas l'agent. Un seul niveau : pas de chantier dans un
 chantier.
@@ -109,15 +110,15 @@ destinataire : personne ne le rouvrira. Une case restée sans destination oblige
 reprendre le `## État` : c'est le signe qu'un arbitrage manque, pas une raison de
 geler.
 
-Puis le **dossier entier du chantier** — `0-PROJETS/<projet>/<chantier>/` —
-quitte `0-PROJETS/` pour `0-MEMOIRES/<projet>/<chantier>/` : le `— résumé` devenu
+Puis le **dossier entier du chantier** — `PROJETS/<projet>/<chantier>/` —
+quitte `PROJETS/` pour `MEMOIRES/<projet>/<chantier>/` : le `— résumé` devenu
 bilan, les carnets passés `statut: clos`, les documents. Le dossier gelé ne se
 modifie plus jamais, et le durable a été distillé **avant**
-vers `0-SAVOIRS/`, `0-MEMOIRES/préférences/` ou
-`0-MEMOIRES/<nom-agent>/expériences/` (§6). La vision et le résumé du domaine,
-eux, **restent** dans `0-PROJETS/` — on n'archive pas un domaine vivant. Rouvrir
-un chantier le ramène dans `0-PROJETS/` avec `statut: en cours`, **sans copie
-laissée** dans `0-MEMOIRES/`.
+vers `SAVOIRS/`, `MEMOIRES/préférences/` ou
+`MEMOIRES/<nom-agent>/expériences/` (§6). La vision et le résumé du domaine,
+eux, **restent** dans `PROJETS/` — on n'archive pas un domaine vivant. Rouvrir
+un chantier le ramène dans `PROJETS/` avec `statut: en cours`, **sans copie
+laissée** dans `MEMOIRES/`.
 
 Le carnet, à la clôture, voit sa section `## Étape en cours` devenir un avis de
 clôture, l'état de la séance restant conservé en citation.
@@ -125,11 +126,11 @@ clôture, l'état de la séance restant conservé en citation.
 **Clore un carnet de séance sans chantier.** Même logique, en plus léger :
 pas de dossier ni de bilan à coiffer. Dès que son suspens est levé, régler
 `statut: clos`, puis déplacer le fichier au même instant de
-`0-PROJETS/<projet>/carnets/` vers `0-MEMOIRES/<projet>/carnets/` — à l'écart
+`PROJETS/<projet>/carnets/` vers `MEMOIRES/<projet>/carnets/` — à l'écart
 des chantiers clos, pour qu'on ne le prenne pas pour un chantier. Le dossier
 `carnets/` n'existe que s'il y a déjà un carnet à y mettre.
 
-`0-MEMOIRES/` n'est gelé **qu'à moitié** : le dossier du chantier qu'on vient d'y
+`MEMOIRES/` n'est gelé **qu'à moitié** : le dossier du chantier qu'on vient d'y
 déposer ne bouge plus, mais `préférences/` et `<nom-agent>/expériences/`, qui
 vivent dans le même dossier, se corrigent sur place comme avant (§6).
 
@@ -141,9 +142,9 @@ que ça ne vaut que pour ce projet ?** Si non, ça remonte, selon le tableau du
 
 | Ce qu'on a appris | Destination |
 | --- | --- |
-| un fait stable sur l'utilisateur, son poste, son infrastructure | `0-PERSONNELS/profil-utilisateur.md` |
-| un goût, une règle qui vaudra ailleurs | `0-MEMOIRES/préférences/<sujet>.md` |
-| une leçon tirée d'un échec ou d'une réussite | `0-MEMOIRES/<nom-agent>/expériences/<sujet>.md` |
+| un fait stable sur l'utilisateur, son poste, son infrastructure | `PERSONNELS/profil-utilisateur.md` |
+| un goût, une règle qui vaudra ailleurs | `MEMOIRES/préférences/<sujet>.md` |
+| une leçon tirée d'un échec ou d'une réussite | `MEMOIRES/<nom-agent>/expériences/<sujet>.md` |
 
 Les deux premières destinations sont **communes à tous les agents** : on y
 corrige sur place, sans patch. Seul `expériences/` appartient à l'agent.
@@ -188,7 +189,7 @@ couche d'index.
 
 ```bash
 principal=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
-find "$principal/../0-PROJETS" "$principal/../0-MEMOIRES" "$principal/../0-SAVOIRS" \
+find "$principal/../PROJETS" "$principal/../MEMOIRES" "$principal/../SAVOIRS" \
   -name '*.md' ! -name sommaire.md -exec wc -m {} \; | sort -rn | head -5
 ```
 
@@ -212,7 +213,7 @@ python3 scripts/verifier_coffre.py
 
 Les zones d'écriture directe et celles qui passent par patch sont définies au
 §2 de `../system/VAULT-CONTRACT.md`. La distillation écrit dans le coffre
-parent (`0-SAVOIRS/`, `0-PERSONNELS/`) — zone directe, sauf le dossier d'un
+parent (`SAVOIRS/`, `PERSONNELS/`) — zone directe, sauf le dossier d'un
 autre agent.
 
 ## En cours de route — tenir le carnet
@@ -228,7 +229,7 @@ seulement à la fin : un carnet écrit après coup ne sert pas à reprendre.
     | while IFS= read -r arbre; do
         grep -rl --include='*.md' -e '^statut: en cours' "$arbre/mémoire/projets" 2>/dev/null
       done | xargs -r -d '\n' grep -l '^agent: <nom-agent>'
-  for nom in 0-PROJETS -PROJETS; do
+  for nom in PROJETS -PROJETS; do
     grep -rl --include='*.md' -e '^statut: en cours' "$principal/../$nom" 2>/dev/null \
       | xargs -r -d '\n' grep -l '^agent: <nom-agent>'
   done
@@ -238,7 +239,7 @@ seulement à la fin : un carnet écrit après coup ne sert pas à reprendre.
   on l'atteint depuis l'**arbre principal**, jamais depuis le `..` d'un worktree
   — un worktree vit ailleurs. Le premier bloc ne sert qu'à la bascule : il lit
   les carnets restés sous l'ancien `mémoire/projets/` du dépôt, y compris dans
-  les worktrees. Si `"$principal/../0-PROJETS"` n'existe pas, le dire — une
+  les worktrees. Si `"$principal/../PROJETS"` n'existe pas, le dire — une
   recherche vide n'est pas « aucun carnet ». Et **commiter le carnet à chaque
   étape**, c'est ce qui le fait survivre à la fermeture d'une séance.
 

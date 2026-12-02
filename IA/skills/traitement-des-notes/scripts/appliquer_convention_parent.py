@@ -7,9 +7,9 @@ Lit un dossier du coffre parent et ajoute le frontmatter minimal aux notes qui
 n'en ont pas, reprend les tags inline existants, et signale les tags qui
 sortent du vocabulaire contrôlé (IA/system/tags-du-coffre-parent.md).
 
-Par dossier, le `type` posé diffère : `0-SAVOIRS` → concept, `0-DOCUMENTS` → revue,
-`0-PROJETS` → projet, `0-PERSONNELS` → personnel, `0-MEMOIRES` → note (le
-catch-all « toute autre note classée » du registre). Pour `0-EN-VRAC`, aucun
+Par dossier, le `type` posé diffère : `SAVOIRS` → concept, `DOCUMENTS` → revue,
+`PROJETS` → projet, `PERSONNELS` → personnel, `MEMOIRES` → note (le
+catch-all « toute autre note classée » du registre). Pour `EN-VRAC`, aucun
 `type` n'est figé : il est décidé au classement, quand la note rejoint sa
 destination (skill `traitement-des-notes`). Un dossier dont le `type` est inconnu
 n'est **pas** écrit — un frontmatter sans `type` resterait « partiel » à jamais :
@@ -21,31 +21,31 @@ signalés. Les fichiers `sommaire.md` et `README.md` sont écartés : ce sont de
 fichiers de dossier, pas des notes, et l'installeur les a posés.
 
 **Parcours.** La descente est récursive — les notes vivent sous
-`0-PROJETS/<projet>/documents/` ou `0-MEMOIRES/<agent>/expériences/`, pas à plat
+`PROJETS/<projet>/documents/` ou `MEMOIRES/<agent>/expériences/`, pas à plat
 — et elle s'arrête sur la **frontière de mémoire** (dossier technique, ou tout
 dossier contenant un `.git`, où le §3 s'applique hors mémoire §7.3). Cette
 frontière est définie **une seule fois**, dans `scripts/convention_des_notes.py` :
 elle n'est pas redite ici. La racine du coffre est dispensée — le coffre est
 lui-même un dépôt — mais viser un sous-dossier hors mémoire
-(`0-PROJETS/<projet>/code/`, un dossier sous un `.git`) est refusé : on ne pose de
+(`PROJETS/<projet>/code/`, un dossier sous un `.git`) est refusé : on ne pose de
 frontmatter nulle part dans un autre dépôt.
 
-**Chantiers gelés.** Sous `0-MEMOIRES/`, la mémoire des agents
-(`0-MEMOIRES/préférences/`, `0-MEMOIRES/<agent>/expériences/`) est vivante, mais
+**Chantiers gelés.** Sous `MEMOIRES/`, la mémoire des agents
+(`MEMOIRES/préférences/`, `MEMOIRES/<agent>/expériences/`) est vivante, mais
 un chantier clos ne se modifie plus jamais (VAULT-CONTRACT.md §6). Ce script le
 constate par le chemin — sans lire la note ni deviner l'intention — et refuse
 toute écriture dans un dossier gelé, même si `--dossier` le désigne explicitement.
 La vivacité d'un `expériences/` se juge sur la liste des agents (`IA/agents/`) :
-`0-MEMOIRES/<projet>/expériences/` est un chantier, pas de la mémoire d'agent. Le
+`MEMOIRES/<projet>/expériences/` est un chantier, pas de la mémoire d'agent. Le
 dossier reste lisible : l'aperçu s'affiche, l'écriture non.
 
 Bibliothèque standard uniquement ; outil de la machine, pas de CI.
 
 Usage :
-    python3 appliquer_convention_parent.py                 # 0-SAVOIRS, aperçu
+    python3 appliquer_convention_parent.py                 # SAVOIRS, aperçu
     python3 appliquer_convention_parent.py --appliquer
-    python3 appliquer_convention_parent.py --dossier=0-DOCUMENTS
-    python3 appliquer_convention_parent.py --dossier=0-EN-VRAC
+    python3 appliquer_convention_parent.py --dossier=DOCUMENTS
+    python3 appliquer_convention_parent.py --dossier=EN-VRAC
     python3 appliquer_convention_parent.py --racine /chemin/du/coffre
 """
 
@@ -78,16 +78,16 @@ if str(_RACINE_DEPOT / "scripts") not in sys.path:
 # La convention des notes vit dans le moteur partagé, en un seul exemplaire.
 from convention_des_notes import (  # noqa: E402
     DOSSIERS_HORS_MEMOIRE, est_depot_imbrique, est_gele, extraire_frontmatter,
-    liste_des_agents, lire_registre, notes_du_dossier, point_de_depart_ecarte,
-    tags_inline)
+    liste_des_agents, lire_registre, nom_canonique, notes_du_dossier,
+    point_de_depart_ecarte, tags_inline)
 
-# Dossiers de connaissance : un type est posé. 0-EN-VRAC en est absent : le type
-# y est décidé au classement, pas figé d'avance. 0-MEMOIRES prend `note`, le
+# Dossiers de connaissance : un type est posé. EN-VRAC en est absent : le type
+# y est décidé au classement, pas figé d'avance. MEMOIRES prend `note`, le
 # catch-all du registre (« toute autre note classée ») : la mémoire vivante n'a
 # pas de type plus précis, et un frontmatter sans type serait partiel à jamais.
-TYPES = {"0-SAVOIRS": "concept", "0-DOCUMENTS": "revue",
-         "0-PROJETS": "projet", "0-PERSONNELS": "personnel",
-         "0-MEMOIRES": "note"}
+TYPES = {"SAVOIRS": "concept", "DOCUMENTS": "revue",
+         "PROJETS": "projet", "PERSONNELS": "personnel",
+         "MEMOIRES": "note"}
 
 # La frontière de mémoire, le parcours des notes, la lecture du frontmatter, le
 # vocabulaire des tags et les règles de mémoire gelée viennent du moteur partagé
@@ -101,7 +101,7 @@ def trouver_racine_depot(script: Path) -> Path | None:
 
 
 def bloc_frontmatter(type_note: str | None, tags: list[str]) -> str:
-    """Bloc YAML minimal ; `type` absent si type_note est None (0-EN-VRAC)."""
+    """Bloc YAML minimal ; `type` absent si type_note est None (EN-VRAC)."""
     lignes = ["---"]
     if type_note:
         lignes.append("type: %s" % type_note)
@@ -134,8 +134,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--appliquer", action="store_true",
                     help="écrit les notes sans frontmatter (défaut : aperçu)")
-    ap.add_argument("--dossier", default="0-SAVOIRS",
-                    help="dossier du coffre parent à traiter (défaut : 0-SAVOIRS)")
+    ap.add_argument("--dossier", default="SAVOIRS",
+                    help="dossier du coffre parent à traiter (défaut : SAVOIRS)")
     ap.add_argument("--racine", type=Path, default=None,
                     help="racine du coffre parent (défaut : parent du dépôt OBSIA)")
     args = ap.parse_args()
@@ -147,7 +147,18 @@ def main() -> int:
         return 1
     agents = liste_des_agents(racine_depot)   # la mémoire vivante d'un agent
     coffre = (args.racine or racine_depot.parent).resolve()
+    morceaux = [m for m in args.dossier.replace("\\", "/").split("/")
+                if m not in ("", ".")]
+    dossier_haut = nom_canonique(morceaux[0].upper()) if morceaux else ""
     dossier = coffre / args.dossier
+    if not dossier.is_dir() and dossier_haut:
+        # Bascule `renommage-dossiers` : la zone vit peut-être encore sous un
+        # ancien nom (`0-SAVOIRS/`, `-SAVOIRS/`).
+        for variante in ("0-" + dossier_haut, "-" + dossier_haut):
+            candidat = coffre / variante / "/".join(morceaux[1:])
+            if candidat.is_dir():
+                dossier = candidat
+                break
     if not dossier.is_dir():
         print("Dossier introuvable : %s" % dossier, file=sys.stderr)
         return 1
@@ -160,7 +171,7 @@ def main() -> int:
 
     connus = lire_registre(racine_depot)
     gele = est_gele(dossier, coffre, agents)
-    # Les notes de 0-PROJETS/ et 0-MEMOIRES/ vivent en sous-dossiers : sans
+    # Les notes de PROJETS/ et MEMOIRES/ vivent en sous-dossiers : sans
     # descente récursive, ces deux dossiers passent pour vides. `notes_du_dossier`
     # écarte en chemin les dossiers techniques (`.git`, `.stversions`,
     # `node_modules/`, `code/`…).
@@ -170,17 +181,16 @@ def main() -> int:
         return 0
 
     # Le `type` se décide par destination, sur le premier composant significatif
-    # du chemin : `./0-MEMOIRES`, `0-MEMOIRES/` et `0-MEMOIRES/préférences`
-    # donnent tous `0-MEMOIRES`. `.` ne donne rien : le type reste inconnu.
-    morceaux = [m for m in args.dossier.replace("\\", "/").split("/")
-                if m not in ("", ".")]
-    dossier_haut = morceaux[0].upper() if morceaux else ""
+    # du chemin : `./MEMOIRES`, `MEMOIRES/` et `MEMOIRES/préférences`
+    # donnent tous `MEMOIRES`. `.` ne donne rien : le type reste inconnu.
+    # (`morceaux` et `dossier_haut` sont calculés plus haut, avant la résolution
+    # du dossier réel.)
     type_note = TYPES.get(dossier_haut)
-    # Seul 0-EN-VRAC écrit sans `type` : le skill y prévoit « tags seulement », le
+    # Seul EN-VRAC écrit sans `type` : le skill y prévoit « tags seulement », le
     # type étant décidé au classement. Partout ailleurs un `type` du registre est
     # requis ; sans lui, on signale au lieu d'écrire — sinon le frontmatter
     # resterait « partiel » à jamais.
-    type_connu = type_note is not None or dossier_haut == "0-EN-VRAC"
+    type_connu = type_note is not None or dossier_haut == "EN-VRAC"
     a_ecrire: list[tuple[Path, str]] = []
     gelees: int = 0
     sans_type: int = 0

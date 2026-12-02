@@ -66,13 +66,13 @@ class TestZonesDEcriture(unittest.TestCase):
         return chemin
 
     def test_les_projets_et_les_chantiers_geles_portent_des_sommaires(self):
-        self.dossier("0-PROJETS")
-        self.dossier("0-MEMOIRES")
-        self.assertEqual([str(self.coffre / "0-MEMOIRES"), str(self.coffre / "0-PROJETS")],
+        self.dossier("PROJETS")
+        self.dossier("MEMOIRES")
+        self.assertEqual([str(self.coffre / "MEMOIRES"), str(self.coffre / "PROJETS")],
                          RS.racines_de_memoire())
 
     def test_les_autres_zones_n_en_portent_pas(self):
-        for nom in ("0-SAVOIRS", "0-DOCUMENTS", "0-PERSONNELS", "0-EN-VRAC",
+        for nom in ("SAVOIRS", "DOCUMENTS", "PERSONNELS", "EN-VRAC",
                     "-PROJETS", "-SAVOIRS", "-EN-VRAC", "0-MAINTENANCE"):
             self.dossier(nom)
         self.assertEqual([], RS.racines_de_memoire())
@@ -92,7 +92,7 @@ class TestZonesDEcriture(unittest.TestCase):
 
     def test_le_code_d_un_projet_ne_recoit_pas_de_sommaire(self):
         """Le `code/` d'un projet est un dépôt Git distinct (§7.3) : hors mémoire."""
-        projet = self.dossier("0-PROJETS/monprojet")
+        projet = self.dossier("PROJETS/monprojet")
         (projet / "2026-10-01-monprojet-note.md").write_text(
             "# Note\n\nLe chapeau du projet.\n", encoding="utf-8")
         code = projet / "code"
@@ -107,7 +107,7 @@ class TestZonesDEcriture(unittest.TestCase):
 
     def test_un_depot_git_imbrique_ne_recoit_pas_de_sommaire(self):
         """Tout dossier portant un `.git` (dossier ou fichier) est hors mémoire."""
-        gel = self.dossier("0-MEMOIRES/assistant")
+        gel = self.dossier("MEMOIRES/assistant")
         (gel / "2026-10-01-assistant-note.md").write_text(
             "# Note\n\nLe chapeau du chantier.\n", encoding="utf-8")
         imbrique = gel / "outil"
@@ -131,7 +131,7 @@ class TestZonesDEcriture(unittest.TestCase):
         racine : on résume toujours le dossier par lequel on entre — sans quoi
         le coffre, qui est lui-même un dépôt, n'aurait aucun sommaire.
         """
-        memoire = self.dossier("0-MEMOIRES")
+        memoire = self.dossier("MEMOIRES")
         (memoire / ".git").write_text("gitdir: ailleurs\n", encoding="utf-8")
         (memoire / "2026-10-02-agent-note.md").write_text(
             "# Note\n\nLe chapeau de la note.\n", encoding="utf-8")
@@ -161,7 +161,7 @@ class TestLigneDeCommande(unittest.TestCase):
         RS.RACINE = str(self.racine)
         RS.COFFRE = str(self.coffre)
         RS.ANCIENNE_MEMOIRE = str(self.racine / "mémoire")
-        gel = self.coffre / "0-MEMOIRES" / "assistant"
+        gel = self.coffre / "MEMOIRES" / "assistant"
         gel.mkdir(parents=True)
         (gel / "2026-10-01-assistant-note.md").write_text(
             "# Note\n\nLe chapeau du chantier.\n", encoding="utf-8")
@@ -260,7 +260,7 @@ class TestVerification(unittest.TestCase):
         RS.RACINE = str(self.racine)
         RS.COFFRE = str(self.coffre)
         RS.ANCIENNE_MEMOIRE = str(self.racine / "mémoire")
-        gel = self.coffre / "0-MEMOIRES" / "assistant"
+        gel = self.coffre / "MEMOIRES" / "assistant"
         gel.mkdir(parents=True)
         (gel / "2026-10-01-assistant-note.md").write_text(
             "# Note\n\nLe chapeau du chantier.\n", encoding="utf-8")
@@ -282,7 +282,7 @@ class TestVerification(unittest.TestCase):
         code, erreurs = self.lancer(["--verifier"])
 
         self.assertEqual(1, code)
-        self.assertIn("  - 0-MEMOIRES/assistant/sommaire.md", erreurs)
+        self.assertIn("  - MEMOIRES/assistant/sommaire.md", erreurs)
         self.assertEqual("À RAFRAÎCHIR\n", self.sommaire.read_text(encoding="utf-8"))
 
     def test_verifier_ne_signale_rien_quand_tout_est_a_jour(self):

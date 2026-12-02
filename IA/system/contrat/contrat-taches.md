@@ -22,7 +22,7 @@ celui qui l'exécute. Deux emplacements, selon ce que la tâche fait :
 | La tâche… | Vit dans | Écriture |
 | --- | --- | --- |
 | est générique — elle vaudrait pour toute installation d'OBSIA | `IA/tâches/<nom>.md` (dépôt produit) | patch Git revu |
-| est **propre à cette installation** — elle sert, nomme un rôle d'une machine précise du parc de l'utilisateur, ou n'a de sens que pour le mainteneur de ce coffre (une publication depuis son dépôt privé, par exemple) — rien qui vaudrait pour toute installation d'OBSIA | `Mon coffre/0-PROJETS/tâches-planifiées/<nom>.md` (coffre parent) | écriture directe tracée (§7.4) |
+| est **propre à cette installation** — elle sert, nomme un rôle d'une machine précise du parc de l'utilisateur, ou n'a de sens que pour le mainteneur de ce coffre (une publication depuis son dépôt privé, par exemple) — rien qui vaudrait pour toute installation d'OBSIA | `Mon coffre/PROJETS/tâches-planifiées/<nom>.md` (coffre parent) | écriture directe tracée (§7.4) |
 
 Le fichier retrouvé, où qu'il soit, est la source de vérité pour cette tâche ;
 le timer systemd, le planificateur du harness ou le cron de la machine n'en

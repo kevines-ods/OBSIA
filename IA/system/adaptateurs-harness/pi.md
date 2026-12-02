@@ -191,7 +191,7 @@ supprime ce doute pour le prix d'une commande.
 Ce que le répertoire de lancement change, c'est ce qui est **chargé tout
 seul** — pas ce qui est **atteignable**. Faute de restriction de chemin, le
 coffre parent reste accessible dans les deux cas ; dans la voie B il s'atteint
-par `..`, et les dossiers de mémoire s'écrivent `../0-SAVOIRS/` depuis le dépôt
+par `..`, et les dossiers de mémoire s'écrivent `../SAVOIRS/` depuis le dépôt
 (§7).
 
 Régénérer le prompt après toute modification d'un frontmatter : un cerveau
@@ -200,8 +200,8 @@ généré une fois décrit le coffre tel qu'il était (§11).
 ## 6. Vérifier
 
 Les vérifications communes de `commun.md` d'abord (dont celle du secret) : lister la racine du
-coffre, lire une note de `Mon coffre/0-SAVOIRS/`, retrouver le registre des
-tags. ⚠️ écrire `./0-SAVOIRS`, jamais `0-SAVOIRS` nu.
+coffre, lire une note de `Mon coffre/SAVOIRS/`, retrouver le registre des
+tags. ⚠️ écrire `./SAVOIRS`, jamais `SAVOIRS` nu.
 
 Trois de plus, propres à cette fiche — chacune prouve une chose que la
 précédente ne prouve pas :
