@@ -3,8 +3,10 @@ schema: 1
 kind: module
 name: messagerie
 description: Lire, chercher et envoyer des courriels depuis une boîte Gmail — documents produits joints, envoi toujours confirmé.
+description_en: Read, search and send emails from a Gmail inbox — produced documents attached, sending always confirmed.
 essentiel: false
 question: Veux-tu que les agents puissent lire ta boîte Gmail et envoyer des courriels en ton nom ?
+question_en: Do you want the agents to read your Gmail inbox and send emails on your behalf?
 requiert:
   - noyau
 ---

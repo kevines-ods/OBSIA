@@ -303,6 +303,21 @@ def dossier_modules(racine: Path = RACINE_DEFAUT) -> Path:
     return racine / "IA" / "system" / "modules"
 
 
+def normaliser_requiert(valeur) -> list[str]:
+    """Normalise `requiert` en liste de chaînes, sans jamais lever.
+
+    Le frontmatter accepte deux écritures : liste à tirets (`requiert:\\n  - noyau`,
+    → ``list``) ou scalaire en ligne (`requiert: noyau`, → ``str``). Une valeur
+    inattendue (`requiert: true`, entier, ``None``) donne ``[]`` plutôt qu'un
+    ``TypeError`` ou une liste de caractères.
+    """
+    if isinstance(valeur, str):
+        return [valeur]
+    if not isinstance(valeur, (list, tuple)):
+        return []
+    return [v for v in valeur if isinstance(v, str)]
+
+
 def lire_modules(racine: Path = RACINE_DEFAUT) -> list[dict]:
     """Les modules du catalogue, triés : le noyau d'abord, puis par nom."""
     dossier = dossier_modules(racine)
@@ -314,7 +329,10 @@ def lire_modules(racine: Path = RACINE_DEFAUT) -> list[dict]:
         fm = lire_frontmatter(chemin)
         if fm and fm.get("kind") == "module":
             fm["_fichier"] = chemin.name
-            fm.setdefault("requiert", [])
+            # Normalisé à la source (T1.6-N2) : `requiert: noyau` en scalaire
+            # itérerait ses caractères dans resoudre_dependances ; toutes les
+            # lectrices de lire_modules reçoivent une liste de chaînes.
+            fm["requiert"] = normaliser_requiert(fm.get("requiert"))
             fm.setdefault("sondes", [])
             modules.append(fm)
 

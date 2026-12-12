@@ -3,8 +3,10 @@ schema: 1
 kind: module
 name: recherche-web
 description: Recherche web par un méta-moteur auto-hébergé — SearXNG, sans compte ni traçage.
+description_en: Web search through a self-hosted meta search engine — SearXNG, no account, no tracking.
 essentiel: false
 question: Veux-tu que les agents puissent chercher sur le web avec un moteur SearXNG (déjà installé ou à installer plus tard) ?
+question_en: Do you want the agents to search the web with a SearXNG engine (already installed or to be installed later)?
 requiert:
   - noyau
 ---

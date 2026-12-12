@@ -44,6 +44,9 @@ trancher, et se dit comme tel.
   contenu.
 - Les **rétroliens** s'écrivent `[[Nom exact de la note]]`, sans chemin de
   dossier, vers des notes existantes et au nom unique (§7.5).
+- La **syntaxe propre à Obsidian** — lien vers un titre ou un bloc, inclusion,
+  encadré, propriété, commentaire — : lire
+  `references/traitement-des-notes-syntaxe-obsidian.md` avant d'en écrire.
 
 ## Procédure — note d'`EN-VRAC/`
 

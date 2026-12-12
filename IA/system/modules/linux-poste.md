@@ -3,8 +3,10 @@ schema: 1
 kind: module
 name: linux-poste
 description: Diagnostiquer et corriger un système Linux — services, journaux, charge, disque, mémoire, réseau ; optimisation et entretien propres à CachyOS.
+description_en: Diagnose and fix a Linux system — services, logs, load, disk, memory, network; CachyOS-specific optimization and maintenance.
 essentiel: false
 question: Veux-tu que les agents sachent diagnostiquer et réparer une machine Linux (services en panne, disque plein, journaux) ?
+question_en: Do you want the agents to diagnose and repair a Linux machine (broken services, full disk, logs)?
 sondes:
   - commande:systemctl
   - commande:journalctl

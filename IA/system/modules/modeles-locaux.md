@@ -3,8 +3,10 @@ schema: 1
 kind: module
 name: modeles-locaux
 description: Délégation de tâches simples à un modèle local servi par une API compatible OpenAI, sans lui transmettre le contexte du coffre.
+description_en: Delegate simple tasks to a local model served over an OpenAI-compatible API, without giving it the vault's context.
 essentiel: false
 question: Veux-tu que les agents confient des tâches simples (résumer, traduire, trier) à une IA qui tourne sur ta machine, comme Ollama (déjà installée ou à installer plus tard) ?
+question_en: Do you want the agents to hand simple tasks (summarize, translate, sort) to an AI running on your machine, like Ollama (already installed or to be installed later)?
 sondes:
   - commande:llama-server
   - commande:llama-swap

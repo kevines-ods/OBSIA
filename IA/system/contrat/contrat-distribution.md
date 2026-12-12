@@ -56,8 +56,10 @@ Un **module** regroupe ce qui n'a de sens qu'ensemble. Il vit dans
 | `kind` | `module` | oui | |
 | `name` | texte | oui | identique au nom du fichier, et **unique dans tout le coffre parent** comme n'importe quelle note (§6) — un module `sauvegardes` à côté d'un skill `sauvegardes` casse les rétroliens |
 | `description` | texte | oui | une ligne |
+| `description_en` | texte | oui | la description en anglais, une ligne — lue par l'installeur hors français |
 | `essentiel` | booléen | oui | `true` = toujours installé, aucune question posée |
 | `question` | texte | si non essentiel | ce que l'installeur demande. Un module non essentiel sans question ne pourrait jamais être choisi. |
+| `question_en` | texte | si `question` | la question en anglais |
 | `sondes` | liste | non | ce que la machine peut constater seule (13.2) |
 | `requiert` | liste | non | modules entraînés par celui-ci |
 

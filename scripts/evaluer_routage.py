@@ -232,6 +232,32 @@ def collisions(sacs, idf, seuil):
     return trouvees
 
 
+def skills_du_coffre(coffre: Path | None = None) -> list[dict]:
+    """Les skills du registre privé du coffre parent (§7.3), marqués `_prive`.
+
+    Ils routent comme les autres : un skill personnel dont la description
+    recouvre celle d'un skill du dépôt détournerait la demande sans bruit. Ils
+    n'entrent jamais dans `routage-attendu.md`, fichier publié. Sans coffre
+    (CI, clone nu) : liste vide.
+    """
+    from verif_catalogue import dossier_skills_coffre
+    if coffre is None:
+        try:
+            from publier import depot_reel
+            coffre = depot_reel(RACINE).parent
+        except (RuntimeError, OSError, ImportError):
+            coffre = RACINE.parent
+    dossier = dossier_skills_coffre(coffre)
+    if dossier is None:
+        return []
+    prives = []
+    for chemin in sorted(dossier.glob("*.md")):
+        fm = lire_frontmatter(chemin)
+        if fm and fm.get("kind") == "skill" and fm.get("name"):
+            prives.append(dict(fm, _prive=True))
+    return prives
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--explique", metavar="DEMANDE",
@@ -247,11 +273,16 @@ def main() -> int:
     if not skills:
         print("Aucun skill lisible dans IA/skills/", file=sys.stderr)
         return 2
+    prives = skills_du_coffre()
     if opts.index_compact:
         from regenerate_index import premiere_phrase
-        skills = [dict(s, description=premiere_phrase(s.get("description", "")))
-                  for s in skills]
+        skills, prives = ([dict(s, description=premiere_phrase(s.get("description", "")))
+                           for s in liste] for liste in (skills, prives))
     sacs, idf = construire_index(skills)
+    # Les skills personnels n'entrent qu'aux collisions : les attentes de rang
+    # de `routage-attendu.md` décrivent le produit, et un registre privé ne
+    # fait pas échouer un commit du dépôt produit sur ces attentes-là.
+    sacs_complets, idf_complet = construire_index(skills + prives)
 
     if opts.explique:
         print("Demande : %s\n" % opts.explique)
@@ -275,11 +306,16 @@ def main() -> int:
     for demande, attendu in sans_objet:
         print("  · sans objet : `%s` n'est pas installé ici — « %s »"
               % (attendu, demande))
-    heurts = [(a, b, s) for a, b, s, raison in collisions(sacs, idf, opts.seuil_collision)
-              if raison is None]
-    admis = [(a, b, s, r) for a, b, s, r in collisions(sacs, idf, opts.seuil_collision)
-             if r is not None]
+    noms_prives = {s["name"] for s in prives}
+    toutes = collisions(sacs_complets, idf_complet, opts.seuil_collision)
+    heurts = [(a, b, s) for a, b, s, raison in toutes if raison is None]
+    # Même nom des deux côtés : le sac privé écrase le public, aucune
+    # collision ne se calculerait — on la pose d'office.
+    heurts += [(n, n, 1.0) for n in sorted(noms_prives & set(sacs))]
+    admis = [(a, b, s, r) for a, b, s, r in toutes if r is not None]
 
+    if prives:
+        print("  · %d skill(s) personnel(s) du coffre inclus au routage" % len(prives))
     for a, b, s, r in admis:
         print("  · collision admise : %s ↔ %s (%.2f) — %s" % (a, b, s, r))
 
@@ -304,7 +340,11 @@ def main() -> int:
         print("\nCollisions — %d paire(s) de descriptions trop proches :" % len(heurts),
               file=sys.stderr)
         for a, b, s in heurts:
-            print("  ✗ %s ↔ %s (%.2f)" % (a, b, s), file=sys.stderr)
+            marque = " — skill personnel du coffre" if noms_prives & {a, b} else ""
+            print("  ✗ %s ↔ %s (%.2f)%s" % (a, b, s, marque), file=sys.stderr)
+        if any(noms_prives & {a, b} for a, b, _ in heurts):
+            print("  Un skill personnel se corrige dans le registre du coffre "
+                  "(§7.3), pas dans le dépôt.", file=sys.stderr)
 
     print("\nUn échec ici veut dire : corriger la `description` du skill —", file=sys.stderr)
     print("c'est elle qui décide du déclenchement, pas ce registre.", file=sys.stderr)

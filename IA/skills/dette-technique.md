@@ -27,6 +27,7 @@ distinguer — pas à tout nettoyer.
 | dépendances | `montee-de-version`, étape 1 : en retard, abandonnées |
 | zones sans test | la couverture si l'outil existe, sinon la carte de `reprise-dun-projet` |
 | points chauds | fichiers les plus modifiés : seconde commande ci-dessous |
+| constats préexistants | ceux de `revue-de-code`, gravité **préexistant** |
 
 ```bash
 grep -rnE "TODO|FIXME|HACK|XXX" --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=build --exclude-dir=vendor --exclude-dir=target --exclude-dir=.venv <dépôt>

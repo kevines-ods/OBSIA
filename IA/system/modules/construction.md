@@ -3,8 +3,10 @@ schema: 1
 kind: module
 name: construction
 description: Construire des applications, sites et outils, ou faire évoluer un projet existant — les agents batisseur et codeur, les portes de création et le parcours de reprise, de refactoring et de dette technique.
+description_en: Build applications, websites and tools, or evolve an existing project — the builder and coder agents, the creation gates and the recovery, refactoring and technical-debt path.
 essentiel: false
 question: Veux-tu que les agents t'aident à construire des applications, des sites ou des outils, ou à faire évoluer un projet existant ?
+question_en: Do you want the agents to help you build applications, websites or tools, or to evolve an existing project?
 sondes:
   - commande:git
 requiert:

@@ -21,6 +21,8 @@ skills:
   - mermaid
   - cron
   - createur-de-skill
+  - outil-a-la-demande
+  - rangement-d-outil
   - cloture-de-session
   - orchestration-equipe
 mcp:

@@ -43,6 +43,13 @@ pour une revue ; la mémoire se relit dans l'historique du dépôt de données. 
   propres à cette installation — une machine précise du parc de l'utilisateur,
   ou son mainteneur (§12 du contrat, `contrat-taches`) : un fichier par tâche,
   créé ou corrigé sur place, jamais publié ;
+- `PROJETS/skills-personnels/` — **le registre privé des skills** propres à
+  cette installation (§7.3 du contrat) : un fichier `.md` par skill, à plat —
+  ni sous-dossier ni `scripts/`, un skill qui porte du code passe par une PR
+  vers `IA/skills/` —, créé ou corrigé sur place après preview (§7.4), jamais
+  publié. Le contrat s'y applique intégralement ; un skill personnel n'y
+  recopie ni n'y assouplit aucune règle. Il se rattache à ses agents par son
+  champ `agents:` (`contrat-frontmatter`), sans toucher leurs fiches ;
 - `PROJETS/<projet>/code/` — **le dépôt git d'un projet construit ici** :
   l'agent y écrit le code et ses documents, y commite. C'est un dépôt à part
   entière, versionné pour lui-même, et la seule zone du coffre parent où du
@@ -87,7 +94,8 @@ pour une revue ; la mémoire se relit dans l'historique du dépôt de données. 
 
 Une **note** de `PROJETS/` que l'agent n'a pas écrite n'est pas à lui : elle reste protégée
 comme le reste. Hors des dossiers de projet ci-dessus (note de suivi, vision, carnets,
-`code/`), du registre `PROJETS/tâches-planifiées/` et des
+`code/`), des registres `PROJETS/tâches-planifiées/` et
+`PROJETS/skills-personnels/` et des
 notes de référence ci-dessus, une écriture dans `PROJETS/`, `DOCUMENTS/` ou `PERSONNELS/` se limite au
 **dépôt d'une note classée venue d'`EN-VRAC/`**, et à rien d'autre. On n'y
 modifie **jamais** une note existante, même à la demande de l'utilisateur :
@@ -95,7 +103,7 @@ une note à enrichir repasse d'abord par `EN-VRAC/`, puis est classée. On n'y
 déplace ni n'y supprime rien.
 
 La note de suivi, la note de vision, les carnets, le profil, les préférences,
-les `expériences/` de l'agent, le registre des tâches planifiées et la note de
+les `expériences/` de l'agent, les registres des tâches et des skills et la note de
 référence sont les seules exceptions, et elles tiennent à la même raison : **ce sont les seules notes de
 ces dossiers dont l'agent est l'auteur ou le correcteur attitré.** Il les a
 créées, il les met à jour, personne d'autre n'écrit dedans. La règle générale
@@ -104,7 +112,8 @@ protège de rien quand l'agent corrige son propre texte, ou un fait sur son
 utilisateur. Ce qui rend la distinction visible sans ouvrir la note, c'est le
 suffixe ` — résumé` ou ` — vision`, le dossier `carnets/`, un chemin sous
 `PERSONNELS/`, le champ `auteur:`, ou un fichier à plat sous
-`PROJETS/tâches-planifiées/` : une note qui ne porte rien de tout cela
+`PROJETS/tâches-planifiées/` ou `PROJETS/skills-personnels/` : une note qui
+ne porte rien de tout cela
 n'est pas à l'agent.
 
 **Dans `MEMOIRES/`, seule la moitié gelée fait exception à tout** : un dossier

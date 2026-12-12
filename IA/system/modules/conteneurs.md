@@ -3,8 +3,10 @@ schema: 1
 kind: module
 name: conteneurs
 description: Conteneurs et reverse proxy — état, journaux, volumes, réseaux, compose, labels de routage, certificats TLS.
+description_en: Containers and reverse proxy — state, logs, volumes, networks, compose, routing labels, TLS certificates.
 essentiel: false
 question: Veux-tu que les agents sachent administrer des conteneurs Docker ?
+question_en: Do you want the agents to be able to administer Docker containers?
 sondes:
   - commande:docker
   - commande:podman

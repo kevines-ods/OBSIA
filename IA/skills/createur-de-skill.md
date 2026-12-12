@@ -2,7 +2,7 @@
 schema: 1
 kind: skill
 name: createur-de-skill
-description: Concevoir un nouveau skill OBSIA ou en réviser un — périmètre, dosage, forme de la consigne selon l'échec à corriger, découpage, frontmatter — en jouant le scénario à blanc avant de l'écrire, et rédiger une fiche MCP de `IA/MCP/`. À charger avant d'écrire ou de modifier un fichier de `IA/skills/` ou de `IA/MCP/`, y compris pour n'en changer que la description. Ne sert pas à exécuter un skill existant.
+description: Concevoir un nouveau skill OBSIA ou en réviser un — périmètre, dosage, forme de la consigne selon l'échec à corriger, découpage, frontmatter — en jouant le scénario à blanc avant de l'écrire, et rédiger une fiche MCP de `IA/MCP/`. À charger avant d'écrire ou de modifier un fichier de `IA/skills/`, de `IA/MCP/` ou un skill personnel du coffre, y compris pour n'en changer que la description. Ne sert pas à exécuter un skill existant.
 module: noyau
 type: core
 read_only: false
@@ -242,6 +242,32 @@ Deux règles, quelle que soit la forme retenue :
 - **une clause d'exemption ne borne rien** — « cette limite ne s'applique pas aux
   blocs de code » supprime encore les blocs de code. Si une partie de la sortie
   doit échapper à la règle, restructurer pour que la règle ne l'atteigne pas.
+
+## Registre privé ou dépôt
+
+Avant d'écrire, trancher où vit le skill — le test du §7.3.1 du contrat :
+
+- **il vaut pour toute installation** → `IA/skills/`, par PR (§2) ;
+- **il ne vaut que pour celle-ci** (une machine, un service, une habitude de
+  l'utilisateur) → le registre privé `PROJETS/skills-personnels/` du coffre,
+  écrit sur place après preview.
+
+Dans le doute, le registre privé : il est fait pour essayer.
+
+Un skill personnel prend la forme plate seule, et porte en plus le champ
+`agents:` (`contrat-frontmatter`) : c'est lui qui le rattache, la fiche d'agent
+ne change pas. Une fois écrit, régénérer l'index du registre
+(`scripts/index_skills_personnels.py`) puis passer le vérificateur ; un
+premier skill personnel demande aussi de régénérer l'`AGENTS.md` du coffre
+(`scripts/installer.py`), qui ne renvoie à l'index que s'il existe.
+
+**Promotion** : un skill personnel qui se révèle valoir pour toute
+installation passe au dépôt par une PR qui le pose dans `IA/skills/` — sans
+`agents:`, déclaré par les fiches d'agent, `module` du catalogue — relue comme
+un changement de la base. Après fusion, il quitte le registre sur accord de
+l'utilisateur (§2) : le vérificateur refuse deux skills du même nom. Un skill
+personnel qui a besoin de code (`scripts/`) ne peut vivre qu'au dépôt : c'est la
+même promotion.
 
 ## Procédure de création
 

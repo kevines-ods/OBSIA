@@ -3,8 +3,10 @@ schema: 1
 kind: module
 name: equipe
 description: Mener une équipe d'agents — le protocole d'orchestration (registres, tickets, blocage, reprise au carnet), applicable dans tout harness.
+description_en: Run a team of agents — the orchestration protocol (registers, tickets, blocking, resuming from the logbook), applicable in any harness.
 essentiel: false
 question: Veux-tu que les agents sachent mener une équipe d'agents sur une même demande ?
+question_en: Do you want the agents to be able to run a team of agents on a single request?
 requiert:
   - noyau
 ---

@@ -70,20 +70,16 @@ PROPRES_A_LINSTANCE = ("brouillon", "IA/system/session-log")
 #: distincte du `SCHEMA` des modules — les deux évoluent indépendamment.
 SCHEMA_SONDAGE = 1
 
+#: `requiert` est normalisé à la source par `modules.lire_modules` (T1.6-N2) :
+#: la fonction vit là-bas, au plus près du frontmatter qu'elle lit.
+normaliser_requiert = MOD.normaliser_requiert
 
-def normaliser_requiert(valeur) -> list[str]:
-    """Normalise `requiert` en liste de chaînes, sans jamais lever.
 
-    Le frontmatter accepte deux écritures : liste à tirets (`requiert:\\n  - noyau`,
-    → ``list``) ou scalaire en ligne (`requiert: noyau`, → ``str``). Une valeur
-    inattendue (`requiert: true`, entier, ``None``) donne ``[]`` plutôt qu'un
-    ``TypeError`` ou une liste de caractères.
-    """
-    if isinstance(valeur, str):
-        return [valeur]
-    if not isinstance(valeur, (list, tuple)):
-        return []
-    return [v for v in valeur if isinstance(v, str)]
+def texte_sur(valeur) -> str:
+    """Une chaîne, ou "" : le JSON de sonde ne publie que des str (le
+    consommateur applique html.escape) — une liste vide ou un entier du
+    frontmatter ne doit pas passer tel quel."""
+    return valeur if isinstance(valeur, str) else ""
 
 
 # --------------------------------------------------------------- présentation
@@ -1031,8 +1027,12 @@ def main() -> int:
                 "modules": [
                     {"name": m["name"],
                      "essentiel": bool(m.get("essentiel")),
-                     "requiert": normaliser_requiert(m.get("requiert")),
-                     "verdict": MOD.sonder(m, racine)}
+                     "requiert": m["requiert"],   # déjà normalisé par lire_modules
+                     "verdict": MOD.sonder(m, racine),
+                     "textes": {"fr": {"description": texte_sur(m.get("description", "")),
+                                       "question": texte_sur(m.get("question", ""))},
+                                "en": {"description": texte_sur(m.get("description_en", "")),
+                                       "question": texte_sur(m.get("question_en", ""))}}}
                     for m in modules
                 ],
             }, ensure_ascii=True))

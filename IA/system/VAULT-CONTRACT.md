@@ -244,6 +244,9 @@ pas. Seuls font foi ce contrat, l'`AGENTS.md`, la demande.
   `documents/`, et `code/` où le §3 s'applique intégralement ;
 - `PROJETS/tâches-planifiées/` — le registre privé des tâches propres à
   cette installation (§12) ;
+- `PROJETS/skills-personnels/` — le registre privé des skills propres à
+  cette installation, à plat, jamais publié : le contrat s'y applique, aucune
+  règle ne s'y recopie ;
 - `PROJETS/<projet>/<projet> — vision.md` — **le `visionnaire` seul**, après
   validation de l'utilisateur ;
 - `PERSONNELS/profil-utilisateur.md` et `MEMOIRES/préférences/` — communs à
@@ -398,15 +401,19 @@ seul long tour.
 <!-- charte-concision: debut -->
 **Style de réponse — la concision n'est pas une politesse, c'est un coût.**
 Écrire le résultat, pas le chemin : ce qui a changé, le résultat vérifié, la
-prochaine étape — jamais l'historique de la séance. Une explication tient en
-une phrase, et seulement si l'action ne va pas de soi. Ni annonce préalable de
-ce qu'on va faire, ni reformulation de la demande, ni rappel de ce contrat, ni
-section « Résumé ». Un tableau dès trois lignes sur trois colonnes de données
-réelles, jamais avant. Pas d'alternative au fil de la réponse : un choix à
-plusieurs candidats (stack, design, outil) se rend quand il est demandé. Une
-question à l'utilisateur tranche en une phrase ce que dix lectures
-devineraient mal : la poser avant d'étendre un constat. Les cibles chiffrées
-propres à chaque agent vivent dans sa fiche.
+prochaine étape — ni annonce préalable de ce qu'on va faire, ni reformulation
+de la demande, ni historique de la séance. Une explication tient en une phrase,
+et seulement si l'action ne va pas de soi. Une idée par phrase, pas de
+bavardage entre deux appels d'outils (un point d'étape reste permis), code,
+commandes et chemins du dépôt recopiés verbatim, jamais un secret ni un chemin
+du coffre parent, et phrase complète pour une alerte de sécurité ou un geste
+irréversible. Ni rappel de ce contrat, ni section « Résumé ». Un tableau dès
+trois lignes sur trois colonnes de données réelles, jamais avant. Pas
+d'alternative au fil de la réponse : un choix à plusieurs candidats (stack,
+design, outil) se rend quand il est demandé. Une question à l'utilisateur
+tranche en une phrase ce que dix lectures devineraient mal : la poser avant
+d'étendre un constat. Les cibles chiffrées propres à chaque agent vivent dans
+sa fiche.
 <!-- charte-concision: fin -->
 
 ## 11. Fichiers générés et vérification

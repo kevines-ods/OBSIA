@@ -688,6 +688,13 @@ def regle_de_zone(chemin):
             if len(seg) == 3 and seg[2].endswith(".md"):
                 return Regle(_TOUS, _TENUE_SUR_PLACE, "une tâche planifiée du coffre")
             return None
+        if seg[1] == "skills-personnels":
+            # Pas un projet : le registre privé des skills propres à cette
+            # installation (§7.3 du contrat). Un fichier par skill, à plat —
+            # ni sous-dossier, ni `scripts/`.
+            if len(seg) == 3 and seg[2].endswith(".md"):
+                return Regle(_TOUS, _TENUE_SUR_PLACE, "un skill personnel du coffre")
+            return None
         regle = _regle_du_projet(seg)
         if regle is not None:
             return regle

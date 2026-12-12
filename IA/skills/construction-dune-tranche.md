@@ -32,6 +32,12 @@ lecture évitent une tranche construite sur une décision qu'on croyait prise.
 finie quand Y et Z passent. »* Si l'énoncé est flou, la tranche est mal
 découpée : retourner au plan.
 
+**Confier la tranche au `codeur`** ne se fait que si elle est complète dans
+`docs/PLAN.md` : chaque bloc de son gabarit rempli (`plan-de-livraison`),
+« Hors périmètre » compris, et le statut `prête`. Il manque un bloc : le bâtisseur le
+complète d'abord. Un codeur à qui il manque du contexte s'arrête ou devine,
+et aucun des deux ne se voit avant la revue.
+
 ### Le journal de la tranche
 
 Ouvrir dans `docs/PLAN.md`, sous la phase, une ligne par pas **au moment où le
@@ -74,7 +80,9 @@ plausible et périmé sans le signaler.
 ## 4. Ne jamais élargir la tranche en cours
 
 **La règle du skill.** Tout ce qu'on découvre en chemin devient une **nouvelle
-tranche dans `docs/PLAN.md`** — jamais un ajout à celle-ci.
+tranche dans `docs/PLAN.md`** — jamais un ajout à celle-ci. Qui construit la
+note dans la section « Découvertes » de son compte rendu ; le bâtisseur, seul à
+écrire le plan, en fait la tranche.
 
 Trois formes de dérive, à reconnaître au moment où on les commet :
 
@@ -84,8 +92,14 @@ Trois formes de dérive, à reconnaître au moment où on les commet :
 | « je nettoie vite fait ce fichier » | un refactor qui noie le diff et rend la revue impossible |
 | « je le rends générique, ça servira » | une abstraction construite sur un seul cas, donc fausse |
 
-Noter la découverte dans le plan prend trente secondes et laisse la décision
+Noter la découverte prend trente secondes et laisse la décision
 à l'utilisateur. C'est tout l'objet du protocole.
+
+Une découverte **ne fait ni arrêter ni élargir** : une ligne (fichier,
+constat), et la tranche continue. Avant de rendre, `git diff --stat` contre la branche
+par défaut : tout fichier que la tranche ne devait pas toucher (son « Hors
+périmètre », `plan-de-livraison`) est rétabli, ou sa présence se justifie dans
+le compte rendu.
 
 ## 5. Montrer que ça marche
 

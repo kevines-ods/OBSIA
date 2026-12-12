@@ -69,6 +69,14 @@ Le message dit **pourquoi**, pas quoi : le diff dit déjà quoi.
 git push -u origin HEAD
 ```
 
+**Après le push, suivre la CI de la branche jusqu'à son verdict.** Un contrôle
+rouge se lit dans son journal avant toute correction ; le correctif reste dans
+la tranche et repart en relecture (§5). Un conflit avec la branche par défaut
+se règle par reprise sur elle, jamais par fusion dans la branche. **Deux
+essais sans vert, puis on remonte** à l'utilisateur, avec le contrôle et la
+ligne fautive. Un contrôle déjà instable sur la branche par défaut se signale,
+il ne se corrige pas dans cette PR. Ce suivi ne fusionne jamais.
+
 Si le dépôt n'a pas encore de distant — cas d'un projet créé à la porte 3 —
 demander à l'utilisateur avant de créer le dépôt en ligne : publier est une
 action à effet externe, et le choix public/privé lui appartient.

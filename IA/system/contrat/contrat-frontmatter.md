@@ -59,6 +59,17 @@ rien : la fiche entière reste lue en conversation.
 | --- | --- | --- |
 | `type` | `core` \| `outil` | `core` = indispensable au fonctionnement du coffre |
 
+**Skill personnel** — un skill du registre privé
+`Mon coffre/PROJETS/skills-personnels/` (§7.3 du contrat) porte les champs
+communs et `type`, plus :
+
+| Champ | Type | Obligatoire | Notes |
+| --- | --- | --- | --- |
+| `agents` | liste | oui | non vide ; chaque entrée nomme un agent existant (§1). Le rattachement va du skill à l'agent : la fiche d'agent ne change pas. Un skill `read_only: false` ne se rattache pas à un agent `read_only: true`. |
+
+Son `module` est libre, jamais confronté au catalogue ; son `name` n'entre en
+collision avec aucun skill d'`IA/skills/`. Il ne prend que la forme plate.
+
 **Emplacement d'un agent ou d'un skill**
 
 Un agent vit dans `IA/agents/<nom>.md`. Un skill prend deux formes — plate

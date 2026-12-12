@@ -10,6 +10,10 @@ comportement habituel de Claude Code.
 
 @IA/system/agents-index.md
 
+Un coffre peut porter des skills personnels, propres à cette installation : un
+registre privé `skills-personnels/` sous ses projets (§7.3). S'il existe, lis
+son index `sommaire-des-skills.md` au démarrage.
+
 Les index des skills (`IA/system/skills-index.md`) et des tâches
 (`IA/system/taches-index.md`) ne sont pas chargés d'office : ta fiche d'agent
 liste tes skills. Lis l'index des skills pour un skill hors de ta liste, celui

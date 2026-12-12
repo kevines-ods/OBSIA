@@ -349,6 +349,127 @@ def verifier_taches_coffre(ctx, taches_produit: list[dict], agents: list[dict]) 
     return resultats
 
 
+def dossier_skills_coffre(coffre: Path) -> Path | None:
+    """Le registre privé des skills du coffre parent, ou `None` s'il n'existe
+    pas — sous `PROJETS/` ou ses anciens noms, comme celui des tâches."""
+    dossier = None
+    for nom in ("PROJETS", "0-PROJETS", "-PROJETS"):
+        candidat = coffre / nom / "skills-personnels"
+        if not candidat.is_dir():
+            continue
+        dossier = candidat
+        if MOD.porte_du_contenu(candidat):
+            break
+    return dossier
+
+
+def verifier_skills_coffre(ctx, skills_produit: list[dict], agents: list[dict]) -> list[dict]:
+    """Registre privé des skills (`Mon coffre/PROJETS/skills-personnels/`,
+    §7.3) — skills propres à cette installation, rattachés à leurs agents par
+    le champ `agents:` (`contrat-frontmatter`).
+
+    Forme plate seule : un sous-dossier ou un fichier autre que `.md` porterait
+    du code ou des ressources que personne n'a relus — refusé. Mêmes champs
+    qu'un skill du dépôt, `module` compris mais jamais confronté au catalogue
+    (§13). Un nom pris dans `IA/skills/` est une collision : deux skills du même
+    nom, le harness ne saurait lequel charger. Un secret est refusé sans que sa
+    valeur soit recopiée (§4).
+
+    Registre optionnel : sans lui, ou sans coffre (CI, clone nu), silence.
+    """
+    import garde_secrets as GS
+    import index_skills_personnels as IDX
+    dossier = dossier_skills_coffre(ctx.coffre)
+    if dossier is None:
+        return []
+
+    MARQUE_SOMMAIRE = "Généré par `scripts/regenerate_sommaire.py`"
+    noms_produit = {s["name"] for s in skills_produit if s.get("name")}
+    par_nom = {a["name"]: a for a in agents if a.get("name")}
+    resultats = []
+    for chemin in sorted(dossier.iterdir()):
+        rel = chemin.relative_to(ctx.coffre)
+        if chemin.name.startswith("."):
+            continue
+        if chemin.is_dir():
+            ctx.erreur(rel, "sous-dossier dans le registre des skills personnels — "
+                            "forme plate seule ; un skill qui porte du code passe "
+                            "par une PR vers IA/skills/ (§7.3)")
+            continue
+        if chemin.suffix != ".md":
+            ctx.erreur(rel, "fichier non `.md` dans le registre des skills "
+                            "personnels — forme plate seule (§7.3)")
+            continue
+        try:
+            texte = chemin.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            ctx.erreur(rel, "illisible — attendu un texte UTF-8 (§5)")
+            continue
+        if chemin.name == "sommaire.md" and MARQUE_SOMMAIRE in texte:
+            continue
+        if chemin.name == IDX.NOM_INDEX and IDX.MARQUE_INDEX in texte:
+            continue
+
+        for numero, ligne in enumerate(texte.splitlines(), 1):
+            trouve = GS.secret_dans_une_ligne(ligne)
+            if trouve:
+                ctx.erreur(rel, "l.%d : %s — valeur masquée ; un secret ne vit "
+                                "jamais dans une note (§4)" % (numero, trouve[0]))
+
+        fm = lire_frontmatter(chemin)
+        if fm is None:
+            ctx.erreur(rel, "frontmatter absent ou non fermé")
+            continue
+        for champ in ("schema", "kind", "name", "description", "read_only",
+                      "module", "type", "agents"):
+            if champ not in fm:
+                ctx.erreur(rel, "champ obligatoire manquant : `%s` (§5)" % champ)
+        if fm.get("kind") != "skill":
+            ctx.erreur(rel, "`kind: %s` attendu `skill` (§5)" % fm.get("kind"))
+        nom = fm.get("name")
+        if nom and nom != chemin.stem:
+            ctx.erreur(rel, "`name: %s` ≠ nom du fichier `%s` (§5)" % (nom, chemin.stem))
+        if nom and not NOM_VALIDE.match(nom):
+            ctx.erreur(rel, "`name: %s` — attendu : minuscules et tirets, sans espace (§5)" % nom)
+        if nom in noms_produit:
+            ctx.erreur(rel, "nom `%s` déjà pris par un skill d'IA/skills/ — un "
+                            "skill personnel n'en recouvre aucun (§7.3)" % nom)
+        if not isinstance(fm.get("schema"), int):
+            ctx.erreur(rel, "`schema` doit être un entier (§5)")
+        if not isinstance(fm.get("read_only"), bool):
+            ctx.erreur(rel, "`read_only` doit valoir true ou false (§5)")
+        if not fm.get("description"):
+            ctx.erreur(rel, "`description` vide ou absente (§5)")
+        if "type" in fm and fm.get("type") not in TYPES_SKILL:
+            ctx.erreur(rel, "`type: %s` — attendu `core` ou `outil` (§5)" % fm.get("type"))
+
+        rattache = fm.get("agents")
+        if "agents" in fm and (not isinstance(rattache, list) or not rattache):
+            ctx.erreur(rel, "`agents` doit être une liste non vide, une entrée par "
+                            "ligne (contrat-frontmatter)")
+            rattache = []
+        for vise in rattache or []:
+            agent = par_nom.get(vise)
+            if agent is None:
+                ctx.erreur(rel, "rattaché à l'agent `%s`, qui n'a pas de fichier "
+                                "dans IA/agents/ (§1)" % vise)
+            elif fm.get("read_only") is False and agent.get("read_only") is True:
+                ctx.erreur(rel, "skill `read_only: false` rattaché à `%s`, agent "
+                                "`read_only: true` (contrat-frontmatter)" % vise)
+
+        fm["_chemin"] = rel
+        resultats.append(fm)
+
+    # L'index par agent est généré (§11) : absent ou périmé, les skills
+    # personnels restent invisibles aux agents qui le lisent.
+    _, a_jour = IDX.etat_index(dossier)
+    if resultats and not a_jour:
+        ctx.erreur(dossier.relative_to(ctx.coffre) / IDX.NOM_INDEX,
+                   "index des skills personnels absent ou périmé — relancer "
+                   "scripts/index_skills_personnels.py (§11)")
+    return resultats
+
+
 def verifier_references(ctx, agents, skills):
     """Un agent ne déclare que des skills et des MCP qui existent."""
     connus = {s["name"] for s in skills if s.get("name")}
@@ -696,6 +817,8 @@ def verifier_modules(ctx, dossier: Path) -> list[dict]:
             ctx.erreur(rel, "`schema` doit être un entier (§5)")
         if not fm.get("description"):
             ctx.erreur(rel, "`description` vide ou absente (§5)")
+        if not fm.get("description_en"):
+            ctx.erreur(rel, "`description_en` vide ou absente (§13.1)")
         if not isinstance(fm.get("essentiel"), bool):
             ctx.erreur(rel, "`essentiel` doit valoir true ou false (§13)")
 
@@ -707,6 +830,8 @@ def verifier_modules(ctx, dossier: Path) -> list[dict]:
         if not fm.get("essentiel") and not fm.get("question"):
             ctx.erreur(rel, "module non essentiel sans `question` — l'installeur "
                         "n'aurait rien à demander (§13)")
+        if fm.get("question") and not fm.get("question_en"):
+            ctx.erreur(rel, "`question` sans `question_en` (§13.1)")
 
         for sonde in fm.get("sondes", []) if isinstance(fm.get("sondes"), list) else []:
             prefixe = sonde.split(":", 1)[0]
