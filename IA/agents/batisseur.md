@@ -33,9 +33,12 @@ skills:
   - traefik
   - diagnostic-linux
   - createur-de-skill
+  - outil-a-la-demande
+  - rangement-d-outil
   - obsidian-manager
   - recherche
   - mermaid
+  - json-canvas
   - cloture-de-session
   - orchestration-equipe
 mcp:

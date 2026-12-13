@@ -3,8 +3,10 @@ schema: 1
 kind: module
 name: planification
 description: Tâches planifiées — registre `IA/tâches/`, instanciation en timers, réconciliation après un changement de machine ou de harness.
+description_en: Scheduled tasks — the `IA/tâches/` register, timers, reconciliation after a machine or harness change.
 essentiel: false
 question: Veux-tu que les agents puissent lancer des tâches automatiquement à heure fixe (par exemple ranger tes notes chaque matin) ?
+question_en: Do you want the agents to run tasks automatically at a fixed time (for example filing your notes every morning)?
 sondes:
   - commande:systemctl
 requiert:

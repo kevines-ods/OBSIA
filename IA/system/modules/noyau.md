@@ -3,6 +3,7 @@ schema: 1
 kind: module
 name: noyau
 description: Le socle — contrat, méthode, mémoire, recherche, création de skills, clôture de session. Toujours installé.
+description_en: The core — contract, method, memory, search, skill creation, session closing. Always installed.
 essentiel: true
 ---
 

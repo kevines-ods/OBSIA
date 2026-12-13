@@ -24,6 +24,7 @@ sys.path.insert(0, str(SCRIPTS))        # `scripts/` n'est pas un paquet
 import regenerate_index as RI           # noqa: E402
 import regenerate_sommaire as RS        # noqa: E402
 import verifier_coffre as VC            # noqa: E402
+import index_skills_personnels as IDX   # noqa: E402
 
 DEFAUT = {"schema": "1", "read_only": "false", "module": "noyau"}
 
@@ -249,6 +250,7 @@ schema: 1
 kind: module
 name: noyau
 description: Le socle.
+description_en: The core.
 essentiel: true
 ---
 
@@ -332,6 +334,157 @@ actif: true
 true
 ```
 """
+
+
+SKILL_PERSO = """---
+schema: 1
+kind: skill
+name: %s
+description: Skill personnel de test.
+read_only: false
+module: personnel
+type: outil
+agents:
+  - batisseur
+---
+
+# Skill personnel de test
+"""
+
+# Assemblé en morceaux : le crochet des secrets ne doit pas voir ce fichier
+# de test comme porteur d'un jeton.
+JETON_TEST = "ghp_" + "".join(("Ab3", "Cd5", "Ef7", "Gh9", "Ij1", "Kl3", "Mn5",
+                               "Op7", "Qr9", "St1", "Uv3", "Wx5"))
+
+
+class TestSkillsCoffre(BaseVerificateur):
+    """§7.3 : le registre privé des skills, à plat, rattaché à des agents."""
+
+    AGENTS = [{"name": "batisseur", "read_only": False},
+              {"name": "contradicteur", "read_only": True}]
+
+    def verifier(self, produit=()):
+        return VC.verifier_skills_coffre([{"name": n} for n in produit], self.AGENTS)
+
+    def test_sans_registre_silence(self):
+        self.assertEqual(self.verifier(), [])
+        self.assertEqual(VC.erreurs, [])
+        self.assertNotIn("skills-personnels", self.avertissements_texte())
+
+    def indexer(self):
+        code = IDX.main(["--coffre", str(self.parent)])
+        self.assertEqual(code, 0)
+
+    def test_un_skill_valide_passe(self):
+        # Relie le générateur et le vérificateur : l'index que produit
+        # `index_skills_personnels.py` est exempté et jugé à jour.
+        self.ecrire_coffre("PROJETS/skills-personnels/mon-geste.md",
+                           SKILL_PERSO % "mon-geste")
+        with redirect_stdout(StringIO()):
+            self.indexer()
+        self.assertEqual([s["name"] for s in self.verifier()], ["mon-geste"])
+        self.assertEqual(VC.erreurs, [])
+        index = (self.parent / "PROJETS" / "skills-personnels" /
+                 IDX.NOM_INDEX).read_text(encoding="utf-8")
+        self.assertIn("## batisseur", index)
+        self.assertIn("[[mon-geste]]", index)
+
+    def test_un_index_illisible_est_perime_sans_planter(self):
+        self.ecrire_coffre("PROJETS/skills-personnels/mon-geste.md",
+                           SKILL_PERSO % "mon-geste")
+        (self.parent / "PROJETS" / "skills-personnels" /
+         IDX.NOM_INDEX).write_bytes(b"\xff\xfe\x00latin")
+        self.verifier()
+        self.assertIn("périmé", self.erreurs_texte())
+
+    def test_un_index_absent_ou_perime_est_refuse(self):
+        self.ecrire_coffre("PROJETS/skills-personnels/mon-geste.md",
+                           SKILL_PERSO % "mon-geste")
+        self.verifier()
+        self.assertIn("périmé", self.erreurs_texte())
+        with redirect_stdout(StringIO()):
+            self.indexer()
+        self.ecrire_coffre("PROJETS/skills-personnels/autre-geste.md",
+                           SKILL_PERSO % "autre-geste")
+        VC.erreurs.clear()
+        self.verifier()
+        self.assertIn("périmé", self.erreurs_texte())
+        with redirect_stderr(StringIO()):
+            self.assertEqual(IDX.main(["--coffre", str(self.parent), "--verifier"]), 1)
+
+    def test_l_ancien_prefixe_est_lu(self):
+        self.ecrire_coffre("0-PROJETS/skills-personnels/mon-geste.md",
+                           SKILL_PERSO % "mon-geste")
+        self.assertEqual([s["name"] for s in self.verifier()], ["mon-geste"])
+
+    def test_un_sous_dossier_est_refuse(self):
+        self.ecrire_coffre("PROJETS/skills-personnels/mon-geste/scripts/lancer.py",
+                           "print('hors revue')\n")
+        self.verifier()
+        self.assertIn("forme plate", self.erreurs_texte())
+
+    def test_un_fichier_non_md_est_refuse(self):
+        self.ecrire_coffre("PROJETS/skills-personnels/lancer.sh", "true\n")
+        self.verifier()
+        self.assertIn("non `.md`", self.erreurs_texte())
+
+    def test_une_collision_avec_le_depot_est_refusee(self):
+        self.ecrire_coffre("PROJETS/skills-personnels/recherche.md",
+                           SKILL_PERSO % "recherche")
+        self.verifier(produit=("recherche",))
+        self.assertIn("déjà pris", self.erreurs_texte())
+
+    def test_agents_absent_ou_vide_est_refuse(self):
+        sans = (SKILL_PERSO % "a-vide").replace("agents:\n  - batisseur\n", "agents: []\n")
+        self.ecrire_coffre("PROJETS/skills-personnels/a-vide.md", sans)
+        manquant = (SKILL_PERSO % "sans-agents").replace("agents:\n  - batisseur\n", "")
+        self.ecrire_coffre("PROJETS/skills-personnels/sans-agents.md", manquant)
+        self.verifier()
+        texte = self.erreurs_texte()
+        self.assertIn("liste non vide", texte)
+        self.assertIn("`agents`", texte)
+
+    def test_un_agent_inconnu_est_refuse(self):
+        self.ecrire_coffre("PROJETS/skills-personnels/mon-geste.md",
+                           (SKILL_PERSO % "mon-geste").replace("batisseur", "fantome"))
+        self.verifier()
+        self.assertIn("fantome", self.erreurs_texte())
+
+    def test_ecrire_sous_un_agent_en_lecture_seule_est_refuse(self):
+        self.ecrire_coffre("PROJETS/skills-personnels/mon-geste.md",
+                           (SKILL_PERSO % "mon-geste").replace("batisseur", "contradicteur"))
+        self.verifier()
+        self.assertIn("read_only: true", self.erreurs_texte())
+
+    def test_un_secret_est_refuse_sans_etre_recopie(self):
+        self.ecrire_coffre("PROJETS/skills-personnels/mon-geste.md",
+                           SKILL_PERSO % "mon-geste" + "\nJeton : %s\n" % JETON_TEST)
+        self.verifier()
+        texte = self.erreurs_texte()
+        self.assertIn("masquée", texte)
+        self.assertNotIn(JETON_TEST, texte)
+
+    def test_module_et_type_restent_exiges(self):
+        self.ecrire_coffre("PROJETS/skills-personnels/mon-geste.md",
+                           (SKILL_PERSO % "mon-geste").replace("module: personnel\n", "")
+                           .replace("type: outil\n", ""))
+        self.verifier()
+        texte = self.erreurs_texte()
+        self.assertIn("`module`", texte)
+        self.assertIn("`type`", texte)
+
+    def test_un_fichier_illisible_est_refuse_sans_planter(self):
+        chemin = self.parent / "PROJETS" / "skills-personnels" / "brut.md"
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        chemin.write_bytes(b"\xff\xfe\x00binaire")
+        self.verifier()
+        self.assertIn("illisible", self.erreurs_texte())
+
+    def test_le_sommaire_genere_est_ignore(self):
+        self.ecrire_coffre("PROJETS/skills-personnels/sommaire.md",
+                           "# Sommaire\n\n> Généré par `scripts/regenerate_sommaire.py`.\n")
+        self.assertEqual(self.verifier(), [])
+        self.assertEqual(VC.erreurs, [])
 
 
 class TestTachesCoffre(BaseVerificateur):
@@ -1766,3 +1919,37 @@ class TestClassesDesOutilsMcp(BaseVerificateur):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTextesEnDesModules(BaseVerificateur):
+    """§13.1 : `description_en` obligatoire, `question_en` si `question`."""
+
+    def setUp(self):
+        super().setUp()
+        self.neutraliser_les_derives()
+
+    def _module(self, extra=""):
+        return ("---\nschema: 1\nkind: module\nname: noyau\n"
+                "description: Le socle.\ndescription_en: The core.\n"
+                "essentiel: true\n%s---\n\nCorps.\n" % extra)
+
+    def test_module_sans_description_en_est_refuse(self):
+        self.ecrire("IA/system/modules/noyau.md",
+                    "---\nschema: 1\nkind: module\nname: noyau\n"
+                    "description: Le socle.\nessentiel: true\n---\n\nCorps.\n")
+        code = self.executer()
+        self.assertEqual(code, 1)
+        self.assertIn("description_en", self.erreurs_texte())
+
+    def test_question_sans_question_en_est_refuse(self):
+        self.ecrire("IA/system/modules/noyau.md",
+                    self._module("question: Question ?\n"))
+        code = self.executer()
+        self.assertEqual(code, 1)
+        self.assertIn("question_en", self.erreurs_texte())
+
+    def test_module_avec_les_deux_champs_en_passe(self):
+        self.ecrire("IA/system/modules/noyau.md", self._module())
+        self.executer()
+        self.assertNotIn("description_en", self.erreurs_texte())
+        self.assertNotIn("question_en", self.erreurs_texte())

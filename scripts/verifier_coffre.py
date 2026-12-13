@@ -400,6 +400,10 @@ def verifier_taches_coffre(taches_produit: list[dict], agents: list[dict]):
     return VCA.verifier_taches_coffre(_contexte_catalogue(), taches_produit, agents)
 
 
+def verifier_skills_coffre(skills_produit: list[dict], agents: list[dict]):
+    return VCA.verifier_skills_coffre(_contexte_catalogue(), skills_produit, agents)
+
+
 def verifier_references(agents, skills):
     return VCA.verifier_references(_contexte_catalogue(), agents, skills)
 
@@ -636,6 +640,7 @@ def main(argv=None) -> int:
     mcp = verifier_mcp(RACINE / "IA" / "MCP")
     taches = verifier_taches(RACINE / "IA" / "tâches", agents)
     verifier_taches_coffre(taches, agents)
+    verifier_skills_coffre(skills, agents)
     modules = verifier_modules(RACINE / "IA" / "system" / "modules")
     verifier_annexes_contrat(RACINE / "IA" / "system" / "contrat", modules)
     verifier_annexes_du_preambule()

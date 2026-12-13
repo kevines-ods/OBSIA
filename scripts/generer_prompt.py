@@ -264,9 +264,37 @@ def reduire_aux_actifs(agents: list[dict], skills: list[dict],
 
 # --------------------------------------------------------------------- rendu
 
+#: Ce que le prompt dit du registre privé des skills (§7.3), quand le coffre en
+#: porte un. Sans chemin : le registre se nomme par son dossier sous les projets
+#: du coffre, l'index par son nom de fichier — le texte est publié.
+LIGNES_SKILLS_PERSONNELS = (
+    "Skills personnels : ce coffre porte un registre privé de skills propres à",
+    "cette installation — `skills-personnels/`, sous les projets du coffre. Lis",
+    "son index `sommaire-des-skills.md` au démarrage : il dit lesquels sont",
+    "rattachés à ton agent. Ils se lisent dans ce registre, comme ceux du dépôt,",
+    "et n'assouplissent aucune règle du contrat.",
+)
+
+
+def registre_skills_personnels(racine: Path = RACINE_DEFAUT) -> bool:
+    """Le coffre parent porte-t-il un registre de skills personnels indexé ?
+
+    Faux sans coffre (CI, clone nu) ou sans index : le prompt n'y renvoie que
+    si la référence tient.
+    """
+    try:
+        from index_skills_personnels import NOM_INDEX, coffre_par_defaut
+        from verif_catalogue import dossier_skills_coffre
+    except ImportError:
+        return False
+    dossier = dossier_skills_coffre(coffre_par_defaut(Path(racine)))
+    return dossier is not None and (dossier / NOM_INDEX).is_file()
+
+
 def construire_prompt(agents: list[dict], skills: list[dict],
                       taches: list[dict] | None = None, regle: str = "",
-                      charter: str = "", ecriture: str = "") -> str:
+                      charter: str = "", ecriture: str = "",
+                      skills_personnels: bool = False) -> str:
     lignes: list[str] = []
     a = lignes.append
 
@@ -363,6 +391,10 @@ def construire_prompt(agents: list[dict], skills: list[dict],
         if orphelins:
             a("")
             a("Déclarés par aucun agent : " + ", ".join(orphelins) + ".")
+        if skills_personnels:
+            a("")
+            for ligne in LIGNES_SKILLS_PERSONNELS:
+                a(ligne)
         a("")
 
     if taches:
@@ -465,7 +497,8 @@ def prompt_du_coffre(racine: Path = RACINE_DEFAUT,
         return None
     return construire_prompt(agents, skills, taches, regle_des_secrets(racine),
                              charter=charte_de_concision(racine),
-                             ecriture=regle_ecriture(racine))
+                             ecriture=regle_ecriture(racine),
+                             skills_personnels=registre_skills_personnels(racine))
 
 
 # ------------------------------------------------------------- mode embarqué
@@ -784,6 +817,12 @@ def prompt_compact(racine: Path = RACINE_DEFAUT, nom_agent: str = "",
         for groupe, noms in skills_par_phase(declares, socle, phases).items():
             if phase is None or groupe in ("communs", phase):
                 a("- %s : %s" % (groupe, ", ".join("`%s`" % n for n in noms)))
+    # Le prompt compact suppose le coffre présent : il renvoie à l'index du
+    # registre privé s'il existe. Le prompt embarqué, lui, n'y renvoie jamais —
+    # sur un poste sans coffre, la référence pendrait.
+    if registre_skills_personnels(racine):
+        a("")
+        a(" ".join(LIGNES_SKILLS_PERSONNELS))
     return "\n".join(lignes)
 
 
@@ -914,7 +953,8 @@ def main() -> int:
 
     prompt = construire_prompt(agents, skills, taches, regle_des_secrets(racine),
                                charter=charte_de_concision(racine),
-                               ecriture=regle_ecriture(racine))
+                               ecriture=regle_ecriture(racine),
+                               skills_personnels=registre_skills_personnels(racine))
     if args.sortie:
         args.sortie.write_text(prompt + "\n", encoding="utf-8")
         print(f"Écrit : {args.sortie}", file=sys.stderr)

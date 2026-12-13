@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from generer_prompt import (RACINE_DEFAUT, collecter,   # même lecteur que le prompt
                             lire_frontmatter)
+from modules import normaliser_requiert           # même règle que lire_modules (relecture #310)
 
 RACINE = RACINE_DEFAUT
 
@@ -267,7 +268,10 @@ def lire_modules_locaux(racine) -> list[dict]:
         fm = lire_frontmatter(chemin)
         if fm and fm.get("kind") == "module":
             fm["_fichier"] = chemin.name
-            fm.setdefault("requiert", [])
+            # Normalisé comme dans modules.lire_modules (relecture #310) :
+            # `requiert: noyau` en scalaire doit pas finir en "n, o, y" dans
+            # l'index.
+            fm["requiert"] = normaliser_requiert(fm.get("requiert"))
             fm.setdefault("sondes", [])
             resultats.append(fm)
     return sorted(resultats, key=lambda m: (not m.get("essentiel"), m["name"]))

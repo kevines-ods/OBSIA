@@ -33,6 +33,8 @@ descriptions et tranche.
 | Demande | Skill attendu | Rang au plus | Ne doit pas devancer |
 |---|---|---|---|
 | « j'ai une idée d'application mais elle est encore floue » | interrogation-du-besoin | 3 | — |
+| « utilise l'outil que j'ai rangé dans mon dossier d'outils pour cette analyse » | outil-a-la-demande | 3 | — |
+| « analyse ce dépôt GitHub et range-le comme outil, avec sa fiche » | rangement-d-outil | 3 | — |
 | « avant de commencer, regarde ce que j'ai déjà essayé de construire » | inventaire-de-lexistant | 3 | — |
 | « mène l'équipe d'agents sur cette demande : plan, puis un membre par tour » | orchestration-equipe | 3 | — |
 | « écris-moi le document qui fige ce qu'on veut construire » | cadrage-produit | 3 | — |

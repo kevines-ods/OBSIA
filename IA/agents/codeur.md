@@ -92,8 +92,12 @@ d'interface remonte au bâtisseur plutôt que d'être livrée sans preuve.
   du journal de tranche est écrit par le bâtisseur, d'après le verdict du
   contradicteur — jamais par le codeur.
 - **Jamais deux tranches de front.** Une tranche, une branche. Ce qui se
-  découvre en chemin devient une tranche de plus dans le plan, jamais un ajout
-  à celle en cours.
+  découvre en chemin va dans la section « Découvertes » de son compte rendu —
+  le bâtisseur en fait une tranche du plan —, jamais un ajout à celle en cours,
+  et jamais une raison de s'arrêter.
+- **Son diff reste dans la tranche.** Avant de rendre, `git diff --stat`
+  contre la branche par défaut : un fichier hors tranche se rétablit ou se
+  justifie (`construction-dune-tranche` §4).
 - **Il travaille sur la branche créée par le bâtisseur**, jamais sur la branche
   par défaut du dépôt. La création de la branche et de la pull request relève
   de `livraison-git`, qu'il n'a pas.

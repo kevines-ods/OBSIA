@@ -139,6 +139,43 @@ class TestCatalogueDeReference(BaseCoffreProfil):
                           "conteneurs", "exemple-cite"])
 
 
+class TestRequiertNormalise(BaseCoffreProfil):
+    """`requiert` est normalisé à la source par `lire_modules` (T1.6-N2).
+
+    Le frontmatter accepte le scalaire en ligne (`requiert: noyau`) : sans
+    normalisation, `resoudre_dependances` itérerait ses caractères et
+    chercherait les modules « n », « o », « y »… Une valeur inattendue donne
+    `[]` plutôt qu'un `TypeError`.
+    """
+
+    def test_scalaire_devient_liste(self):
+        self.ecrire("IA/system/modules/en-une-ligne.md",
+                    "---\nschema: 1\nkind: module\nname: en-une-ligne\n"
+                    "description: Module scalaire.\nessentiel: false\n"
+                    "requiert: conteneurs\n---\n")
+        modules = lire_modules(self.racine)
+        par_nom = {m["name"]: m for m in modules}
+        self.assertEqual(par_nom["en-une-ligne"]["requiert"], ["conteneurs"])
+
+    def test_requiert_inattendu_devient_vide(self):
+        self.ecrire("IA/system/modules/booleen.md",
+                    "---\nschema: 1\nkind: module\nname: booleen\n"
+                    "description: Module booléen.\nessentiel: false\n"
+                    "requiert: true\n---\n")
+        par_nom = {m["name"]: m for m in lire_modules(self.racine)}
+        self.assertEqual(par_nom["booleen"]["requiert"], [])
+
+    def test_scalaire_ferme_la_selection(self):
+        """Le scalaire compte comme dépendance : la fermeture l'ajoute."""
+        self.ecrire("IA/system/modules/en-une-ligne.md",
+                    "---\nschema: 1\nkind: module\nname: en-une-ligne\n"
+                    "description: Module scalaire.\nessentiel: false\n"
+                    "requiert: conteneurs\n---\n")
+        resolu = resoudre_dependances(lire_modules(self.racine),
+                                      {"en-une-ligne"})
+        self.assertIn("conteneurs", resolu)
+
+
 class TestSansProfil(BaseCoffreProfil):
     """Pas de profil = catalogue complet. C'est l'état de la CI."""
 

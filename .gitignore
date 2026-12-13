@@ -64,3 +64,10 @@ __pycache__/
 # régénèrent — crochets post-merge et post-checkout, installeur, revue
 # hebdomadaire.
 mémoire/**/sommaire.md
+
+# brouillon/ : la zone d'écriture directe des agents (contrat §2), « nettoyée
+# régulièrement ». Ses fichiers de travail (diffs de relecture, essais) n'ont
+# pas à être versionnés, et non suivis ils rendaient l'arbre « modifié » : la
+# publication hebdomadaire s'arrêtait. Les fichiers déjà suivis (README…) le
+# restent — un .gitignore ne touche pas un fichier suivi.
+brouillon/*

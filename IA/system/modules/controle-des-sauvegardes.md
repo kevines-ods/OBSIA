@@ -3,8 +3,10 @@ schema: 1
 kind: module
 name: controle-des-sauvegardes
 description: Vérifier que les sauvegardes existent, sont récentes, respectent la règle 3-2-1, et se restaurent réellement.
+description_en: Check that backups exist, are recent, follow the 3-2-1 rule, and actually restore.
 essentiel: false
 question: Veux-tu que les agents vérifient que tes sauvegardes existent et se restaurent, avant toute action qui pourrait effacer des données ?
+question_en: Do you want the agents to verify that your backups exist and restore, before any action that could delete data?
 requiert:
   - noyau
 ---

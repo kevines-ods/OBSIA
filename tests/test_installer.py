@@ -1727,7 +1727,8 @@ class TestSondageJson(BaseInstalleur):
         modules = {m["name"]: m for m in payload["modules"]}
         self.assertEqual(set(modules), {"noyau", "construction"})
         for m in modules.values():
-            self.assertEqual(set(m), {"name", "essentiel", "requiert", "verdict"})
+            self.assertEqual(set(m),
+                             {"name", "essentiel", "requiert", "verdict", "textes"})
 
     def test_verdict_nul_sans_sonde(self):
         """Un module sans sonde a un verdict `null`, distinct de `false`."""
@@ -1735,6 +1736,126 @@ class TestSondageJson(BaseInstalleur):
         modules = {m["name"]: m for m in payload["modules"]}
         self.assertIsNone(modules["noyau"]["verdict"])
         self.assertIsNone(modules["construction"]["verdict"])
+
+    def test_textes_fr_pour_modules_fixtures(self):
+        """Clé additive textes.fr : description et question du frontmatter.
+
+        Valeur absente du frontmatter -> chaîne vide, jamais de clé manquante.
+        """
+        payload, _ = self._json()
+        par_nom = {m["name"]: m for m in payload["modules"]}
+        for nom, m in par_nom.items():
+            self.assertEqual(set(m["textes"]["fr"]),
+                             {"description", "question"}, nom)
+        self.assertEqual(par_nom["noyau"]["textes"]["fr"]["description"],
+                         "Le socle.")
+        self.assertEqual(par_nom["noyau"]["textes"]["fr"]["question"], "")
+        self.assertEqual(par_nom["construction"]["textes"]["fr"]["description"],
+                         "Bâtir.")
+        self.assertEqual(par_nom["construction"]["textes"]["fr"]["question"], "")
+
+    def test_textes_fr_chaine_vide_si_absent_du_frontmatter(self):
+        self.ecrire("IA/system/modules/vide.md",
+                    "---\nschema: 1\nkind: module\nname: vide\n"
+                    "essentiel: false\n---\n\nCorps.\n")
+        payload, _ = self._json()
+        vide = next(m for m in payload["modules"] if m["name"] == "vide")
+        self.assertEqual(vide["textes"]["fr"],
+                         {"description": "", "question": ""})
+
+    def test_textes_fr_valeur_non_str_vers_chaine_vide(self):
+        """Toute valeur non-str du frontmatter (liste vide, entier, booléen)
+        devient "" : le formulaire consommateur applique html.escape dessus."""
+        self.ecrire("IA/system/modules/etrange.md",
+                    "---\nschema: 1\nkind: module\nname: etrange\n"
+                    "essentiel: false\ndescription:\nquestion: 123\n"
+                    "---\n\nCorps.\n")
+        payload, _ = self._json()
+        etrange = next(m for m in payload["modules"] if m["name"] == "etrange")
+        self.assertEqual(etrange["textes"]["fr"],
+                         {"description": "", "question": ""})
+
+    def test_textes_fr_modules_reels_du_repertoire(self):
+        """Des modules réels du dépôt : textes.fr égal au frontmatter.
+
+        Le module noyau, sans question, donne une chaîne vide — pas de clé
+        absente sous fr.
+        """
+        for nom in ("noyau.md", "construction.md"):
+            source = SCRIPTS.parent / "IA/system/modules" / nom
+            self.ecrire("IA/system/modules/" + nom,
+                        source.read_text(encoding="utf-8"))
+        payload, _ = self._json()
+        frontmatter = {m["name"]: m for m in MOD.lire_modules(self.racine)}
+        for m in payload["modules"]:
+            src = frontmatter[m["name"]]
+            self.assertEqual(m["textes"]["fr"]["description"],
+                             src.get("description", ""), m["name"])
+            self.assertEqual(m["textes"]["fr"]["question"],
+                             src.get("question", ""), m["name"])
+        noyau = next(m for m in payload["modules"] if m["name"] == "noyau")
+        self.assertEqual(noyau["textes"]["fr"]["question"], "")
+
+    def test_textes_en_presents_et_egaux_au_frontmatter(self):
+        """textes.en : description_en/question_en du frontmatter, garde non-str."""
+        self.ecrire("IA/system/modules/anglais.md",
+                    "---\nschema: 1\nkind: module\nname: anglais\n"
+                    "essentiel: false\ndescription: Desc FR.\n"
+                    "description_en: English description.\n"
+                    "question: Question FR ?\nquestion_en: English question?\n"
+                    "---\n\nCorps.\n")
+        payload, _ = self._json()
+        m = next(m for m in payload["modules"] if m["name"] == "anglais")
+        self.assertEqual(m["textes"]["en"],
+                         {"description": "English description.",
+                          "question": "English question?"})
+
+    def test_textes_en_vide_si_absent_ou_non_str(self):
+        """Clé absente ou non-str -> "", comme pour le FR."""
+        self.ecrire("IA/system/modules/etrange-en.md",
+                    "---\nschema: 1\nkind: module\nname: etrange-en\n"
+                    "essentiel: false\ndescription_en:\nquestion_en: 42\n"
+                    "---\n\nCorps.\n")
+        payload, _ = self._json()
+        m = next(m for m in payload["modules"] if m["name"] == "etrange-en")
+        self.assertEqual(m["textes"]["en"], {"description": "", "question": ""})
+
+    def test_textes_en_modules_reels_du_repertoire(self):
+        """Modules réels du dépôt : textes.en égaux aux champs *_en du frontmatter."""
+        for nom in ("noyau.md", "construction.md"):
+            source = SCRIPTS.parent / "IA/system/modules" / nom
+            self.ecrire("IA/system/modules/" + nom,
+                        source.read_text(encoding="utf-8"))
+        payload, _ = self._json()
+        frontmatter = {m["name"]: m for m in MOD.lire_modules(self.racine)}
+        for m in payload["modules"]:
+            src = frontmatter[m["name"]]
+            self.assertEqual(m["textes"]["en"]["description"],
+                             src.get("description_en", ""), m["name"])
+            self.assertEqual(m["textes"]["en"]["question"],
+                             src.get("question_en", ""), m["name"])
+
+    def test_textes_fr_cles_historiques_intactes(self):
+        """L'ajout est purement additif : clés historiques inchangées,
+        schema_version reste 1, sortie sur une ligne."""
+        self.ecrire("IA/system/modules/avec-requis.md",
+                    "---\nschema: 1\nkind: module\nname: avec-requis\n"
+                    "essentiel: true\nrequiert:\n  - noyau\n"
+                    "description: Un requis.\n---\n\nCorps.\n")
+        self.ecrire("IA/system/modules/noyau.md",
+                    "---\nschema: 1\nkind: module\nname: noyau\n"
+                    "essentiel: true\n"
+                    "description: Le socle.\n---\n\nCorps.\n")
+        payload, brut = self._json()
+        self.assertEqual(1, len(brut.strip().splitlines()))
+        self.assertEqual(payload["schema_version"], 1)
+        par_nom = {m["name"]: m for m in payload["modules"]}
+        for m in payload["modules"]:
+            self.assertEqual(set(m) - {"textes"},
+                             {"name", "essentiel", "requiert", "verdict"})
+        self.assertTrue(par_nom["avec-requis"]["essentiel"])
+        self.assertEqual(par_nom["avec-requis"]["requiert"], ["noyau"])
+        self.assertIn(par_nom["avec-requis"]["verdict"], (True, False, None))
 
     def test_verdict_true_et_false(self):
         """Une sonde positive rend true, une sonde négative rend false."""

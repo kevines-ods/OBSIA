@@ -3,8 +3,10 @@ schema: 1
 kind: module
 name: diagrammes
 description: Rendu de diagrammes Mermaid en SVG — flux, séquences, états, classes, entités.
+description_en: Render Mermaid diagrams as SVG — flows, sequences, states, classes, entities.
 essentiel: false
 question: Veux-tu que les agents sachent dessiner des schémas (organigrammes, enchaînements d'étapes) en image ?
+question_en: Do you want the agents to be able to draw diagrams (flowcharts, step sequences) as images?
 sondes:
   - commande:docker
   - commande:podman

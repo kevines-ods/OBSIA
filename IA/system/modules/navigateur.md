@@ -3,8 +3,10 @@ schema: 1
 kind: module
 name: navigateur
 description: Vérifier une interface dans un vrai navigateur — DOM rendu, erreurs de console, requêtes réseau, capture d'écran, arbre d'accessibilité.
+description_en: Check an interface in a real browser — rendered DOM, console errors, network requests, screenshot, accessibility tree.
 essentiel: false
 question: Veux-tu que les agents puissent ouvrir un navigateur (Chrome) pour vérifier qu'un site ou une application s'affiche et fonctionne ?
+question_en: Do you want the agents to open a browser (Chrome) to check that a website or application displays and works?
 sondes:
   - commande:chromium
   - commande:google-chrome

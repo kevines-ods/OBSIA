@@ -3,8 +3,10 @@ schema: 1
 kind: module
 name: deploiement
 description: Empaqueter une application et la mettre en ligne derrière un reverse proxy — image, compose, labels de routage, secrets hors dépôt, retour arrière écrit d'avance.
+description_en: Package an application and put it online behind a reverse proxy — image, compose, routing labels, secrets kept out of the repository, rollback written in advance.
 essentiel: false
 question: Veux-tu que les agents sachent mettre en ligne les applications que tu construis ?
+question_en: Do you want the agents to be able to put the applications you build online?
 requiert:
   - noyau
   - construction

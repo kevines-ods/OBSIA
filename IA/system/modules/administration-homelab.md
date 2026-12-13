@@ -3,8 +3,10 @@ schema: 1
 kind: module
 name: administration-homelab
 description: Administrer une infrastructure auto-hébergée — l'agent administrateur, la surveillance et les alertes, Nextcloud AIO et Home Assistant OS.
+description_en: Administer a self-hosted infrastructure — the administrator agent, monitoring and alerts, Nextcloud AIO and Home Assistant OS.
 essentiel: false
 question: Veux-tu que les agents t'aident à administrer tes serveurs à la maison (stockage réseau NAS, services auto-hébergés, sauvegardes, surveillance) ?
+question_en: Do you want the agents to help you administer your home servers (NAS network storage, self-hosted services, backups, monitoring)?
 requiert:
   - noyau
   - equipe

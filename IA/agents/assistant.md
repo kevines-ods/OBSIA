@@ -6,6 +6,8 @@ description: "Ton interlocuteur par défaut : il range et relie tes notes, tient
 module: noyau
 skills:
   - createur-de-skill
+  - outil-a-la-demande
+  - rangement-d-outil
   - cloture-de-session
   - compilation-des-lecons
   - diagnostic-de-session
@@ -17,6 +19,8 @@ skills:
   - bureautique
   - traitement-des-notes
   - cartographie-du-coffre
+  - obsidian-bases
+  - json-canvas
   - configuration-mcp
   - delegation-locale
 mcp:

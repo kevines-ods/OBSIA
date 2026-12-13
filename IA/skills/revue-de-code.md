@@ -35,6 +35,14 @@ Au-delà d'**une quinzaine de fichiers du diff** (générés exclus), une seule
 revue survole. Le dire, et demander le découpage en lots plutôt que rendre une
 revue mince sur tout (`livraison-git` dit comment l'auteur découpe).
 
+**La profondeur suit le risque**, et se dit en tête de la revue :
+
+| Profondeur | Quand | Ce qui s'ajoute |
+| --- | --- | --- |
+| rapide | texte, documentation, configuration sans effet sur un accès | justesse et lisibilité seulement |
+| standard | le cas courant | les cinq axes |
+| profonde | authentification, secret, entrée externe, données persistées, permissions | l'axe 4 (sécurité) mené sur chaque entrée touchée, sans en écarter ; `relecture-adverse` si le changement porte une décision difficile à défaire |
+
 ## L'ordre des axes
 
 ### 1. Justesse — est-ce que ça fait ce que ça prétend ?
@@ -107,6 +115,13 @@ Classés par gravité, la plus forte d'abord :
 | **bloquant** | ça produit un résultat faux, une faille atteignable, ou une perte de données |
 | **à corriger** | ça marche, mais ça coûtera cher plus tard, et le coût est nommé |
 | **à discuter** | un choix défendable des deux côtés — poser la question, pas le verdict |
+| **préexistant** | un défaut réel que le diff n'a pas introduit : il ne bloque pas la tranche, il va à `docs/DETTE.md` (`dette-technique`) |
+
+**Avant de rendre, chaque constat se revérifie contre le code** — le fichier
+rouvert, le scénario suivi jusqu'au résultat faux — et porte l'un de deux
+verdicts : **confirmé** (le chemin est suivi de bout en bout) ou **plausible**
+(un maillon reste supposé, et il est nommé). Un constat qui ne survit pas à
+cette relecture ne se rend pas.
 
 Chaque constat porte **trois** choses : l'emplacement, ce qui cloche, et **le
 scénario d'échec** — quelles entrées produisent quel résultat faux.

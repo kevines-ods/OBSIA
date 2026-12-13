@@ -86,6 +86,7 @@ sont-elles bonnes ? faut-il fusionner ou refendre ? Itérer jusqu'à validation.
 
 ## Phase 1 — <titre>
 **User stories** : US-…
+**Statut** : prête | en cours | en revue | bloquée : <raison> | livrée
 
 ### Ce qu'on livre
 Le comportement de bout en bout, pas l'implémentation couche par couche.
@@ -96,6 +97,9 @@ Le comportement de bout en bout, pas l'implémentation couche par couche.
 ### Interfaces
 - **Consomme** : ce que la tranche précédente doit avoir livré, en clair.
 - **Produit** : ce que les tranches suivantes peuvent tenir pour acquis.
+
+### Hors périmètre
+- Ce que la tranche ne touche pas, et les fichiers qui ne doivent pas changer.
 
 ### Focus de revue
 - La classe d'entrée d'échec, et comment on la provoque.
@@ -113,6 +117,12 @@ une erreur de **plan**, à corriger avant de construire. **`Focus de revue`** ne
 remplace pas les critères : il nomme ce qu'un critère heureux ne démontre pas,
 et il se relit au moment de la revue de tranche (`construction-dune-tranche`
 §6), pas au moment du découpage.
+
+**`Hors périmètre`** borne celui qui construit : sans lui, la tranche s'élargit
+en silence, ou un fichier voisin revient à une version périmée sans que le
+compte rendu le dise. Le diff se compare à ce bloc avant la revue. **`Statut`**
+dit où en est la tranche sans relire le carnet : une tranche arrêtée s'écrit
+`bloquée`, avec sa raison, jamais un silence.
 
 ## Après l'écriture
 

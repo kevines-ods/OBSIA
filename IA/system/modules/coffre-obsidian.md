@@ -3,8 +3,10 @@ schema: 1
 kind: module
 name: coffre-obsidian
 description: Travailler dans un coffre Obsidian parent — remplir et classer les notes brutes, cartographier les connaissances, tenir le registre des tags.
+description_en: Work in a parent Obsidian vault — fill in and file raw notes, map knowledge, keep the tag registry.
 essentiel: false
 question: Veux-tu que les agents rangent, relient et complètent tes notes dans un coffre de notes (Obsidian ou simple dossier) ?
+question_en: Do you want the agents to file, link and complete your notes in a notes vault (Obsidian or a plain folder)?
 sondes:
   - parent:.obsidian
   - parent:SAVOIRS

@@ -421,6 +421,19 @@ class TestMatriceDuContrat(unittest.TestCase):
         self.assertTrue(self.ouvert("EN-VRAC/docker.md", "assistant",
                                     MOTEUR.NATURE_DEPOSER))
 
+    def test_un_skill_personnel_se_tient_a_plat_seulement(self):
+        # §7.3 — le registre privé des skills : un fichier `.md` à plat, tenu sur
+        # place ; ni sous-dossier ni `scripts/`, qui porteraient du code sans revue.
+        for chemin in ("PROJETS/skills-personnels/mon-geste.md",
+                       "0-PROJETS/skills-personnels/mon-geste.md"):
+            self.assertTrue(self.ouvert(chemin, "batisseur"), chemin)
+        for chemin in ("PROJETS/skills-personnels/mon-geste/mon-geste.md",
+                       "PROJETS/skills-personnels/mon-geste/scripts/lancer.py",
+                       "PROJETS/skills-personnels/lancer.py",
+                       "PROJETS/skills-personnels",
+                       "0-PROJETS/skills-personnels/mon-geste/mon-geste.md"):
+            self.assertFalse(self.ouvert(chemin, "batisseur"), chemin)
+
     def test_une_vision_n_est_ouverte_qu_au_visionnaire(self):
         chemin = "PROJETS/mon-projet/mon-projet — vision.md"
         self.assertTrue(self.ouvert(chemin, MOTEUR.AUTEUR_VISIONNAIRE))
