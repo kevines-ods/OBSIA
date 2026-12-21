@@ -184,5 +184,51 @@ class TestUneSeuleTache(unittest.TestCase):
         self.assertEqual(self.timers(), ["obsia-beta.timer"])
 
 
+class TestEcarts(unittest.TestCase):
+    """Ce que le tableau prend pour un écart, et ce qu'il laisse en paix."""
+
+    setUp = TestUneSeuleTache.setUp
+    lancer = TestUneSeuleTache.lancer
+
+    def verdict(self, nom):
+        lignes = AT.ecarts(AT.lire_registre(), AT.instances_locales())
+        return {n: (v, e) for n, v, e, _ in lignes}[nom]
+
+    def test_un_timer_portant_le_fuseau_de_sa_tache_est_a_jour(self):
+        self.lancer("--appliquer", "--tache", "alpha")
+        timer = self.tmp / "unites" / "obsia-alpha.timer"
+        texte = timer.read_text(encoding="utf-8")
+        self.assertIn("OnCalendar=*-*-* *:00:00\n", texte)
+        timer.write_text(texte.replace("*:00:00\n", "*:00:00 Europe/Paris\n"),
+                         encoding="utf-8")
+        self.assertEqual(self.verdict("alpha")[0], "à jour")
+
+    def test_un_corps_modifie_rend_l_enveloppe_a_corriger(self):
+        self.lancer("--appliquer", "--tache", "alpha")
+        chemin = self.tmp / "tâches" / "alpha.md"
+        chemin.write_text(chemin.read_text(encoding="utf-8").replace(
+            "```bash\ntrue\n```", "```bash\necho nouveau\n```"), encoding="utf-8")
+        self.assertEqual(self.verdict("alpha"), (
+            "À CORRIGER", "commande divergente (le corps de la tâche a changé)"))
+        self.lancer("--appliquer", "--tache", "alpha")
+        self.assertIn("echo nouveau",
+                      (self.tmp / "env" / "obsia-alpha.sh").read_text(encoding="utf-8"))
+        self.assertEqual(self.verdict("alpha")[0], "à jour")
+
+    def test_une_unite_posee_a_la_main_n_est_pas_comparee_sur_le_corps(self):
+        self.lancer("--appliquer", "--tache", "alpha")
+        service = self.tmp / "unites" / "obsia-alpha.service"
+        service.write_text("[Service]\nExecStart=/ailleurs/script\n", encoding="utf-8")
+        chemin = self.tmp / "tâches" / "alpha.md"
+        chemin.write_text(chemin.read_text(encoding="utf-8").replace(
+            "```bash\ntrue\n```", "```bash\necho autre\n```"), encoding="utf-8")
+        self.assertEqual(self.verdict("alpha")[0], "à jour")
+
+    def test_seuls_les_blocs_shell_sont_extraits(self):
+        corps = ("Prose.\n\n```bash\nlancer\n```\n\nSuite.\n\n"
+                 "```python\nprint(1)\n```\n\n```ini\n[Unit]\n```\n\n```sh\nfin\n```\n")
+        self.assertEqual(AT.blocs_commande(corps), ["lancer", "fin"])
+
+
 if __name__ == "__main__":
     unittest.main()

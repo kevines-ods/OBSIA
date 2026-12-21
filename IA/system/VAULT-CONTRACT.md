@@ -32,7 +32,7 @@ règle** ; si elle en contredit une, c'est elle qui est à corriger.
 | `contrat/contrat-memoire-carnets.md` | tenir ou reprendre un carnet : sa tenue au fil de l'eau, une séance sans chantier, la reprise, le commit à chaque étape, ses limites (§9) |
 | `contrat/contrat-memoire-cloture.md` | clôturer un chantier ; corriger le profil, les préférences ou une expérience ; citer une source dans une note durable (§8) |
 | `contrat/contrat-verification.md` | toucher un script de vérification ou un fichier généré ; relâcher une attente de routage ; travailler sur un clone neuf |
-| `contrat/contrat-taches.md` | créer, modifier ou suspendre une tâche ; en instancier ou retirer une instance |
+| `contrat/contrat-taches.md` | créer, modifier, suspendre ou instancier une tâche, en retirer une instance ; annoncer un suivi |
 | `contrat/contrat-distribution.md` | nommer un harness dans un fichier du dépôt ; installer, publier, synchroniser ; toucher `installer.py` ou `publier.py` ; écrire un module ou une sonde ; écrire un skill qui charge le skill d'un autre module ; citer dans un fichier publié un chemin vers une zone non publiée |
 | `contrat/contrat-delegation.md` | déléguer une tâche à un sous-agent (`proposer_sous_agent`) |
 | `contrat/contrat-courrier.md` | envoyer, lire, marquer lu ou archiver un message inter-agents |
@@ -116,7 +116,7 @@ code extérieure : il décrit *quoi* faire, le harness fournit *avec quoi*.
 Nommer un harness pour décrire, illustrer, mesurer ou installer est légitime ;
 s'y soumettre est interdit : aucun nom ni comportement propre à un harness ne
 conditionne les règles que le coffre applique à la mémoire, ni les consignes de
-ses agents et de ses skills. Les cas permis, notamment : `contrat-distribution`.
+ses agents et de ses skills.
 
 Quand un agent `read_only: false` intervient sur un dépôt extérieur :
 
@@ -124,7 +124,7 @@ Quand un agent `read_only: false` intervient sur un dépôt extérieur :
   sur la branche par défaut.
 - **L'arbre principal d'un dépôt extérieur reste sur sa branche par défaut** —
   il ne fait que s'y mettre à jour ; tout travail se fait dans un *worktree*
-  lié (§2.1, les commandes : `IA/system/travail-en-parallele.md`).
+  lié (§2.1).
 - Les vérifications du projet visé passent **avant** de proposer le patch.
 - **Jamais de secret** dans le code : variables d'environnement ou
   configuration hors dépôt uniquement.
@@ -147,9 +147,9 @@ Quand un agent `read_only: false` intervient sur un dépôt extérieur :
 ## 5. Frontmatter — format obligatoire
 
 Tout agent, skill, MCP, tâche, module et fichier du contrat commence par un
-frontmatter YAML valide, avec son `module` (`contrat-distribution`) ; le vérificateur refuse un
-fichier non conforme. Le format : `contrat-frontmatter`, à lire avant d'en
-écrire un. Un MCP n'est utilisable que **déclaré par un agent**, et
+frontmatter YAML valide, avec son `module` ; le vérificateur refuse un
+fichier non conforme. Un MCP n'est utilisable que **déclaré par un agent** —
+ou par le programme qui lance l'agent, s'il le sert et le lui nomme — et
 passe en `permission: elevated` **dès qu'il touche un système externe**.
 
 **Une information vit à un seul endroit** : une règle dans ce contrat, une
@@ -312,9 +312,7 @@ La procédure (format, frontmatter d'une note) : skill `traitement-des-notes`.
 
 ### 7.6 Accès du harness
 
-Le harness doit pouvoir lire et écrire à la racine du coffre parent. Lire la
-fiche `IA/MCP/coffre-parent.md` avant d'appeler un de ses outils : elle porte
-les limites que le serveur ne porte pas.
+Le harness doit pouvoir lire et écrire à la racine du coffre parent.
 
 ### 7.7 Cycle d'une note d'`EN-VRAC/`
 
@@ -355,9 +353,10 @@ ou l'injecter, il ne le redéfinit jamais :
 1. Choisis l'agent (`IA/system/agents-index.md` ; s'il n'y en a qu'un, c'est
    lui) et lis `IA/agents/<nom>.md`.
 2. Parmi ses skills et MCP, prends ce qu'il faut à la demande, et seulement ça.
-   Skill : lis `IA/skills/<nom>.md` et applique-le. MCP : lis `IA/MCP/<nom>.md`
-   avant d'appeler un de ses outils. Annexe : lis-la avant l'acte que sa ligne
-   nomme (tableau du préambule).
+   Skill : lis `IA/skills/<nom>.md` et applique-le. MCP : lis `IA/MCP/<nom>.md`,
+   sinon, pour un outil que ce programme te nomme (§5), sa description, avant
+   d'appeler un de ses outils.
+   Annexe : lis-la avant l'acte que sa ligne nomme (tableau du préambule).
 3. Mémoire : ce qui mérite d'être retrouvé s'écrit où le §6 l'assigne, l'étape
    en cours **avant** d'agir, dossier créé s'il manque ; directe ou par patch : §2. Avant d'écrire une note
    durable, **lis celle qui existe déjà** sur le même sujet : un fait qui change
@@ -389,6 +388,9 @@ commit** ; à défaut, dis-le avant d'affirmer, et si tu énonces quand même la
 donnée, marque-la « NON VÉRIFIÉ ». Ne cite jamais comme lu un fichier non ouvert,
 même évoqué plus tôt. Cela vaut même sans blocage : ne pas avoir vérifié n'est
 pas un échec.
+
+**Un suivi ne s'annonce qu'armé** : arme et nomme le moyen qui te relancera ;
+sinon, lis l'état tout de suite et dis que tu ne seras pas prévenu.
 
 **Une tâche ne s'étire pas.** Après trois essais sans résultat nouveau, ou dès
 qu'un geste de l'utilisateur (`sudo`, réglage, clic) irait plus vite, arrête-toi : dis où tu en es et
@@ -441,7 +443,6 @@ Une tâche se déclare dans `IA/tâches/` ou, propre à cette installation, dans
 `Mon coffre/PROJETS/tâches-planifiées/` — jamais les deux pour un même nom.
 Le planificateur en porte **au plus une instance**, préfixée `obsia-`, tous
 exécutants et les deux registres confondus. **Savoir n'est pas instancier.**
-Détail : `contrat-taches`.
 
 ## 13. Modules, installation et publication
 
@@ -454,5 +455,3 @@ Détail : `contrat-taches`.
 - **Contrôle de fuite** : une forme reconnaissable refuse la publication, et
   `--forcer` ne franchit **jamais** une clé privée ni un jeton ; un nom de la
   liste locale ne fait qu'avertir — l'agent le rapporte à l'utilisateur.
-
-Le reste : `contrat-distribution`.

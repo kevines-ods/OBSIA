@@ -7,6 +7,8 @@ module: modeles-locaux
 type: tool
 transport: stdio
 permission: elevated
+outils_effet_externe:
+  - deleguer
 ---
 
 # MCP — Modèle local
@@ -41,6 +43,10 @@ transmis sort alors du poste. Le serveur, lui, n'écrit rien et n'expose au
 modèle ni fichier ni outil — c'est ce qui rend la délégation sûre pour le
 coffre. **L'écriture au nom d'un modèle local passe par un outil déclaré
 (§7.4), jamais par ce serveur.**
+
+`deleguer` est classé `outils_effet_externe` : la fiche ne sait pas si
+l'adresse configurée reste sur le poste, donc l'envoi se demande à tout
+niveau, même quand le serveur est local.
 
 ## Règles d'usage
 
