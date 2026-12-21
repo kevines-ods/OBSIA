@@ -270,6 +270,7 @@ un doublon : c'est la réconciliation elle-même qui casse alors la règle.
 | instance présente, mais chez l'autre exécutant | déclaration et réalité ont divergé | soit déplacer l'instance, soit corriger `exécutant` par patch — jamais les deux à la fois |
 | `actif: false`, instance présente | suspension jamais appliquée | désactiver l'instance |
 | horaire divergent | le registre a raison | corriger l'instance |
+| commande divergente (`mode: commande`, enveloppe posée par l'outil) | le corps de la tâche a changé depuis la pose | réécrire l'enveloppe, **depuis l'arbre principal** : elle fait `cd` vers le dépôt d'où l'outil est lancé |
 | instance `obsia-*` sans tâche au registre | créée hors registre, ou renommée | retrouver l'intention, la déclarer, puis renommer l'instance |
 | instance sans préfixe `obsia-` | ne vient pas du coffre | ne rien modifier, mais la **signaler une fois** : c'est peut-être une tâche à faire entrer au registre |
 

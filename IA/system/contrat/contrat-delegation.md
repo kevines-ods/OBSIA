@@ -82,6 +82,11 @@ est ignorée sans refus : ce qu'elle porte n'arrive pas au membre.
 
 ## Le compte rendu (ce que le sous-agent rend)
 
+D'un sous-agent, le compte rendu revient à l'appelant par un **tour suivant**
+de sa conversation, jamais dans la réponse de `proposer_sous_agent`, qui n'est
+qu'un accusé ; ce tour dit qu'il ne vient pas de la personne
+(`IA/MCP/proposer-un-sous-agent.md`).
+
 | champ | contenu |
 | --- | --- |
 | `statut` | vocabulaire de `STATUTS_FINAUX` (OBSIA-UI, `sous_agents.py`) — seul vocabulaire de statut d'une délégation, aucun second n'est inventé ici ; **qui le pose** : `termine` par le sous-agent, les autres par l'interface, à la place du compte rendu |
@@ -98,6 +103,7 @@ source.**
 ## Frontière — ce qui reste côté OBSIA-UI
 
 Le format ne dit rien de tout cela, qui vit côté interface (OBSIA-UI) :
-l'ordre des tickets et le parallélisme (nombre de places), qui appelle qui
-(l'appelant propose, l'interface valide, le sous-agent rend), le routeur
+l'ordre des tickets et le parallélisme (une file, une seule place), qui appelle qui
+(l'appelant propose, la personne valide d'un clic à tout niveau de conversation,
+le sous-agent rend), le routeur
 (étape B côté OBSIA) et la carte de validation côté interface.

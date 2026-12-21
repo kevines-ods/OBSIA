@@ -75,7 +75,15 @@ la tranche et repart en relecture (§5). Un conflit avec la branche par défaut
 se règle par reprise sur elle, jamais par fusion dans la branche. **Deux
 essais sans vert, puis on remonte** à l'utilisateur, avec le contrôle et la
 ligne fautive. Un contrôle déjà instable sur la branche par défaut se signale,
-il ne se corrige pas dans cette PR. Ce suivi ne fusionne jamais.
+il ne se corrige pas dans cette PR. Un contrôle qui n'a pas tourné (facturation,
+quota, permissions) ne compte pas parmi les deux essais : il se remonte à
+l'utilisateur avec son journal. Ce suivi ne fusionne jamais.
+
+Rendre la main avant le verdict suppose un réveil armé sur la tête poussée
+(contrat §10, « Un suivi ne s'annonce qu'armé ») ; après un nouveau push, on le
+réarme. Ce que le réveil couvre, sa description le dit. On suit la CI soi-même,
+comme ci-dessus, dans tous les autres cas : aucun réveil, un contrôle qu'il ne
+couvre pas, un refus, aucun retour, une reprise sans le verdict attendu.
 
 Si le dépôt n'a pas encore de distant — cas d'un projet créé à la porte 3 —
 demander à l'utilisateur avant de créer le dépôt en ligne : publier est une

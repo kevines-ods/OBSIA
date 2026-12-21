@@ -7,6 +7,17 @@ module: coffre-obsidian
 type: tool
 transport: stdio
 permission: elevated
+outils_lecture:
+  - read_file
+  - read_text_file
+  - read_media_file
+  - read_multiple_files
+  - list_directory
+  - list_directory_with_sizes
+  - directory_tree
+  - search_files
+  - get_file_info
+  - list_allowed_directories
 ---
 
 # MCP — Coffre parent (serveur de fichiers)
@@ -30,12 +41,22 @@ limites n'est portée par le serveur : elles vivent ici, et c'est pourquoi le
 
 Un serveur de fichiers ne refuse rien. C'est l'agent qui refuse.
 
+**Classes d'effet** : seuls les outils de lecture sont classés
+(`outils_lecture`). Aucune écriture ne l'est — `write_file`, `edit_file`,
+`append_file`, `copy_file`, `move_file`, `create_directory`, `delete_file`,
+`delete_directory` — et chacune se demande donc à tout niveau : le chemin est
+libre, une classe par outil ne sait pas dire « seulement dans les zones du
+§7.3 », et le preview du §7.4 doit rester visible avant l'écriture. Les noms
+sont ceux du serveur de fichiers en service ; un outil qu'un autre serveur
+exposerait sans figurer dans la liste reste non déclaré.
+
 ## Permissions
 
-`permission: elevated`. Le serveur ne sort pas de la machine, mais il touche
-des fichiers **non versionnés** : une écriture erronée dans `Mon coffre/` n'a
-pas d'historique Git pour la rattraper, contrairement au dépôt. C'est ce
-caractère irréversible qui justifie le niveau, pas la distance.
+`permission: elevated`. Le serveur ne sort pas de la machine, mais il écrit
+dans `Mon coffre/`, hors du dépôt OBSIA, et **ne commite rien** : le dépôt de
+données du coffre (§7.1) ne rattrape une écriture erronée qu'une fois
+commitée, et rien ne rattrape ce qu'elle a écrasé avant. C'est ce risque qui
+justifie le niveau, pas la distance.
 
 Ce qui reste autorisé, malgré la portée du serveur :
 

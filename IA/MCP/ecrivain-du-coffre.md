@@ -7,6 +7,11 @@ module: coffre-obsidian
 type: tool
 transport: stdio
 permission: elevated
+outils_lecture:
+  - notes_du_coffre
+outils_ecriture_locale:
+  - ecrire_un_carnet
+  - ranger_une_note
 ---
 
 # MCP — Écrivain du coffre
@@ -66,6 +71,14 @@ du dépôt qui le décrit.
 | `ranger_une_note` | classer une note brute d'`EN-VRAC` dans sa zone | selon la matrice §7.3 |
 | `completer_une_note` | tenir une note sur place, au fil de l'eau | zones tenues à la main |
 | `notes_du_coffre` | lire l'inventaire (nom, dossier, état) sans rien écrire | — |
+
+**Classes d'effet** : `ecrire_un_carnet` et `ranger_une_note` sont en
+`outils_ecriture_locale` parce que la porte (`serveur/porte_entree.py`) borne
+leurs chemins à la matrice du §7.3 et que chaque acte est un commit annulable
+— la même classe sur un serveur sans cette porte ne vaudrait pas autant.
+`completer_une_note` reste non déclaré : il ouvre `SAVOIRS/`, où le §7.3 ne
+permet que de compléter sans changer le sens, ce qu'aucune porte ne juge sur le
+contenu.
 
 ## Le serveur
 
