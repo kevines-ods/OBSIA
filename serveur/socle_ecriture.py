@@ -738,7 +738,7 @@ def _garde(dossier_git, delai=DELAI_VERROU, dormir=time.sleep, horloge=time.mono
             raise GardeNonPrise(
                 "la garde de reprise n'a pas pu être ouverte : %s (%s) — rien n'est "
                 "retiré d'office (§7.4)"
-                % (errno.errorcode.get(erreur.errno, erreur.errno), erreur),
+                % (errno.errorcode.get(erreur.errno, erreur.errno), erreur.strerror),
                 contention=False)
         debut = horloge()
         while not pris:
@@ -750,7 +750,7 @@ def _garde(dossier_git, delai=DELAI_VERROU, dormir=time.sleep, horloge=time.mono
                     raise GardeNonPrise(
                         "la garde de reprise a échoué : %s (%s) — ce n'est pas une "
                         "contention mais une erreur ; rien n'est retiré d'office (§7.4)"
-                        % (errno.errorcode.get(erreur.errno, erreur.errno), erreur),
+                        % (errno.errorcode.get(erreur.errno, erreur.errno), erreur.strerror),
                         contention=False)
                 if horloge() - debut >= delai:
                     raise GardeNonPrise(
@@ -1049,10 +1049,12 @@ def _reverifier_tete_et_empreintes(coffre, tete_attendue, ecrits):
                 "`%s` ; l'écriture a été défaite, jamais posée par-dessus (§7.4)"
                 % (maintenant, tete_attendue))
     for chemin, texte in (ecrits or {}).items():
-        fichier = Path(coffre) / chemin
         try:
-            sur_le_disque = fichier.read_bytes()
-        except OSError:
+            sur_le_disque = _lire(coffre, chemin)
+        except OSError as panne:
+            return ("le fichier `%s` ne se lit plus (%s) — l'écriture a été défaite "
+                    "(§7.4)" % (chemin, panne.strerror or panne))
+        if sur_le_disque is None:
             return ("le fichier `%s` a disparu pendant l'acte — l'écriture a été "
                     "défaite (§7.4)" % chemin)
         if empreinte(sur_le_disque) != empreinte(texte):
@@ -1213,6 +1215,51 @@ def _contexte(coffre, auteur: str, zones: tuple,
     )
 
 
+def _lire(coffre, chemin: str) -> bytes | None:
+    """Les octets d'un fichier du coffre, sans suivre aucun lien ; ``None`` s'il manque.
+
+    Lève ``OSError`` si un lien est sur la route, ou si le fichier ne se lit pas :
+    ce n'est pas un fichier absent, et l'acte ne doit pas le prendre pour tel.
+    """
+    try:
+        with CONVENTION.ouvrir_sans_lien(Path(coffre) / chemin, coffre) as flux:
+            return flux.buffer.read()
+    except FileNotFoundError:
+        return None
+
+
+def _dire_la_panne(coffre, panne: Exception) -> str:
+    """Une panne, sans le chemin de la machine : la réponse va au modèle (§13)."""
+    if not isinstance(panne, OSError) or not panne.filename:
+        return str(panne)
+    return "%s : `%s`" % (panne.strerror or type(panne).__name__,
+                          _relatif(coffre, panne.filename))
+
+
+def _relatif(coffre, chemin) -> str:
+    """``chemin`` dit depuis le coffre ; son nom seul s'il est ailleurs."""
+    chemin = os.fsdecode(chemin)
+    if not os.path.isabs(chemin):
+        return chemin
+    relatif = os.path.relpath(chemin, coffre)
+    return (os.path.basename(chemin) if relatif.split(os.sep)[0] == os.pardir
+            else relatif.replace(os.sep, "/"))
+
+
+def _lecture_refusee(coffre, panne: OSError) -> str:
+    """Le motif d'un acte arrêté, avant toute écriture, par ce qu'il n'a pas pu lire."""
+    return ("lecture refusée, rien n'a été écrit : `%s` est un lien, passe par un lien, "
+            "ou n'est pas accessible (%s)" % (_relatif(coffre, panne.filename or "?"),
+                                                panne.strerror or type(panne).__name__))
+
+
+def _retirer(coffre, chemin: str) -> None:
+    """Efface un fichier du coffre, sans suivre aucun lien."""
+    vise = Path(coffre) / chemin
+    with CONVENTION.dossier_sans_lien(vise.parent, coffre) as (base, ici):
+        os.unlink(os.path.join(base, vise.name), dir_fd=ici)
+
+
 def _etat_avant(coffre, chemins) -> dict:
     """Le contenu **d'avant** de chaque chemin de l'acte, lu sur le disque.
 
@@ -1222,13 +1269,9 @@ def _etat_avant(coffre, chemins) -> dict:
     état qui permet de défaire un acte sans rien perdre : un fichier **créé**
     (``None``) se retire, un fichier **modifié, déplacé ou supprimé** se restaure
     tel quel. Sans lui, défaire une complétion effacerait la note au lieu de la
-    remettre dans son état antérieur.
+    remettre dans son état antérieur. Un chemin lié ou illisible lève ``OSError``.
     """
-    etats = {}
-    for chemin in chemins:
-        fichier = Path(coffre) / chemin
-        etats[chemin] = fichier.read_bytes() if fichier.is_file() else None
-    return etats
+    return {chemin: _lire(coffre, chemin) for chemin in chemins}
 
 
 def _texte(etats_d_un_chemin):
@@ -1252,22 +1295,10 @@ def _poser(coffre, chemin: str, donnees: bytes) -> None:
     ``os.replace`` est atomique), et on ne met en place qu'un contenu complet.
     Tant que le remplacement n'a pas eu lieu, le fichier visé garde son ancien
     contenu — jamais d'état intermédiaire.
+
+    Aucun lien n'est suivi (:func:`CONVENTION.poser_sans_lien`).
     """
-    vise = Path(coffre) / chemin
-    vise.parent.mkdir(parents=True, exist_ok=True)
-    temporaire = vise.with_name(".%s.obsia-tmp" % vise.name)
-    try:
-        with open(temporaire, "wb") as flux:
-            flux.write(donnees)
-            flux.flush()
-            os.fsync(flux.fileno())
-        os.replace(temporaire, vise)
-    except BaseException:
-        try:
-            temporaire.unlink()
-        except OSError:
-            pass
-        raise
+    CONVENTION.poser_sans_lien(Path(coffre) / chemin, coffre, donnees, creer=True)
 
 
 def _ecrire(coffre, chemin: str, texte: str) -> None:
@@ -1315,11 +1346,11 @@ def _defaire(coffre, etats, poses=None) -> tuple:
     chemins = tuple(etats)
     laisses = []
     for chemin, avant in etats.items():
-        fichier = Path(coffre) / chemin
         try:
-            actuel = fichier.read_bytes()
+            actuel = _lire(coffre, chemin)
         except OSError:
-            actuel = None
+            laisses.append(chemin)          # un lien, ou un accès fermé : rien n'y est sûr
+            continue
         if actuel == avant:
             continue                        # rien n'a été posé : rien à défaire
         if poses is not None:
@@ -1328,16 +1359,19 @@ def _defaire(coffre, etats, poses=None) -> tuple:
             if actuel != pose:
                 laisses.append(chemin)      # un tiers a écrit : on n'y touche pas
                 continue
-        if avant is None:
-            if fichier.is_file():
-                fichier.unlink()
-        else:
-            _poser(coffre, chemin, avant)
+        try:
+            if avant is None:
+                _retirer(coffre, chemin)
+            else:
+                _poser(coffre, chemin, avant)
+        except OSError:
+            laisses.append(chemin)
     for chemin in chemins:
         dossier = (Path(coffre) / chemin).parent
-        while dossier != Path(coffre) and dossier.is_dir():
+        while dossier != Path(coffre):
             try:
-                dossier.rmdir()
+                with CONVENTION.dossier_sans_lien(dossier.parent, coffre) as (base, ici):
+                    os.rmdir(os.path.join(base, dossier.name), dir_fd=ici)
             except OSError:
                 break
             dossier = dossier.parent
@@ -1347,13 +1381,13 @@ def _defaire(coffre, etats, poses=None) -> tuple:
 def _avec_les_laisses(motif: str, laisses) -> str:
     """Complète un motif de refus en nommant les chemins **laissés tels quels**.
 
-    Un chemin laissé est un chemin où **quelqu'un d'autre a écrit** depuis l'acte :
-    le défaire ne l'a pas touché, et le motif doit le dire — sans quoi l'humain
+    Un chemin laissé est un chemin où **quelqu'un d'autre a écrit** depuis l'acte, ou
+    dont l'accès s'est fermé : le défaire ne l'a pas touché, et le motif doit le dire — sans quoi l'humain
     croirait l'acte annulé alors qu'une écriture tierce est restée en place.
     """
     if not laisses:
         return motif
-    return ("%s ; laissé tel quel : quelqu'un y a écrit — %s"
+    return ("%s ; laissé tel quel : quelqu'un y a écrit ou en a fermé l'accès — %s"
             % (motif, ", ".join("`%s`" % chemin for chemin in laisses)))
 
 

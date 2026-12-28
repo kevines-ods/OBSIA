@@ -233,10 +233,14 @@ def instances_locales() -> dict[str, dict]:
         nom = timer.stem[len("obsia-"):]
         texte = timer.read_text(encoding="utf-8")
         m = re.search(r"^OnCalendar=(.+)$", texte, re.M)
+        service = UNITES / ("obsia-%s.service" % nom)
+        e = re.search(r"^ExecStart=(.+)$", service.read_text(encoding="utf-8"),
+                      re.M) if service.is_file() else None
         trouvees[nom] = {
             "timer": timer,
-            "service": UNITES / ("obsia-%s.service" % nom),
+            "service": service,
             "oncalendar": m.group(1).strip() if m else "",
+            "execstart": e.group(1).strip() if e else "",
         }
     return trouvees
 
@@ -253,6 +257,10 @@ def ecarts(registre: list[dict], locales: dict[str, dict]) -> list[tuple]:
         vus.add(nom)
         ici = locales.get(nom)
         attendu = cron_vers_oncalendar(t.get("quand", ""))
+        if ici and t.get("fuseau"):
+            # un timer posé avec le fuseau de sa tâche (`… 09:00:00 Europe/Paris`)
+            # dit la même chose que l'horaire nu : pas un écart.
+            ici = dict(ici, oncalendar=ici["oncalendar"].removesuffix(" " + t["fuseau"]))
 
         if t.get("exécutant") == "harness":
             if ici:
@@ -279,6 +287,10 @@ def ecarts(registre: list[dict], locales: dict[str, dict]) -> list[tuple]:
             lignes.append((nom, "À CORRIGER",
                            "horaire divergent (%s ≠ %s)" % (ici["oncalendar"], attendu),
                            "réécrire le timer"))
+        elif commande_divergente(t, ici):
+            lignes.append((nom, "À CORRIGER",
+                           "commande divergente (le corps de la tâche a changé)",
+                           "réécrire l'enveloppe"))
         else:
             lignes.append((nom, "à jour", "instance conforme", "rien"))
 
@@ -302,6 +314,50 @@ def lire_config() -> dict:
     return reglages
 
 
+def commande_divergente(t: dict, ici: dict) -> bool:
+    """Vrai si l'enveloppe posée par ce script ne dit plus la commande du registre.
+
+    Seule une tâche `mode: commande` dont le service lance l'enveloppe est
+    comparée : une unité posée à la main (ExecStart ailleurs) n'est pas la
+    nôtre à réécrire pour un écart de corps.
+    """
+    if t.get("mode") != "commande":
+        return False
+    enveloppe = ENVELOPPES / ("obsia-%s.sh" % t["name"])
+    if ici.get("execstart") != str(enveloppe) or not enveloppe.is_file():
+        return False
+    return enveloppe.read_text(encoding="utf-8") != contenu_commande(t)
+
+
+def blocs_commande(corps: str) -> list[str]:
+    """Les blocs ```bash, ```sh ou sans langage du corps, clôtures appariées.
+
+    Une expression régulière prenait la clôture d'un bloc pour l'ouverture du
+    suivant : un corps qui montre aussi du Python ou une unité systemd
+    finissait en prose exécutée.
+    """
+    blocs, courant, langage = [], None, ""
+    for ligne in corps.splitlines():
+        if courant is None:
+            if ligne.startswith("```"):
+                courant, langage = [], ligne[3:].strip()
+        elif ligne.strip() == "```":
+            if langage in ("bash", "sh", ""):
+                blocs.append("\n".join(courant).strip())
+            courant = None
+        else:
+            courant.append(ligne)
+    return blocs
+
+
+def contenu_commande(t: dict) -> str:
+    """Le texte de l'enveloppe d'une tâche `mode: commande`."""
+    corps = t["_corps"]
+    # le corps est de la prose : on n'exécute que les blocs ```bash / ```sh
+    commande = "\n".join(blocs_commande(corps)) or corps
+    return "#!/bin/sh\nset -eu\ncd %s\n%s\n" % (shell_quote(str(RACINE)), commande)
+
+
 def ecrire_enveloppe(t: dict, config: dict) -> Path | None:
     """Le script réellement lancé par le service. None si rien n'est lançable."""
     ENVELOPPES.mkdir(parents=True, exist_ok=True)
@@ -309,11 +365,7 @@ def ecrire_enveloppe(t: dict, config: dict) -> Path | None:
     enveloppe = ENVELOPPES / ("obsia-%s.sh" % nom)
 
     if t.get("mode") == "commande":
-        corps = t["_corps"]
-        # le corps est de la prose : on n'exécute que les blocs ```bash / ```sh
-        blocs = re.findall(r"```(?:bash|sh)?\n(.*?)```", corps, re.S)
-        commande = "\n".join(b.strip() for b in blocs) or corps
-        contenu = "#!/bin/sh\nset -eu\ncd %s\n%s\n" % (shell_quote(str(RACINE)), commande)
+        contenu = contenu_commande(t)
     else:
         modele = config.get("commande_agent", "")
         if not modele:

@@ -77,9 +77,9 @@ if str(_RACINE_DEPOT / "scripts") not in sys.path:
 
 # La convention des notes vit dans le moteur partagé, en un seul exemplaire.
 from convention_des_notes import (  # noqa: E402
-    DOSSIERS_HORS_MEMOIRE, est_depot_imbrique, est_gele, extraire_frontmatter,
+    avertir_lien, DOSSIERS_HORS_MEMOIRE, ecrire_sans_lien, est_depot_imbrique, est_gele, extraire_frontmatter,
     liste_des_agents, lire_registre, nom_canonique, notes_du_dossier,
-    point_de_depart_ecarte, tags_inline)
+    ouvrir_sans_lien, point_de_depart_ecarte, tags_inline)
 
 # Dossiers de connaissance : un type est posé. EN-VRAC en est absent : le type
 # y est décidé au classement, pas figé d'avance. MEMOIRES prend `note`, le
@@ -112,9 +112,10 @@ def bloc_frontmatter(type_note: str | None, tags: list[str]) -> str:
     return "\n".join(lignes)
 
 
-def analyser(chemin: Path, connus: set[str]) -> dict:
+def analyser(chemin: Path, connus: set[str], coffre: Path) -> dict:
     """Décrit ce que la note mérite : créer, compléter, ou rien."""
-    texte = chemin.read_text(encoding="utf-8")
+    with ouvrir_sans_lien(chemin, coffre) as f:
+        texte = f.read()
     fm, apres = extraire_frontmatter(texte)
     inline = tags_inline(texte)
     tags = list(dict.fromkeys(inline))
@@ -175,7 +176,9 @@ def main() -> int:
     # descente récursive, ces deux dossiers passent pour vides. `notes_du_dossier`
     # écarte en chemin les dossiers techniques (`.git`, `.stversions`,
     # `node_modules/`, `code/`…).
-    notes = notes_du_dossier(dossier)
+    notes = notes_du_dossier(
+        dossier, signaler=avertir_lien,
+        ferme=lambda err: print("  ⚠ dossier illisible, ignoré : %s" % err, file=sys.stderr))
     if not notes:
         print("Aucune note Markdown dans %s" % dossier)
         return 0
@@ -197,13 +200,15 @@ def main() -> int:
     illisibles: list[Path] = []
     hors_globaux: dict[str, int] = {}
 
+    if hasattr(sys.stdout, "reconfigure"):      # un nom mal encodé n'arrête pas le lot
+        sys.stdout.reconfigure(errors="backslashreplace")
     print("Convention sur %s  (%d note(s))%s"
           % (dossier, len(notes),
              "  — chantier gelé, lecture seule" if gele else ""))
     for n in notes:
         rel = n.relative_to(coffre)
         try:
-            info = analyser(n, connus)
+            info = analyser(n, connus, coffre)
         except (UnicodeDecodeError, OSError) as e:
             # Une note non UTF-8 (ou illisible) ne doit pas arrêter le lot.
             illisibles.append(rel)
@@ -256,10 +261,18 @@ def main() -> int:
               "type avec le skill `traitement-des-notes`." % (sans_type, args.dossier))
 
     if args.appliquer:
+        refuses = 0
         for n, neuf in a_ecrire:
-            n.write_text(neuf, encoding="utf-8")
+            try:
+                ecrire_sans_lien(n, coffre, neuf)
+            except OSError as err:
+                refuses += 1
+                print("⛔ %s non écrite — %s"
+                      % (n.relative_to(coffre), err), file=sys.stderr)
+                continue
             print("~ %s" % n.relative_to(coffre))
-        print("\nFait : %d frontmatter écrit(s)." % len(a_ecrire))
+        print("\nFait : %d frontmatter écrit(s)." % (len(a_ecrire) - refuses))
+        return 1 if refuses else 0
     else:
         print("\nAperçu : %d frontmatter à créer — relancer avec --appliquer pour"
               % len(a_ecrire))

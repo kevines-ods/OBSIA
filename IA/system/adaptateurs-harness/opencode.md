@@ -169,7 +169,7 @@ le fichier (§4).
   },
   "tools": { "git-hub*": false },
   "agent": {
-    "assistant": { "tools": { "git-hub*": true } }
+    "batisseur": { "tools": { "git-hub*": true } }
   }
 }
 ```

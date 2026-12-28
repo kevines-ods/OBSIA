@@ -72,7 +72,7 @@ Annexes : `frontmatter`, `coffre-structure`, `coffre-ecritures`,
 
 | # | Règle | Dest. |
 | --- | --- | --- |
-| 3.1 | Le coffre ne dépend d'aucun harness et n'en impose aucun, ni aucune base de code extérieure ; nommer un harness est légitime, mais aucun nom ni comportement propre à un harness ne conditionne le fonctionnement des règles que le coffre applique à la mémoire, des consignes de ses agents ni de celles de ses skills — la permission tient à la nature du propos (limite mesurée, illustration, installation, provenance), non à un nom de fichier, et la liste n'est pas close. | N ; les cas permis et leurs réserves (nature du propos, liste non close) A·distribution |
+| 3.1 | Le coffre ne dépend d'aucun harness et n'en impose aucun, ni aucune base de code extérieure ; nommer un harness est légitime, mais aucun nom ni comportement propre à un harness ne conditionne le fonctionnement des règles que le coffre applique à la mémoire, des consignes de ses agents ni de celles de ses skills — la permission tient à la nature du propos (limite mesurée, illustration, installation, provenance), non à un nom de fichier, et la liste n'est pas close. | N ; les cas permis et leurs réserves (nature du propos, liste non close) A·distribution, que le tableau du préambule fait lire (le renvoi du §3 retiré le 2026-12-15, doublon du tableau) |
 | 3.2 | Sur un dépôt extérieur : patch Git revu, jamais de commit sur la branche par défaut. | N |
 | 3.3 | Les vérifications du projet passent avant de proposer le patch. | N |
 | 3.4 | Jamais de secret dans le code : variables d'environnement ou configuration hors dépôt. | N |
@@ -91,13 +91,13 @@ Annexes : `frontmatter`, `coffre-structure`, `coffre-ecritures`,
 
 | # | Règle | Dest. |
 | --- | --- | --- |
-| 5.1 | Tout agent, skill, MCP, tâche, module **et fichier du contrat** commence par un frontmatter valide. Les champs communs sont `schema`, `kind`, `name`, `description`, `read_only` et `module`. **Exceptions** : un MCP n'a ni `read_only` ni `skills` ; une tâche et un fichier du contrat n'ont pas de `read_only`. | N pour l'obligation d'un frontmatter valide avec son module ; champs communs et exceptions A·frontmatter (2026-10-10) |
+| 5.1 | Tout agent, skill, MCP, tâche, module **et fichier du contrat** commence par un frontmatter valide. Les champs communs sont `schema`, `kind`, `name`, `description`, `read_only` et `module`. **Exceptions** : un MCP n'a ni `read_only` ni `skills` ; une tâche et un fichier du contrat n'ont pas de `read_only`. | N pour l'obligation d'un frontmatter valide avec son module ; champs communs et exceptions A·frontmatter (2026-10-10), que le tableau du préambule fait lire (les deux renvois du §5, à `contrat-frontmatter` et à `contrat-distribution`, retirés le 2026-12-15, doublons du tableau) |
 | 5.2 | Tableaux détaillés des champs par type (agents, skills, MCP, tâches), sémantique de `read_only`. | A·frontmatter |
 | 5.3 | `read_only: true` : aucune écriture nulle part, même par patch. | N (déjà au 2.1) |
 | 5.4 | `name` = nom du fichier, en minuscules avec tirets, sans espaces ; jamais `SKILL.md`. | A·frontmatter (contrôlé par le vérificateur, 2026-10-10) |
 | 5.5 | Les listes YAML s'écrivent une entrée par ligne ; les clés prennent un underscore ; un champ du frontmatter ne se répète pas dans le corps. | A·frontmatter (contrôlé par le vérificateur, 2026-10-10) |
 | 5.6 | **Une information vit à un seul endroit.** Une règle violable sans rien charger va au contrat ; une procédure va dans un skill. | N |
-| 5.7 | MCP : `permission: elevated` dès qu'un système externe est touché. Un MCP n'est utilisable que s'il est déclaré par un agent. | N |
+| 5.7 | MCP : `permission: elevated` dès qu'un système externe est touché. Un MCP n'est utilisable que s'il est déclaré — par un agent, ou par le programme qui lance l'agent, s'il le sert et le lui nomme. | N (deux déclarants depuis le 2026-12-15 ; la lecture de la description, à défaut de fiche, au §10, étape 2) ; ce que veulent dire « s'il le sert » et « le lui nomme » (la marque se lit dans ce qui fait foi, §7.2) : A·frontmatter |
 | 5.8 | Tâches : `quand` entre guillemets, `fuseau` obligatoire, `exécutant` dit qui a le droit de déclencher (`local` ou `harness`), une section `## Instruction` ou `## Commande` obligatoire. | A·frontmatter et A·taches (2026-10-10) |
 | 5.9 | Un skill a une forme plate (`<nom>.md`) ou dossier (`<nom>/<nom>.md`) ; seul `references/` contient des notes. | A·frontmatter (2026-10-10) |
 
@@ -145,7 +145,7 @@ Annexes : `frontmatter`, `coffre-structure`, `coffre-ecritures`,
 | 7.15 | Une action va au carnet ; à défaut, au journal de `_MAINTENANCE/`. Un carnet dont on est l'auteur se met à jour sans nouvel aperçu. | N |
 | 7.16 | Le registre `notes_remplies.md` : une note qui y figure n'est pas à revérifier, et il se met à jour après chaque traitement. | N |
 | 7.17 | Tags du vocabulaire contrôlé (`IA/system/tags-du-coffre-parent.md`), jamais hors liste. Un lien ne relie que si sa cible existe. Les noms de notes sont uniques. | N |
-| 7.18 | Accès du harness : il doit lire et écrire à la racine du coffre parent. Lire la fiche `IA/MCP/coffre-parent.md` avant d'appeler ses outils. | N |
+| 7.18 | Accès du harness : il doit lire et écrire à la racine du coffre parent. | N ; la lecture de la fiche `IA/MCP/coffre-parent.md` avant ses outils relève de 10.1–10.4 (le §7.6 ne la répète plus depuis le 2026-12-15) ; pourquoi : A·coffre-structure |
 | 7.19 | `EN-VRAC/` est un tampon, vidé à chaque rangement. Une note d'`EN-VRAC/` n'est jamais une cible de rétrolien stable. | N (M : rétabli) |
 | 7.20 | Le pourquoi de chaque zone, le lien avec les skills `traitement-des-notes` et `adaptateurs-harness`. | A·coffre-ecritures |
 | 7.21 | Dans `MEMOIRES/`, seule la moitié gelée est intouchable : un dossier de chantier clos y entre tel quel et n'en bouge plus. | Relecture 2026-10-21 : A·memoire-cloture — doublon du §6 (Clôture), qui garde la règle |
@@ -174,10 +174,11 @@ Annexes : `frontmatter`, `coffre-structure`, `coffre-ecritures`,
 | # | Règle | Dest. |
 | --- | --- | --- |
 | 10.0 | Étape 0 : la reprise (arbre principal et worktrees, agents en lecture seule dispensés). | N, mot pour mot (l'`AGENTS.md` la recopie) |
-| 10.1–10.4 | Choisir l'agent ; ne charger que les skills et MCP déclarés et nécessaires ; lire la fiche d'un MCP avant de l'appeler ; écrire en mémoire selon le §6 ; **lire la note existante avant d'écrire** ; lire une annexe avant l'acte que sa ligne nomme ; citer les chemins. | N, sans raccourci (A : M10) |
+| 10.1–10.4 | Choisir l'agent ; ne charger que les skills et MCP déclarés et nécessaires ; lire la fiche d'un MCP avant de l'appeler, sinon, pour un outil que le programme qui lance l'agent lui nomme (5.7), sa description ; écrire en mémoire selon le §6 ; **lire la note existante avant d'écrire** ; lire une annexe avant l'acte que sa ligne nomme ; citer les chemins. | N, sans raccourci (A : M10) ; la description depuis le 2026-12-15 |
 | 10.5 | Ne pas charger un fichier « pour voir ». Un skill en lecture seule n'exécute aucune commande qui modifie l'état. | N |
 | 10.6 | Délégation : le format du ticket et du compte rendu existe ; l'appelant vérifie le compte rendu contre la source. | N (une phrase) ; détail : A·delegation |
 | 10.7 | Courrier inter-agents : une boîte unique, une adresse portée par le message (`pour` ou `projet`, au moins une), une injection dans le tour par l'interface et jamais par l'agent. | N (une phrase) ; détail : A·courrier |
+| 10.8 | Un suivi ne s'annonce qu'armé : arme et nomme le moyen qui relancera l'agent ; sinon, lire l'état tout de suite et dire qu'il ne sera pas prévenu. | N (nouveau, 2026-12-15 ; plafond inchangé, place faite en retirant du §7.6 la lecture de la fiche `coffre-parent`, voir 7.18) ; sens d'« armé », origine et cas limites : A·taches, que le tableau du préambule fait lire avant d'annoncer un suivi |
 
 ## §11 Fichiers générés et vérification
 
@@ -274,6 +275,24 @@ Annexes : `frontmatter`, `coffre-structure`, `coffre-ecritures`,
   décide par le chemin si une note est gelée ; `courrier/` y est ajouté vivant au
   même titre que `préférences/`, faute de quoi un message archivé serait refusé à
   l'écriture par le contrôle qui protège la mémoire gelée.
+- **Règle du suivi armé (2026-12-15).** Ajout au §10 (10.8) sans relever le
+  plafond : la place vient de la phrase du §7.6 sur la fiche `coffre-parent`,
+  que le §10, étape 2, porte déjà et dont `contrat-coffre-structure`, sa section
+  « 7.6 Accès du harness », garde le pourquoi ; la ligne `contrat-taches` du
+  tableau du préambule est réécrite pour nommer « annoncer un suivi ». Relu en
+  trois tours par le `contradicteur` :
+  report en annexe, sens d'« armé », annexe qui n'ajoute aucune règle.
+- **Deux déclarants d'outils (2026-12-15).** Le §5 admet un MCP déclaré par le
+  programme qui lance l'agent, s'il le sert et le lui nomme ; le §10, étape 2,
+  fait lire alors sa description (5.7, 10.1–10.4). « Le lui nomme » ferme
+  l'échappatoire relevée en relecture : sans cette marque, un serveur tiers non
+  déclaré se ferait passer pour un outil du programme. Place faite sans relever
+  le plafond : les renvois du §3 à `contrat-distribution`, du §5 à
+  `contrat-frontmatter` et à `contrat-distribution`, du §12 à `contrat-taches`
+  et du §13 à `contrat-distribution`, que le tableau du préambule porte déjà
+  (3.1, 5.1, 12.4, 13.2), et le chemin des commandes de travail en parallèle
+  répété au §3, que le §2.1 donne.
+
 ### Allègement du 2026-10-10 — trois questions
 
 La règle d'entrée du noyau devient un filtre en trois questions (préambule). Ont

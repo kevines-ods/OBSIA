@@ -1920,5 +1920,25 @@ class TestSondageJson(BaseInstalleur):
         self.assertIn("Verdict des sondes", resultat.stdout)
 
 
+class TestRegenerationApresUnEchec(BaseInstalleur):
+    def test_des_sommaires_en_echec_n_empechent_ni_les_index_ni_le_verificateur(self):
+        for script, code in (("regenerate_sommaire", 3), ("regenerate_index", 0),
+                             ("verifier_coffre", 0)):
+            self.ecrire("scripts/%s.py" % script,
+                        "import sys\nprint('passage de %s')\n"
+                        "open('%s.vu', 'w').close()\nsys.exit(%d)\n" % (script, script, code))
+        with redirect_stdout(StringIO()):
+            self.assertEqual(3, INS.regenerer(self.racine))
+        self.assertTrue((self.racine / "regenerate_index.vu").is_file())
+        self.assertTrue((self.racine / "verifier_coffre.vu").is_file())
+
+    def test_le_premier_code_d_echec_l_emporte_sur_celui_du_verificateur(self):
+        for script, code in (("regenerate_sommaire", 0), ("regenerate_index", 3),
+                             ("verifier_coffre", 4)):
+            self.ecrire("scripts/%s.py" % script, "import sys\nsys.exit(%d)\n" % code)
+        with redirect_stdout(StringIO()):
+            self.assertEqual(3, INS.regenerer(self.racine))
+
+
 if __name__ == "__main__":
     unittest.main()

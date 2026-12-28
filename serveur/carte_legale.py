@@ -88,6 +88,8 @@ def zone_legale(coffre, zone: str, agents=None, auteur=None) -> bool:
         return False
     if parties_hors_memoire(zone):
         return False
+    if CONVENTION.passe_par_un_lien(Path(coffre) / zone, coffre):
+        return False                      # un lien mènerait la note ailleurs
     courant = Path(coffre)
     for partie in _parties(zone):
         courant = courant / partie
@@ -107,7 +109,7 @@ def contenu_existant(coffre, zone: str) -> tuple:
     homonyme rangé plus bas ne fait pas croire qu'il occupe la racine. Les
     fichiers de dossier (`sommaire.md`, `README.md`) n'y figurent pas : ce ne sont
     pas des notes (`notes_du_dossier` les écarte déjà). Une zone absolue ne liste
-    rien : elle sortirait du coffre.
+    rien : elle sortirait du coffre. Un dossier fermé lève ``OSError``.
     """
     if _absolue(zone):
         return ()

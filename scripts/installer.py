@@ -508,7 +508,11 @@ def regenerer(racine: Path) -> int:
     dans une mémoire liée, les index dans l'`IA/` lié — et le vérificateur
     lirait des fichiers qui ne sont pas au coffre. On le dit, on saute, et le
     code de retour reste bon : rien n'est cassé, seulement rien de régénéré.
+
+    Un générateur en échec (une note illisible arrête les sommaires) n'empêche ni
+    le suivant ni le vérificateur : le premier code d'échec est rendu à la fin.
     """
+    echec = 0
     lien = premier_lien(racine)
     if lien is not None:
         print("  ! %s : un lien symbolique de la cible serait traversé par la "
@@ -525,17 +529,17 @@ def regenerer(racine: Path) -> int:
         print("  · %s → %s" % (script, "ok" if res.returncode == 0 else "échec"))
         if res.returncode != 0:
             print((res.stderr or res.stdout).strip())
-            return res.returncode
+            echec = echec or res.returncode
 
     verif = racine / "scripts" / "verifier_coffre.py"
     if not verif.is_file():
-        return 0
+        return echec
     res = subprocess.run([sys.executable, str(verif)],
                          cwd=str(racine), capture_output=True, text=True)
     print((res.stdout or "").strip())
     if res.returncode != 0:
         print((res.stderr or "").strip(), file=sys.stderr)
-    return res.returncode
+    return echec or res.returncode
 
 
 # ------------------------------------------------------------------ AGENTS.md
