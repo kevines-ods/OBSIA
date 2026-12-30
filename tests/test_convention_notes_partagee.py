@@ -109,7 +109,7 @@ class TestFrontmatterCaracterise(unittest.TestCase):
             note = Path(tmp) / "note.md"
             note.write_text(NOTE, encoding="utf-8")
             self.assertEqual(
-                INDEXEUR.ligne(note),
+                INDEXEUR.ligne(note, note.parent),
                 "| `note.md` | Un essai. | concept | `reseau`, `docker` |")
 
     def test_l_indexeur_nomme_une_note_sans_frontmatter_par_son_titre(self):
@@ -117,7 +117,7 @@ class TestFrontmatterCaracterise(unittest.TestCase):
             note = Path(tmp) / "sans.md"
             note.write_text(SANS, encoding="utf-8")
             self.assertEqual(
-                INDEXEUR.ligne(note),
+                INDEXEUR.ligne(note, note.parent),
                 "| `sans.md` | Sans frontmatter | — | — |")
 
 

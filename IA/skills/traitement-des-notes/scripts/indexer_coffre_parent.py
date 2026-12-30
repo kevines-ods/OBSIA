@@ -43,6 +43,7 @@ Usage :
 """
 
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
@@ -72,7 +73,8 @@ if str(_RACINE_DEPOT / "scripts") not in sys.path:
 
 # La convention des notes vit dans le moteur partagé, en un seul exemplaire.
 from convention_des_notes import (  # noqa: E402
-    corps, est_note, extraire_frontmatter, notes_du_dossier)
+    avertir_lien, corps, ecrire_sans_lien, en_utf8, est_note, extraire_frontmatter,
+    notes_du_dossier, ouvrir_sans_lien)
 
 # Dossiers de premier niveau du coffre parent (§7.1), dans l'ordre d'affichage.
 # `MEMOIRES/` porte les préférences et les expériences (vivantes) **et** les
@@ -126,12 +128,13 @@ def retenir_note_de_l_index(nom: str) -> bool:
     return est_note(nom) and nom not in INDEX_GENERES
 
 
-def ligne(chemin: Path) -> str:
+def ligne(chemin: Path, coffre: Path) -> str:
     """Une note, une ligne de tableau. Les `|` du texte sont échappés."""
     def cellule(valeur: str) -> str:
         return valeur.replace("|", "\\|") or "—"
 
-    texte = chemin.read_text(encoding="utf-8", errors="replace")
+    with ouvrir_sans_lien(chemin, coffre, errors="replace") as f:
+        texte = f.read()
     fm, _ = extraire_frontmatter(texte)
     fm = fm or {}
     desc = str(fm.get("description") or "").strip() or premiere_accroche(texte)
@@ -148,7 +151,8 @@ def ligne(chemin: Path) -> str:
 
 def rendre(dossier_nom: str, dossier: Path) -> str:
     """Le contenu complet d'un index, pour un dossier donné."""
-    notes = notes_du_dossier(dossier, retenir=retenir_note_de_l_index)
+    notes = notes_du_dossier(dossier, retenir=retenir_note_de_l_index,
+                             signaler=avertir_lien)
     L = ["# %s — Index de %s/" % (nom_index(dossier_nom), dossier_nom), "",
          "> Fichier **généré** par",
          "> `IA/skills/traitement-des-notes/scripts/indexer_coffre_parent.py` —",
@@ -156,7 +160,7 @@ def rendre(dossier_nom: str, dossier: Path) -> str:
          "| Fichier | Description | Type | Tags |",
          "| --- | --- | --- | --- |"]
     for n in notes:
-        L.append(ligne(n))
+        L.append(ligne(n, dossier.parent))
     if not notes:
         L.append("| — | | | |")
     L += ["",
@@ -202,8 +206,14 @@ def main() -> int:
                 orphelins.append(str(cible.relative_to(coffre)))
             continue
         cible = sortie / nom_index(nom)
-        neuf = rendre(nom, dossier)
-        ancien = cible.read_text(encoding="utf-8") if cible.is_file() else None
+        try:
+            neuf, ancien = en_utf8(rendre(nom, dossier)), None
+            if os.path.lexists(cible):
+                with ouvrir_sans_lien(cible, coffre, errors="replace") as f:
+                    ancien = f.read()
+        except OSError as err:
+            print("Arrêt, lecture refusée : %s" % err, file=sys.stderr)
+            return 1
         if ancien == neuf:
             continue
         rel = cible.relative_to(coffre)
@@ -214,7 +224,11 @@ def main() -> int:
             print("  ~ %s" % rel)
             continue
         sortie.mkdir(parents=True, exist_ok=True)
-        cible.write_text(neuf, encoding="utf-8")
+        try:
+            ecrire_sans_lien(cible, coffre, neuf)
+        except OSError as err:
+            print("Arrêt, écriture refusée : %s" % err, file=sys.stderr)
+            return 1
         print("  ~ %s" % rel)
         ecrits += 1
 

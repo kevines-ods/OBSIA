@@ -2,9 +2,13 @@
 
 import contextlib
 import io
+import os
+import signal
 import sys
 import tempfile
 import unittest
+from unittest import mock
+import unittest.mock
 from pathlib import Path
 
 sys.dont_write_bytecode = True          # ne pas semer de __pycache__ dans le dépôt
@@ -23,7 +27,8 @@ class TestFrontmatter(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             chemin = Path(d) / "2026-10-02-projet-sujet.md"
             chemin.write_text(texte, encoding="utf-8")
-            return RS.lire_note(str(chemin))
+            with unittest.mock.patch.object(RS, "COFFRE", d):
+                return RS.lire_note(str(chemin))
 
     def test_le_frontmatter_n_entre_pas_dans_le_resume(self):
         note = self.lire("---\nagent: assistant\nprojet: projet\nstatut: clos\n---\n\n"
@@ -310,6 +315,208 @@ class TestConflitsSyncthing(unittest.TestCase):
                         "vraie-note.sync-conflict-20261007-101010-ABCDEFG.md"):
                 Path(d, nom).write_text("x\n", encoding="utf-8")
             self.assertEqual(RS.notes_de(d), ["vraie-note.md"])
+
+
+@unittest.skipUnless(hasattr(os, "O_NOFOLLOW"), "liens symboliques : POSIX seulement")
+class TestLiensEtNotesFermees(unittest.TestCase):
+    """Le script tourne sous un compte plus puissant que celui qui écrit les
+    notes : un lien posé là ne doit rien lui faire lire ni écrire ailleurs."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.coffre = Path(tmp.name).resolve() / "coffre"
+        self.projet = self.coffre / "PROJETS" / "essai"
+        self.projet.mkdir(parents=True)
+        (self.projet / "note.md").write_text("# Note\n\nUn chapeau en prose.\n", encoding="utf-8")
+        self.ailleurs = self.coffre.parent / "ailleurs.md"
+        self.ailleurs.write_text("# Confidentiel\n\nContenu réservé ailleurs.\n", encoding="utf-8")
+        avant = (RS.RACINE, RS.COFFRE, RS.ANCIENNE_MEMOIRE)
+        self.addCleanup(lambda: (setattr(RS, "RACINE", avant[0]), setattr(RS, "COFFRE", avant[1]),
+                                 setattr(RS, "ANCIENNE_MEMOIRE", avant[2])))
+        RS.RACINE = str(self.coffre / "OBSIA")
+        RS.COFFRE = str(self.coffre)
+        RS.ANCIENNE_MEMOIRE = str(self.coffre / "OBSIA" / "mémoire")
+
+    def lancer(self, *arguments):
+        sortie, erreurs = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(sortie), contextlib.redirect_stderr(erreurs):
+            code = RS.main(list(arguments))
+        return code, erreurs.getvalue()
+
+    def test_un_sommaire_lie_hors_du_coffre_n_est_pas_ecrit(self):
+        avant = self.ailleurs.read_text(encoding="utf-8")
+        (self.projet / "sommaire.md").symlink_to(self.ailleurs)
+        code, dit = self.lancer()
+        self.assertEqual(avant, self.ailleurs.read_text(encoding="utf-8"))
+        self.assertEqual(1, code)
+        self.assertIn("essai/sommaire.md", dit)
+
+    def test_un_sommaire_lie_dans_le_coffre_n_est_pas_ecrit(self):
+        consignes = self.coffre / "AGENTS.md"
+        consignes.write_text("consignes\n", encoding="utf-8")
+        (self.projet / "sommaire.md").symlink_to("../../AGENTS.md")
+        self.assertEqual(1, self.lancer()[0])
+        self.assertEqual("consignes\n", consignes.read_text(encoding="utf-8"))
+
+    def test_un_lien_vers_un_fichier_absent_ne_le_cree_pas(self):
+        absent = self.coffre.parent / "absent.md"
+        (self.projet / "sommaire.md").symlink_to(absent)
+        self.assertEqual(1, self.lancer()[0])
+        self.assertFalse(absent.exists())
+
+    def test_les_autres_sommaires_s_ecrivent_malgre_un_lien(self):
+        (self.projet / "sommaire.md").symlink_to(self.ailleurs)
+        self.lancer()
+        self.assertTrue((self.coffre / "PROJETS" / "sommaire.md").is_file())
+
+    def test_verifier_signale_un_sommaire_lie(self):
+        self.lancer()
+        vrai = self.projet / "sommaire.md"
+        copie = self.coffre.parent / "copie.md"
+        copie.write_text(vrai.read_text(encoding="utf-8"), encoding="utf-8")
+        vrai.unlink()
+        vrai.symlink_to(copie)
+        self.assertEqual(1, self.lancer("--verifier")[0])
+
+    def test_une_note_liee_n_est_pas_lue(self):
+        (self.projet / "piege.md").symlink_to(self.ailleurs)
+        self.assertEqual(0, self.lancer()[0])
+        texte = (self.projet / "sommaire.md").read_text(encoding="utf-8")
+        self.assertNotIn("Confidentiel", texte)
+        self.assertNotIn("réservé ailleurs", texte)
+
+    def test_un_lien_ecarte_se_dit_une_fois(self):
+        (self.projet / "piege.md").symlink_to(self.ailleurs)
+        self.assertEqual(1, self.lancer()[1].count("essai/piege.md"))
+
+    def test_un_tube_nomme_a_la_place_du_sommaire_est_refuse(self):
+        os.mkfifo(self.projet / "sommaire.md")
+        # Une ouverture bloquée est réveillée par l'alarme, et le test échoue.
+        def bloque(*_):
+            raise AssertionError("ouverture bloquée sur un tube nommé")
+        self.addCleanup(signal.signal, signal.SIGALRM, signal.signal(signal.SIGALRM, bloque))
+        self.addCleanup(signal.alarm, 0)
+        signal.alarm(2)
+        self.assertEqual(1, self.lancer()[0])
+
+    def test_un_dossier_lie_n_est_pas_liste(self):
+        dehors = self.coffre.parent / "dossier-dehors"
+        dehors.mkdir()
+        (self.projet / "lien").symlink_to(dehors)
+        self.assertEqual(0, self.lancer()[0])
+        self.assertNotIn("lien", (self.projet / "sommaire.md").read_text(encoding="utf-8"))
+
+    def test_un_dossier_echange_contre_un_lien_n_est_pas_suivi(self):
+        """L'échange se fait entre le parcours et l'écriture."""
+        dehors = self.coffre.parent / "dossier-dehors"
+        dehors.mkdir()
+        rendre = RS.rendre
+
+        def echanger(dossier, cumul):
+            texte = rendre(dossier, cumul)
+            if dossier == str(self.projet) and not self.projet.is_symlink():
+                self.projet.rename(self.coffre / "PROJETS" / "vrai")
+                self.projet.symlink_to(dehors)
+            return texte
+
+        RS.rendre = echanger
+        self.addCleanup(setattr, RS, "rendre", rendre)
+        self.assertEqual(1, self.lancer()[0])
+        self.assertEqual([], list(dehors.iterdir()))
+
+    def test_une_note_echangee_avant_sa_lecture_n_est_pas_lue(self):
+        """L'échange se fait entre la liste des notes et leur lecture."""
+        note, lister = self.projet / "echangee.md", RS.notes_de
+        note.write_text("# Note\n", encoding="utf-8")
+
+        def echanger(dossier):
+            notes = lister(dossier)
+            if dossier == str(self.projet) and not note.is_symlink():
+                note.unlink()
+                note.symlink_to(self.ailleurs)
+            return notes
+
+        RS.notes_de = echanger
+        self.addCleanup(setattr, RS, "notes_de", lister)
+        code, dit = self.lancer()
+        self.assertEqual(1, code)
+        self.assertIn("echangee.md", dit)
+        self.assertEqual([], list(self.coffre.rglob("sommaire.md")))
+
+    @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root lit tout")
+    def test_un_dossier_ferme_arrete_tout_avant_d_ecrire(self):
+        ferme = self.projet / "ferme"
+        ferme.mkdir()
+        (ferme / "cachee.md").write_text("# Cachée\n", encoding="utf-8")
+        self.addCleanup(ferme.chmod, 0o700)
+        for mode in (0, 0o400):
+            for arguments in ((), ("--verifier",)):
+                with self.subTest(mode=oct(mode), arguments=arguments):
+                    ferme.chmod(mode)
+                    code, dit = self.lancer(*arguments)
+                    ferme.chmod(0o700)
+                    self.assertEqual(1, code)
+                    self.assertIn("essai/ferme", dit)
+                    self.assertEqual([], list(self.coffre.rglob("sommaire.md")))
+
+    @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root lit tout")
+    def test_un_dossier_ferme_en_cours_de_route_arrete_tout_avant_d_ecrire(self):
+        """Fermé après le parcours, ou entre la lecture et le rendu."""
+        ferme = self.projet / "zz"
+        ferme.mkdir()
+        (ferme / "cachee.md").write_text("# Cachée\n", encoding="utf-8")
+        self.addCleanup(ferme.chmod, 0o700)
+        for couture in ("notes_de", "rendre"):
+            for mode in (0, 0o400):
+                with self.subTest(couture=couture, mode=oct(mode)):
+                    vrai = getattr(RS, couture)
+
+                    def fermer(*args):
+                        ferme.chmod(mode)
+                        return vrai(*args)
+
+                    try:
+                        with mock.patch.object(RS, couture, fermer):
+                            code, dit = self.lancer()
+                    finally:
+                        ferme.chmod(0o700)
+                    self.assertEqual(1, code)
+                    self.assertIn("essai/zz", dit)
+                    self.assertEqual([], list(self.coffre.rglob("sommaire.md")))
+
+    def test_un_nom_mal_encode_ne_vide_pas_le_sommaire(self):
+        for relatif in (b"/caf\xe9.md", b"/d\xe9p/n.md"):
+            chemin = os.fsencode(self.projet) + relatif
+            try:
+                os.makedirs(os.path.dirname(chemin), exist_ok=True)
+                os.close(os.open(chemin, os.O_CREAT | os.O_WRONLY, 0o600))
+            except OSError:
+                self.skipTest("ce système refuse les noms mal encodés")
+        sortie = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+        with contextlib.redirect_stdout(sortie), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(0, RS.main([]))
+        dit = (self.projet / "sommaire.md").read_text(encoding="utf-8")
+        self.assertIn("caf\\udce9.md", dit)
+        self.assertIn("note.md", dit)
+        self.assertEqual(0, self.lancer("--verifier")[0])
+
+    def test_un_sommaire_mal_encode_est_remplace(self):
+        (self.projet / "sommaire.md").write_bytes(b"caf\xe9\n")
+        self.assertEqual(0, self.lancer()[0])
+        self.assertIn("note.md", (self.projet / "sommaire.md").read_text(encoding="utf-8"))
+
+    @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root lit tout")
+    def test_une_note_fermee_arrete_tout_avant_d_ecrire(self):
+        fermee = self.projet / "fermee.md"
+        fermee.write_text("# Fermée\n", encoding="utf-8")
+        fermee.chmod(0)
+        self.addCleanup(fermee.chmod, 0o600)
+        for arguments in ((), ("--verifier",)):
+            code, dit = self.lancer(*arguments)
+            self.assertEqual(1, code)
+            self.assertIn("fermee.md", dit)
+            self.assertEqual([], list(self.coffre.rglob("sommaire.md")))
 
 
 if __name__ == "__main__":

@@ -131,11 +131,13 @@ harness, puis appeler **un outil en lecture** de chaque serveur :
 | `obsidian` | lister les notes | une liste non vide |
 | `searxng` | une recherche triviale | des résultats |
 
-Deux règles pour que la vérification veuille dire quelque chose :
+Trois règles pour que la vérification veuille dire quelque chose :
 
 - **un serveur qui n'a pas été appelé n'est pas vérifié.** « Le harness l'a
   chargé sans erreur » prouve que le processus démarre, pas que l'outil
   répond ;
+- **l'appel revient à un agent qui déclare le serveur.** Pour un serveur que ta
+  fiche ne déclare pas, liste l'appel à faire et dis-le « non vérifié » ;
 - **si l'agent ne tourne pas sur la machine du harness**, la vérification est
   impossible : le dire, lister les appels à faire, et ne pas annoncer un
   branchement réussi. Une session distante écrit la configuration, elle ne la

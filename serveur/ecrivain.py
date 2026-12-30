@@ -54,7 +54,8 @@ try:                                        # importé comme `serveur.ecrivain`
     from . import porte_entree as PORTE
     from .socle_ecriture import (Acte, MARQUE_AUTEUR, MARQUE_OUTIL, OUTIL,
                                  RACINE_PRODUIT, VERROU, Verrou, _committer,
-                                 _contexte, _defaire, _dire, _ecrire, _etat_avant,
+                                 _avec_les_laisses, _contexte, _defaire, _dire,
+                                 _dire_la_panne, _ecrire, _etat_avant, _lecture_refusee,
                                  _prealable, auteur_du_commit, fichiers_du_commit,
                                  message_d_un_acte, outil_du_commit,
                                  remonter_les_incidents, tete_de,
@@ -63,7 +64,8 @@ except ImportError:                         # importé à plat : le dossier est 
     import porte_entree as PORTE            # noqa: E402
     from socle_ecriture import (Acte, MARQUE_AUTEUR, MARQUE_OUTIL, OUTIL,
                                 RACINE_PRODUIT, VERROU, Verrou, _committer,
-                                _contexte, _defaire, _dire, _ecrire, _etat_avant,
+                                _avec_les_laisses, _contexte, _defaire, _dire,
+                                _dire_la_panne, _ecrire, _etat_avant, _lecture_refusee,
                                 _prealable, auteur_du_commit, fichiers_du_commit,
                                 message_d_un_acte, outil_du_commit,
                                 remonter_les_incidents, tete_de,
@@ -174,6 +176,9 @@ def _motif_de_dossier(coffre, parent: str, demande: str):
                 "caractère de contrôle ni invisible — ni retour à la ligne, ni "
                 "tabulation, ni largeur nulle, ni marque d'orientation (trouvé %r)"
                 % (lisible, controle))
+    if CONVENTION.passe_par_un_lien(Path(coffre) / parent / demande, coffre):
+        return ("dossier lié : `%s/%s` passe par un lien symbolique, et rien ne "
+                "s'écrit à travers un lien" % (parent, demande))
     jumeau = _dossier_jumeau(coffre, parent, demande)
     if jumeau is not None:
         return ("dossier jumeau : `%s/%s/` existe déjà et se compare au même nom que "
@@ -216,9 +221,12 @@ def ecrire_un_carnet(coffre, *, auteur: str, projet: str, chantier=None,
     if not DATE_ISO.match(date):
         return refuse("date `%s` mal formée (§6) — attendue sous la forme AAAA-MM-JJ"
                       % date)
-    motif = _motif_de_dossier(coffre, "PROJETS", projet)
-    if motif is None and chantier:
-        motif = _motif_de_dossier(coffre, "PROJETS/%s" % projet, chantier)
+    try:
+        motif = _motif_de_dossier(coffre, "PROJETS", projet)
+        if motif is None and chantier:
+            motif = _motif_de_dossier(coffre, "PROJETS/%s" % projet, chantier)
+    except OSError as panne:
+        motif = _lecture_refusee(coffre, panne)
     if motif is not None:
         return refuse(motif)
 
@@ -241,7 +249,13 @@ def ecrire_un_carnet(coffre, *, auteur: str, projet: str, chantier=None,
         # F5 : la tête du dépôt, prise **sous** le verrou — c'est à elle qu'on
         # comparera, juste avant le commit, pour voir venir un commit concurrent.
         tete = tete_de(coffre)
-        contexte = _contexte(coffre, auteur, (zone, CONVENTION.MAINTENANCE))
+        try:
+            contexte = _contexte(coffre, auteur, (zone, CONVENTION.MAINTENANCE))
+            # L'état d'avant : un carnet et sa copie **créés** (rien avant). S'ils
+            # existent déjà, la porte les refuse plus bas (unicité §6).
+            etats = _etat_avant(coffre, (chemin, copie))
+        except OSError as panne:
+            return refuse(_lecture_refusee(coffre, panne), chemin)
         copie_texte = texte_de_la_copie(demande, chemin, apercu)
         # Le nom du carnet est **déjà calculé** par la règle du §6, et son dossier
         # garde l'orthographe réelle : la porte le juge tel quel — mais elle le
@@ -264,9 +278,6 @@ def ecrire_un_carnet(coffre, *, auteur: str, projet: str, chantier=None,
                               "(`%s` au lieu de `%s`) : l'écriture s'arrête là"
                               % (verdict.destination, vise), vise)
 
-        # L'état d'avant : un carnet et sa copie **créés** (rien avant). S'ils
-        # existaient déjà, la porte les aurait refusés (unicité §6).
-        etats = _etat_avant(coffre, (chemin, copie))
         try:
             for relatif, texte in ((chemin, apercu), (copie, copie_texte)):
                 _ecrire(coffre, relatif, texte)
@@ -275,9 +286,11 @@ def ecrire_un_carnet(coffre, *, auteur: str, projet: str, chantier=None,
             # lève avant même que le fichier soit touché, et un fichier à moitié
             # écrit est exactement ce qu'on refuse. Dans tous les cas, on défait et
             # on dit le refus — un acte qui échoue ne laisse rien derrière lui.
-            _defaire(coffre, etats, {chemin: apercu, copie: copie_texte})
-            return refuse("l'écriture a échoué — ce qui avait été écrit a été défait : %s"
-                          % panne, chemin)
+            laisses = _defaire(coffre, etats, {chemin: apercu, copie: copie_texte})
+            return refuse(_avec_les_laisses(
+                "l'écriture a échoué — ce qui avait été écrit a été défait : %s"
+                % _dire_la_panne(coffre, panne),
+                laisses), chemin)
 
         commit, motif = _committer(coffre, etats,
                                    message_d_un_acte("Carnet : %s" % nom[:-3], auteur),

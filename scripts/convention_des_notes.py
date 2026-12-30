@@ -47,11 +47,14 @@ Ce qui est ramassé ici, et ce qui a survécu :
 Bibliothèque standard uniquement ; outil de la machine, pas de CI.
 """
 
+import errno
 import os
 import re
+import stat
 import sys
 import unicodedata
 from collections import namedtuple
+from contextlib import contextmanager
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -112,9 +115,10 @@ def est_depot_imbrique(dossier) -> bool:
     """Vrai si ``dossier`` est une racine de dépôt Git (``dossier`` ou fichier ``.git``).
 
     Le fichier ``.git`` compte : un sous-module ou un arbre de travail le porte à
-    la place d'un dossier. On teste l'existence, jamais le type.
+    la place d'un dossier. On teste l'existence, jamais le type. ``os.path`` et non
+    ``Path.exists`` : avant Python 3.14, celui-ci lève sur un dossier fermé.
     """
-    return (Path(dossier) / ".git").exists()
+    return os.path.exists(os.path.join(dossier, ".git"))
 
 
 def partie_hors_memoire(partie: str) -> bool:
@@ -281,7 +285,217 @@ def corps(texte: str) -> str:
     return texte[extraire_frontmatter(texte)[1]:]
 
 
-def notes_du_dossier(dossier, *, retenir=None) -> list:
+def ouvrir_sans_lien(chemin, coffre, *, errors: str = "strict"):
+    """Ouvre en lecture un fichier du coffre, sans suivre aucun lien symbolique.
+
+    Les notes peuvent être écrites par un compte moins puissant que celui qui
+    lance le script : un lien posé là lui ferait lire ou réécrire un autre
+    fichier. Chaque dossier est ouvert depuis le précédent : un dossier échangé
+    contre un lien pendant le parcours est refusé lui aussi. Seule la zone
+    (`PROJETS/`…) peut être un lien : la racine du coffre n'est ouverte qu'à
+    l'utilisateur, et cette garantie-là se tient hors d'ici.
+
+    Refusé aussi : ce qui n'est pas un fichier ordinaire (un tube nommé
+    bloquerait sans fin). Tout refus est une ``OSError`` qui nomme le chemin.
+    Pour écrire : :func:`ecrire_sans_lien`.
+    """
+    fichier = _fichier_ordinaire(chemin, coffre, os.O_RDONLY)
+    try:
+        return os.fdopen(fichier, "r", encoding="utf-8", errors=errors)
+    except BaseException:
+        os.close(fichier)
+        raise
+
+
+def ecrire_sans_lien(chemin, coffre, texte: str) -> None:
+    """Remplace un fichier du coffre, en entier ou pas du tout, sans suivre de lien.
+
+    Refuse ce que :func:`ouvrir_sans_lien` refuse, un fichier à plusieurs liens
+    durs et un fichier fermé en écriture. Une écriture qui échoue, disque plein ou
+    texte inencodable, laisse l'ancien contenu.
+    """
+    donnees = texte.encode("utf-8")
+    try:
+        fichier = _fichier_ordinaire(chemin, coffre, os.O_WRONLY)
+    except FileNotFoundError:
+        pass
+    else:
+        try:
+            if os.fstat(fichier).st_nlink > 1:
+                raise OSError(errno.EMLINK, "fichier à plusieurs liens durs", os.fspath(chemin))
+        finally:
+            os.close(fichier)
+    poser_sans_lien(chemin, coffre, donnees)
+
+
+def poser_sans_lien(chemin, coffre, donnees: bytes, *, creer: bool = False) -> None:
+    """Met ``donnees`` à la place d'un fichier du coffre, par un temporaire voisin.
+
+    Le remplacement est atomique : tant qu'il n'a pas eu lieu, l'ancien contenu
+    reste. Le temporaire se crée en exclusif, après retrait de ce qui porterait déjà
+    son nom, et n'est mis en place que s'il est encore celui qu'on a écrit : un agent
+    qui écrit dans ce dossier peut l'échanger. Un échange entre ce contrôle et le
+    remplacement reste possible, mais ne lui donne rien : il peut déjà remplacer la
+    note. Les droits du fichier remplacé sont gardés, sauf sous Windows : une note
+    fermée le reste.
+    """
+    dossier, nom = os.path.split(os.fspath(chemin))
+    with dossier_sans_lien(dossier, coffre, creer=creer) as (base, ici):
+        cible = os.path.join(base, nom)
+        temporaire = os.path.join(base, ".%s.obsia-tmp" % nom)
+        try:
+            os.unlink(temporaire, dir_fd=ici)
+        except FileNotFoundError:
+            pass
+        try:
+            avant = os.stat(cible, dir_fd=ici, follow_symlinks=False)
+        except FileNotFoundError:
+            avant = None
+        descripteur = os.open(temporaire, os.O_WRONLY | os.O_CREAT | os.O_EXCL
+                              | getattr(os, "O_BINARY", 0), 0o666, dir_fd=ici)
+        try:
+            with os.fdopen(descripteur, "wb") as flux:
+                if avant is not None and stat.S_ISREG(avant.st_mode) and ici is not None:
+                    os.fchmod(flux.fileno(), avant.st_mode & 0o777)
+                flux.write(donnees)
+                flux.flush()
+                os.fsync(flux.fileno())
+                ecrit = os.fstat(flux.fileno())
+            if not os.path.samestat(ecrit, os.stat(temporaire, dir_fd=ici,
+                                                   follow_symlinks=False)):
+                raise OSError(errno.ESTALE, "fichier temporaire échangé pendant l'écriture",
+                              os.fspath(chemin))
+            os.replace(temporaire, cible, src_dir_fd=ici, dst_dir_fd=ici)
+        except BaseException:
+            try:
+                os.unlink(temporaire, dir_fd=ici)
+            except OSError:
+                pass
+            raise
+
+
+def _fichier_ordinaire(chemin, coffre, drapeaux: int) -> int:
+    chemin, coffre = os.fspath(chemin), os.fspath(coffre)
+    try:
+        fichier = _descripteur_sans_lien(chemin, coffre, drapeaux)
+    except OSError as err:
+        raise OSError(err.errno, err.strerror or str(err), chemin) from err
+    try:
+        if not stat.S_ISREG(os.fstat(fichier).st_mode):
+            raise OSError(errno.EINVAL, "pas un fichier ordinaire", chemin)
+        return fichier
+    except BaseException:
+        os.close(fichier)
+        raise
+
+
+def _descripteur_sans_lien(chemin: str, coffre: str, drapeaux: int) -> int:
+    dossier, nom = os.path.split(os.path.relpath(chemin, coffre))
+    with dossier_sans_lien(os.path.join(coffre, dossier), coffre) as (base, ici):
+        if nom == os.pardir:
+            raise OSError(errno.EXDEV, "hors du coffre")
+        if ici is None and os.path.islink(os.path.join(base, nom)):              # Windows
+            raise OSError(errno.ELOOP, "lien symbolique refusé")
+        drapeaux |= getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        return os.open(os.path.join(base, nom), drapeaux | getattr(os, "O_NOINHERIT", 0),
+                       dir_fd=ici)
+
+
+@contextmanager
+def dossier_sans_lien(dossier, coffre, *, creer: bool = False):
+    """Tient ouvert un dossier du coffre, atteint sans suivre aucun lien.
+
+    Rend ``(base, ici)`` : tout geste sur un nom du dossier s'écrit
+    ``os.xxx(os.path.join(base, nom), dir_fd=ici)``. Il porte alors sur le dossier
+    ouvert, même si son chemin est échangé entre-temps contre un lien. Sous
+    Windows, ``ici`` vaut ``None`` et ``base`` est le chemin, contrôlé une fois.
+    ``creer`` crée les dossiers manquants. La zone peut être un lien, comme pour
+    :func:`ouvrir_sans_lien` ; un refus est une ``OSError`` qui nomme le dossier.
+    """
+    dossier, coffre = os.fspath(dossier), os.fspath(coffre)
+    try:
+        base, ici = _ouvrir_le_dossier(dossier, coffre, creer)
+    except OSError as err:
+        raise OSError(err.errno, err.strerror or str(err), dossier) from err
+    try:
+        yield base, ici
+    finally:
+        if ici is not None:
+            os.close(ici)
+
+
+def _ouvrir_le_dossier(dossier: str, coffre: str, creer: bool) -> tuple:
+    parts = os.path.relpath(dossier, coffre).split(os.sep)
+    if parts[0] == os.pardir:
+        raise OSError(errno.EXDEV, "hors du coffre")
+    if not hasattr(os, "O_NOFOLLOW") or os.open not in os.supports_dir_fd:   # Windows
+        if passe_par_un_lien(dossier, coffre):
+            raise OSError(errno.ELOOP, "lien symbolique refusé")
+        if creer:
+            os.makedirs(dossier, exist_ok=True)
+        return dossier, None
+    lire = os.O_RDONLY | os.O_DIRECTORY
+    courant = os.open(coffre, lire)
+    try:
+        for rang, part in enumerate(parts):
+            if creer:
+                try:
+                    os.mkdir(part, dir_fd=courant)
+                except FileExistsError:
+                    pass
+            suivant = os.open(part, lire | (os.O_NOFOLLOW if rang else 0), dir_fd=courant)
+            os.close(courant)
+            courant = suivant
+    except BaseException:
+        os.close(courant)
+        raise
+    return "", courant
+
+
+def passe_par_un_lien(chemin, coffre) -> bool:
+    """Vrai si ``chemin`` traverse un lien, ou en est un, **sous** sa zone."""
+    parts = os.path.relpath(chemin, coffre).split(os.sep)
+    return any(os.path.islink(os.path.join(coffre, *parts[:fin]))
+               for fin in range(2, len(parts) + 1))
+
+
+def en_utf8(texte: str) -> str:
+    """``texte`` où ce que l'UTF-8 ne sait pas écrire devient un code (``\\udce9``).
+
+    Un nom de fichier mal encodé ferait échouer l'écriture qui le cite. Deux noms
+    restent distincts, mais un lien vers un tel nom ne mène à rien : le renommer.
+    """
+    return texte.encode("utf-8", "backslashreplace").decode("utf-8")
+
+
+def avertir_lien(chemin) -> None:
+    """Dit qu'une entrée liée est écartée : sinon elle disparaîtrait sans un mot."""
+    print("  ⚠ ignoré (lien symbolique) : %s" % chemin, file=sys.stderr)
+
+
+def refuser(err: OSError) -> None:
+    """Pour ``ferme`` : un dossier fermé arrête le parcours."""
+    raise err
+
+
+def parcourir(dossier, ferme=refuser):
+    """``os.walk``, qui remet à ``ferme`` l'``OSError`` d'un dossier fermé.
+
+    Sans cela, un dossier que ce compte ne peut pas lire, ou qu'il lit sans
+    pouvoir le traverser, passe pour vide et ses notes disparaissent sans un mot.
+    Un dossier absent n'est pas fermé : il n'a rien à cacher.
+    """
+    def dire(err):
+        if not isinstance(err, FileNotFoundError):
+            ferme(err)
+
+    for racine, dossiers, fichiers in os.walk(dossier, onerror=dire):
+        if not os.access(racine, os.X_OK) and os.path.isdir(racine):
+            ferme(PermissionError(errno.EACCES, os.strerror(errno.EACCES), racine))
+        yield racine, dossiers, fichiers
+
+
+def notes_du_dossier(dossier, *, retenir=None, signaler=None, ferme=refuser) -> list:
     """Notes ``.md`` sous ``dossier``, en profondeur mais hors dossiers techniques.
 
     L'élagage se fait **avant** de descendre :
@@ -292,7 +506,10 @@ def notes_du_dossier(dossier, *, retenir=None) -> list:
 
     Le ``dossier`` de départ n'est pas filtré : le coffre peut être lui-même un
     dépôt, seule la descente s'arrête aux dépôts *imbriqués*. ``os.walk`` ne suit
-    pas les liens symboliques, aucune boucle n'est possible.
+    pas les liens symboliques, aucune boucle n'est possible ; un fichier lié,
+    ou qui n'est pas un fichier ordinaire, n'est pas une note. ``signaler`` reçoit
+    chaque entrée liée ainsi écartée, ``ferme`` l'erreur de chaque dossier fermé :
+    sans lui, elle est levée, jamais tue.
 
     ``retenir`` resserre la sélection des fichiers ; par défaut, la convention
     (``est_note``, donc les fichiers de dossier sont écartés). Le résultat est
@@ -302,14 +519,24 @@ def notes_du_dossier(dossier, *, retenir=None) -> list:
     if retenir is None:
         retenir = est_note
     notes: list = []
-    for racine, dossiers, fichiers in os.walk(dossier):
+    for racine, dossiers, fichiers in parcourir(dossier, ferme):
         dossiers[:] = [d for d in dossiers
                        if not d.startswith(".")
                        and d not in DOSSIERS_HORS_MEMOIRE
                        and not est_depot_imbrique(Path(racine) / d)]
+        if signaler:
+            for d in dossiers:
+                if os.path.islink(os.path.join(racine, d)):
+                    signaler(os.path.join(racine, d))
         for nom in fichiers:
-            if retenir(nom):
-                notes.append(Path(racine) / nom)
+            chemin = os.path.join(racine, nom)
+            if not retenir(nom):
+                continue
+            if os.path.islink(chemin):
+                if signaler:
+                    signaler(chemin)
+            elif os.path.isfile(chemin):
+                notes.append(Path(chemin))
     return sorted(notes, key=lambda p: Path(p).relative_to(dossier).as_posix())
 
 

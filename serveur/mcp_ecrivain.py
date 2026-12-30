@@ -160,6 +160,18 @@ def _mot(args: dict, nom: str) -> str:
     return _texte(args, nom).strip()
 
 
+def _sans_la_machine(texte: str) -> str:
+    """``texte`` sans le chemin du coffre sur la machine (§13).
+
+    Git et le crochet du coffre écrivent des chemins absolus, qu'un refus recopie :
+    on les dit depuis le coffre, à la seule sortie vers le modèle.
+    """
+    coffre = _coffre()
+    if not os.path.isabs(coffre):
+        return texte
+    return texte.replace(os.path.realpath(coffre) + os.sep, "")
+
+
 def _rendre(acte) -> tuple:
     """La trace d'un acte et son état d'erreur.
 
@@ -244,6 +256,10 @@ def notes_du_coffre(args: dict) -> tuple:
         noms = NOTES.notes_du_coffre(coffre)
     except NOTES.CoffreInjoignable as motif:
         return str(motif), True
+    except OSError as panne:
+        _journal("inventaire refusé : %s" % panne)
+        return "Inventaire refusé, lecture impossible — %s." % NOTES._dire_la_panne(
+            coffre, panne), True
     if not noms:
         return "Le coffre ne contient aucune note.", False
     return "\n".join(str(nom) for nom in noms), False
@@ -348,7 +364,8 @@ def repondre(id_, resultat=None, erreur=None) -> None:
         charge["error"] = erreur
     else:
         charge["result"] = resultat
-    sys.stdout.write(json.dumps(charge, ensure_ascii=False) + "\n")
+    sys.stdout.write(json.dumps(charge, ensure_ascii=False)
+                     .encode("utf-8", "replace").decode("utf-8") + "\n")
     sys.stdout.flush()
 
 
@@ -412,7 +429,8 @@ def traiter(message) -> None:
         except ParametreInvalide as faute:
             repondre(id_, erreur={"code": -32602, "message": str(faute)})
             return
-        repondre(id_, {"content": [{"type": "text", "text": texte}],
+        repondre(id_, {"content": [{"type": "text", "text": CONVENTION.en_utf8(
+                                _sans_la_machine(texte))}],
                        "isError": en_erreur})
     else:
         repondre(id_, erreur={"code": -32601,

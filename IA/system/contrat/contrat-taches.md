@@ -2,17 +2,53 @@
 schema: 1
 kind: contract
 name: contrat-taches
-description: Détail des tâches planifiées : registre, invariant d'instance, nommage, raison de chaque règle.
+description: Détail des tâches planifiées : registre, invariant d'instance, nommage, raison de chaque règle ; sens d'un suivi armé (§10).
 module: noyau
 ---
 
 # Annexe du contrat — taches
 
-> **À lire avant de créer, modifier ou suspendre une tâche, ou d'en instancier ou retirer une instance.** Annexe du contrat (`../VAULT-CONTRACT.md`).
+> **À lire avant de créer, modifier, suspendre ou instancier une tâche, d'en retirer une instance, ou d'annoncer un suivi (§10).** Annexe du contrat (`../VAULT-CONTRACT.md`).
 > Elle précise, elle n'ajoute aucune règle : toute règle qu'on peut enfreindre
 > sans avoir rien chargé est aussi au noyau, et en cas de contradiction le
 > noyau fait foi — l'annexe est alors à corriger. La correspondance avec l'ancien
 > contrat est suivie dans `registre.md`, document de travail non normatif.
+
+## 10. Un suivi ne s'annonce qu'armé
+
+Le noyau (§10) porte la règle ; cette section en dit le sens et les cas limites.
+
+**Origine.** Un agent a écrit qu'il serait prévenu à la fin d'une CI et
+fusionnerait si elle était verte ; aucun moyen ne devait le relancer, la CI
+était déjà finie, et l'utilisateur a attendu une nuit un retour qui ne pouvait
+pas venir. La règle vaut pour toute attente : CI, compilation, téléchargement,
+déploiement, sous-agent.
+
+**Armé** veut dire : un moyen extérieur au tour de l'agent existe déjà, et il
+le relancera quand l'attente finit, ou à l'échéance qu'il a annoncée (« dans un
+mois »). Selon ce que le harness ou l'interface offre :
+
+- un **outil de réveil** — s'il est un MCP, son appel va au carnet (§9) ;
+- une **commande en arrière-plan** dont le harness relance l'agent à sa sortie ;
+- pour une échéance, une **instance de tâche** : elle vient d'une tâche
+  déclarée et suit les règles du §12 ci-dessous — préfixe `obsia-`, au plus une
+  instance, ligne au carnet. Une tâche `mode: commande` ne relance aucun agent.
+
+Une intention (« je regarderai plus tard ») ou une note au carnet ne relance
+personne : elle n'arme donc rien.
+
+**L'état d'abord.** Un moyen armé sur une attente déjà finie ne se déclenche
+jamais — d'où l'état lu avant d'armer ; et l'attente peut encore finir entre
+cette lecture et l'armement.
+
+**Attendre dans son tour** — une commande qui bloque jusqu'au résultat — ne
+promet aucun retour : l'agent rend le résultat lui-même, dans le même tour.
+
+**Sans interlocuteur** (tâche planifiée, sous-agent) : « dis » se lit comme
+dans « Une tâche ne s'étire pas » — au carnet et dans le compte rendu à qui a
+déclenché. Un agent `read_only: true` n'a pas de carnet (§6) : les formes qui
+en demandent une ligne lui sont fermées ; à défaut d'une autre, il lit l'état
+et rend le suivi à son appelant.
 
 ## 12. Tâches planifiées
 

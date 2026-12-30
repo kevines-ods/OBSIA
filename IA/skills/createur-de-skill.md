@@ -264,8 +264,9 @@ premier skill personnel demande aussi de régénérer l'`AGENTS.md` du coffre
 **Promotion** : un skill personnel qui se révèle valoir pour toute
 installation passe au dépôt par une PR qui le pose dans `IA/skills/` — sans
 `agents:`, déclaré par les fiches d'agent, `module` du catalogue — relue comme
-un changement de la base. Après fusion, il quitte le registre sur accord de
-l'utilisateur (§2) : le vérificateur refuse deux skills du même nom. Un skill
+un changement de la base. Un agent sans accès au dépôt distant prépare le patch
+et le remet à un agent qui l'a, ou à l'utilisateur. Après fusion, il quitte le
+registre sur accord de l'utilisateur (§2) : le vérificateur refuse deux skills du même nom. Un skill
 personnel qui a besoin de code (`scripts/`) ne peut vivre qu'au dépôt : c'est la
 même promotion.
 

@@ -24,6 +24,10 @@ pas.
 Rien n'est inventé ni résumé par un modèle : tout est prélevé dans les notes.
 Un dossier parent reprend les chiffres de ses enfants, de bas en haut.
 
+Aucun lien symbolique n'est suivi : une note ou un dossier lié est ignoré, un
+`sommaire.md` lié est refusé et le script sort 1. Une note que ce compte ne peut
+pas lire arrête tout avant la première écriture.
+
 À exécuter AVANT tout commit, pour garder un diff Git fiable.
 
 Usage :
@@ -35,13 +39,15 @@ Usage :
 import argparse
 import os
 import re
+import stat
 import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from convention_des_notes import (  # noqa: E402  (après l'insertion de sys.path)
-    DOSSIERS_HORS_MEMOIRE, dossier_hors_memoire, est_depot_imbrique, partie_hors_memoire)
+    DOSSIERS_HORS_MEMOIRE, dossier_hors_memoire, avertir_lien, ecrire_sans_lien, en_utf8,
+    est_depot_imbrique, ouvrir_sans_lien, parcourir, partie_hors_memoire)
 
 RACINE = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 #: Le coffre parent : le dossier qui contient ce dépôt, et donc la mémoire.
@@ -61,6 +67,12 @@ DATE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
 # Sections où chercher un résumé, par ordre de préférence. Au-delà, on prend
 # la première section venue.
 SECTIONS_PREFEREES = ("statut", "objectif", "résumé", "resume", "synthèse ia", "synthese ia")
+
+
+# ------------------------------------------------------------------- ouverture
+
+class NoteFermee(Exception):
+    """Une note que ce compte ne peut pas lire."""
 
 
 # ------------------------------------------------------------------ extraction
@@ -133,9 +145,12 @@ def lire_note(chemin: str) -> dict:
     """Extrait d'une note son titre, sa date, son statut et son résumé."""
     nom = os.path.basename(chemin)
     try:
-        with open(chemin, encoding="utf-8") as f:
+        with ouvrir_sans_lien(chemin, COFFRE) as f:
             lignes = f.read().splitlines()
-    except (OSError, UnicodeDecodeError) as err:
+    except OSError as err:
+        # Un « — » à sa place réécrirait le sommaire selon le compte qui lance.
+        raise NoteFermee("%s (%s)" % (os.path.relpath(chemin, COFFRE), err.strerror or err)) from err
+    except UnicodeDecodeError as err:
         print("  ! illisible : %s (%s)" % (nom, err), file=sys.stderr)
         return {"nom": nom, "date": "", "titre": nom, "statut": "—", "resume": "—"}
     m = DATE.match(nom)
@@ -216,16 +231,28 @@ def racines_de_memoire():
 CONFLIT_SYNCTHING = ".sync-conflict-"
 
 
+def _nature(dossier: str, nom: str) -> int:
+    """Le type d'une entrée, sans suivre de lien ; 0 si elle vient de disparaître.
+
+    ``isfile`` et ``isdir`` rendent faux sur un dossier qu'on ne peut pas traverser :
+    ses notes sortiraient du sommaire sans un mot. Ici, l'``OSError`` remonte.
+    """
+    try:
+        return stat.S_IFMT(os.lstat(os.path.join(dossier, nom)).st_mode)
+    except FileNotFoundError:
+        return 0
+
+
 def notes_de(dossier: str):
     return sorted(f for f in os.listdir(dossier)
                   if f.endswith(".md") and f != "sommaire.md"
                   and CONFLIT_SYNCTHING not in f
-                  and os.path.isfile(os.path.join(dossier, f)))
+                  and _nature(dossier, f) == stat.S_IFREG)
 
 
 def sous_dossiers_de(dossier: str):
     return sorted(d for d in os.listdir(dossier)
-                  if not d.startswith(".") and os.path.isdir(os.path.join(dossier, d))
+                  if not d.startswith(".") and _nature(dossier, d) == stat.S_IFDIR
                   and not dossier_hors_memoire(os.path.join(dossier, d)))
 
 
@@ -327,6 +354,35 @@ def analyser_arguments(argv=None):
     return analyseur.parse_args(argv)
 
 
+def rendre_tout(racines) -> list:
+    """Les ``(chemin, texte)`` de tous les sommaires, sans rien écrire."""
+    dossiers = []
+    for racine_memoire in racines:
+        for chemin, sous, fichiers in parcourir(racine_memoire):
+            for nom in sorted(sous + [f for f in fichiers if f.endswith(".md") and f != "sommaire.md"]):
+                if os.path.islink(os.path.join(chemin, nom)):
+                    avertir_lien(os.path.relpath(os.path.join(chemin, nom), COFFRE))
+            sous[:] = [d for d in sous
+                       if not partie_hors_memoire(d)
+                       and not dossier_hors_memoire(os.path.join(chemin, d))]
+            dossiers.append(chemin)
+
+    # Bas vers le haut : un parent lit les chiffres déjà calculés de ses enfants.
+    cumul = {}
+    for chemin in sorted(dossiers, key=lambda p: p.count(os.sep), reverse=True):
+        notes = [lire_note(os.path.join(chemin, f)) for f in notes_de(chemin)]
+        datees = [n for n in notes if n["date"]]
+        # À défaut de note datée (profil, préférences, expériences), la première
+        # note tient lieu de représentant : le dossier reste décrit.
+        representant = max(datees, key=lambda n: n["date"]) if datees else (notes[0] if notes else None)
+        cumul[chemin] = {"notes": notes, "recente": representant}
+        cumul[chemin].update(agreger(chemin, cumul))
+
+    return [(os.path.join(chemin, "sommaire.md"), en_utf8(rendre(chemin, cumul)))
+            for chemin in sorted(dossiers)
+            if cumul[chemin]["notes"] or sous_dossiers_de(chemin)]   # vide : pas de sommaire
+
+
 def main(argv=None) -> int:
     options = analyser_arguments(argv)
     verifier = options.verifier
@@ -337,41 +393,32 @@ def main(argv=None) -> int:
                  COFFRE))
         return 0
 
-    # Bas vers le haut : un parent lit les chiffres déjà calculés de ses enfants.
-    dossiers = []
-    for racine_memoire in racines:
-        for chemin, sous, _ in os.walk(racine_memoire):
-            sous[:] = [d for d in sous
-                       if not partie_hors_memoire(d)
-                       and not dossier_hors_memoire(os.path.join(chemin, d))]
-            dossiers.append(chemin)
-    dossiers.sort(key=lambda p: p.count(os.sep), reverse=True)
+    # Tout est lu et rendu avant la première écriture : un refus n'en laisse aucune.
+    try:
+        rendus = rendre_tout(racines)
+    except (NoteFermee, OSError) as err:
+        print("Arrêt, rien n'est écrit — lecture refusée : %s" % err, file=sys.stderr)
+        return 1
 
-    cumul = {}
-    for chemin in dossiers:
-        notes = [lire_note(os.path.join(chemin, f)) for f in notes_de(chemin)]
-        datees = [n for n in notes if n["date"]]
-        # À défaut de note datée (profil, préférences, expériences), la première
-        # note tient lieu de représentant : le dossier reste décrit.
-        representant = max(datees, key=lambda n: n["date"]) if datees else (notes[0] if notes else None)
-        cumul[chemin] = {"notes": notes, "recente": representant}
-        cumul[chemin].update(agreger(chemin, cumul))
-
-    perimes, ecrits = [], 0
-    for chemin in sorted(dossiers):
-        if not (cumul[chemin]["notes"] or sous_dossiers_de(chemin)):
-            continue                                   # dossier vide : pas de sommaire
-        cible = os.path.join(chemin, "sommaire.md")
-        neuf = rendre(chemin, cumul)
-        ancien = open(cible, encoding="utf-8").read() if os.path.isfile(cible) else None
-        if ancien == neuf:
+    perimes, refuses, ecrits = [], [], 0
+    for cible, neuf in rendus:
+        rel = en_utf8(os.path.relpath(cible, COFFRE))
+        try:
+            ancien = None
+            if os.path.lexists(cible):
+                with ouvrir_sans_lien(cible, COFFRE, errors="replace") as f:
+                    ancien = f.read()
+            if ancien == neuf:
+                continue
+            if verifier:
+                perimes.append(rel)
+                continue
+            ecrire_sans_lien(cible, COFFRE, neuf)
+        except OSError as err:
+            print("  ! refusé : %s (%s)" % (rel, err.strerror or err),
+                  file=sys.stderr)
+            refuses.append(rel)
             continue
-        rel = os.path.relpath(cible, COFFRE)
-        if verifier:
-            perimes.append(rel)
-            continue
-        with open(cible, "w", encoding="utf-8") as f:
-            f.write(neuf)
         print("  %s %s" % ("~" if ancien is not None else "+", rel))
         ecrits += 1
 
@@ -382,11 +429,14 @@ def main(argv=None) -> int:
                 print("  - %s" % p, file=sys.stderr)
             print("Lancer : python3 scripts/regenerate_sommaire.py", file=sys.stderr)
             return 1
+        if refuses:
+            return 1
         print("Sommaires à jour.")
         return 0
 
-    print("Fait. (%d sommaire.md écrits)" % ecrits)
-    return 0
+    print("Fait. (%d sommaire.md écrits, %d refusés)" % (ecrits, len(refuses)) if refuses
+          else "Fait. (%d sommaire.md écrits)" % ecrits)
+    return 1 if refuses else 0
 
 
 if __name__ == "__main__":

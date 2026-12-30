@@ -7,6 +7,11 @@ module: coffre-obsidian
 type: tool
 transport: stdio
 permission: elevated
+outils_lecture:
+  - notes_du_coffre
+outils_ecriture_locale:
+  - ecrire_un_carnet
+  - ranger_une_note
 ---
 
 # MCP — Écrivain du coffre
@@ -43,6 +48,9 @@ garanties du §7.4, que le socle tient déjà :
   `git commit -a` ;
 - **un seul écrivain à la fois** : verrou d'écriture, et second écrivain
   signalé ;
+- **aucun lien symbolique n'est suivi**, en lecture comme en écriture, sauf une zone de
+  premier niveau : la racine du coffre doit donc rester fermée en écriture aux agents ;
+- **un dossier illisible fait refuser l'acte** : il peut cacher un nom déjà pris ;
 - **à tout refus, l'acte est défait** et consigné — rien n'est écrit à moitié.
 
 ## Permission — `elevated`
@@ -66,6 +74,14 @@ du dépôt qui le décrit.
 | `ranger_une_note` | classer une note brute d'`EN-VRAC` dans sa zone | selon la matrice §7.3 |
 | `completer_une_note` | tenir une note sur place, au fil de l'eau | zones tenues à la main |
 | `notes_du_coffre` | lire l'inventaire (nom, dossier, état) sans rien écrire | — |
+
+**Classes d'effet** : `ecrire_un_carnet` et `ranger_une_note` sont en
+`outils_ecriture_locale` parce que la porte (`serveur/porte_entree.py`) borne
+leurs chemins à la matrice du §7.3 et que chaque acte est un commit annulable
+— la même classe sur un serveur sans cette porte ne vaudrait pas autant.
+`completer_une_note` reste non déclaré : il ouvre `SAVOIRS/`, où le §7.3 ne
+permet que de compléter sans changer le sens, ce qu'aucune porte ne juge sur le
+contenu.
 
 ## Le serveur
 

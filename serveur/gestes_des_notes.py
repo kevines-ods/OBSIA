@@ -66,13 +66,15 @@ import convention_des_notes as CONVENTION   # noqa: E402
 try:                                        # importé comme `serveur.gestes_des_notes`
     from . import porte_entree as PORTE
     from .socle_ecriture import (Acte, VERROU, Verrou, _committer, _contexte,
-                                 _defaire, _dire, _ecrire, _etat_avant, _prealable,
+                                 _avec_les_laisses, _defaire, _dire, _dire_la_panne, _ecrire,
+                                 _etat_avant, _lecture_refusee, _prealable, _retirer,
                                  _texte, fichiers_du_commit, message_d_un_acte,
                                  remonter_les_incidents, tete_de, texte_de_la_copie)
 except ImportError:                         # importé à plat : le dossier est sur le chemin
     import porte_entree as PORTE            # noqa: E402
     from socle_ecriture import (Acte, VERROU, Verrou, _committer, _contexte,
-                                _defaire, _dire, _ecrire, _etat_avant, _prealable,
+                                _avec_les_laisses, _defaire, _dire, _dire_la_panne, _ecrire,
+                                _etat_avant, _lecture_refusee, _prealable, _retirer,
                                 _texte, fichiers_du_commit, message_d_un_acte,
                                 remonter_les_incidents, tete_de, texte_de_la_copie)
 
@@ -160,7 +162,8 @@ def notes_du_coffre(coffre) -> tuple:
     Le coffre doit **être un dépôt de données** : hors d'un dépôt, il n'y a pas de
     coffre à lire, et l'écrivain refuse plutôt que d'énumérer un dossier
     quelconque. Le refus est levé en :class:`CoffreInjoignable` — un inventaire
-    n'est pas un acte, il n'a pas de trace où porter son motif.
+    n'est pas un acte, il n'a pas de trace où porter son motif. Un dossier fermé
+    lève ``OSError`` : il peut cacher un nom déjà pris.
     """
     motif, _ = _prealable(coffre)
     if motif is not None:
@@ -379,14 +382,17 @@ def completer_une_note(coffre, *, auteur: str, source: str, texte: str,
         tete = tete_de(coffre)
         # F4 : on lit l'état d'avant **après** le verrou — sous la protection de
         # l'acte, et pas sur une observation peut-être périmée.
-        etats = _etat_avant(coffre, (chemin, copie))
+        try:
+            etats = _etat_avant(coffre, (chemin, copie))
+            contexte = _contexte(coffre, auteur, (zone, CONVENTION.MAINTENANCE),
+                                 nature=CONVENTION.NATURE_COMPLETER,
+                                 notes_du_coffre=notes_du_coffre(coffre))
+        except OSError as panne:
+            return refuse(_lecture_refusee(coffre, panne), chemin)
         avant = _texte(etats[chemin])
         if avant is None:
             return refuse("la note visée `%s` n'est pas là : `compléter` reprend une note "
                           "présente — il n'en crée pas" % source, chemin)
-        contexte = _contexte(coffre, auteur, (zone, CONVENTION.MAINTENANCE),
-                             nature=CONVENTION.NATURE_COMPLETER,
-                             notes_du_coffre=notes_du_coffre(coffre))
         candidat = PORTE.Candidat(zone, nom, texte, nom=nom, source=source,
                                   avant=avant)
         verdict = PORTE.juger(candidat, contexte)
@@ -416,9 +422,10 @@ def completer_une_note(coffre, *, auteur: str, source: str, texte: str,
             # On attrape **tout**, pas seulement l'OSError : un texte inencodable
             # lève avant même d'avoir touché le fichier, et un fichier à moitié écrit
             # est justement ce qu'on refuse. On défait, et on dit le refus.
-            _defaire(coffre, etats, {chemin: texte, copie: copie_texte})
-            return refuse("l'écriture a échoué — la note a été remise dans son état "
-                          "d'avant : %s" % panne, chemin)
+            laisses = _defaire(coffre, etats, {chemin: texte, copie: copie_texte})
+            return refuse(_avec_les_laisses(
+                "l'écriture a échoué — la note a été remise dans son état "
+                "d'avant : %s" % _dire_la_panne(coffre, panne), laisses), chemin)
 
         commit, motif = _committer(coffre, etats,
                                    message_d_un_acte(_titre("Compléter", nom), auteur,
@@ -489,7 +496,17 @@ def ranger_une_note(coffre, *, auteur: str, source: str, zone: str,
         # comparera, juste avant le commit, pour voir venir un commit concurrent.
         tete = tete_de(coffre)
         # F4 : l'état d'avant de **chaque** chemin jugé, lu sous le verrou.
-        etats = _etat_avant(coffre, (source, destination, registre, copie))
+        # Un seul contexte, mais des natures **par candidat** : le contrat ne juge pas
+        # de la même façon un dépôt, une complétion et une création (la copie d'aperçu).
+        # On ne relâche rien — on donne à chaque candidat la nature de son geste.
+        try:
+            etats = _etat_avant(coffre, (source, destination, registre, copie))
+            contexte = _contexte(coffre, auteur,
+                                 (CONVENTION.VRAC, zone, CONVENTION.MAINTENANCE),
+                                 nature=CONVENTION.NATURE_DEPOSER,
+                                 notes_du_coffre=notes_du_coffre(coffre))
+        except OSError as panne:
+            return refuse(_lecture_refusee(coffre, panne), destination)
         contenu = _texte(etats[source])
         if contenu is None:
             return refuse("la note visée `%s` n'est pas là : `ranger` déplace une note "
@@ -501,13 +518,6 @@ def ranger_une_note(coffre, *, auteur: str, source: str, zone: str,
                           destination)
         apres_registre = avant_registre + _ligne_du_registre(destination, avant_registre)
 
-        # Un seul contexte, mais des natures **par candidat** : le contrat ne juge pas
-        # de la même façon un dépôt, une complétion et une création (la copie d'aperçu).
-        # On ne relâche rien — on donne à chaque candidat la nature de son geste.
-        contexte = _contexte(coffre, auteur,
-                             (CONVENTION.VRAC, zone, CONVENTION.MAINTENANCE),
-                             nature=CONVENTION.NATURE_DEPOSER,
-                             notes_du_coffre=notes_du_coffre(coffre))
         # La note (déposer) : le nom est celui du fichier visé, la source est jugée.
         candidat = PORTE.Candidat(zone, nom, contenu, nom=nom, source=source)
         verdict = PORTE.juger(candidat, contexte)
@@ -542,17 +552,20 @@ def ranger_une_note(coffre, *, auteur: str, source: str, zone: str,
             # l'aperçu : chaque fichier est posé **d'un coup**, et rien n'est
             # tronqué en chemin — un déplacement qui échoue à mi-chemin défait tout.
             _ecrire(coffre, destination, contenu)
-            (coffre / source).unlink()
+            _retirer(coffre, source)
             _ecrire(coffre, registre, apres_registre)
             _ecrire(coffre, copie, copie_texte)
         except Exception as panne:
             # On attrape **tout**, pas seulement l'OSError : un texte inencodable
             # lève avant même d'avoir touché le fichier, et un fichier à moitié écrit
             # est justement ce qu'on refuse. On défait, et on dit le refus.
-            _defaire(coffre, etats, {destination: contenu, source: None,
-                                     registre: apres_registre, copie: copie_texte})
-            return refuse("l'écriture a échoué — le déplacement a été défait : %s"
-                          % panne, destination)
+            laisses = _defaire(coffre, etats, {destination: contenu, source: None,
+                                               registre: apres_registre,
+                                               copie: copie_texte})
+            return refuse(_avec_les_laisses(
+                "l'écriture a échoué — le déplacement a été défait : %s"
+                % _dire_la_panne(coffre, panne),
+                laisses), destination)
 
         # On commite **les deux chemins** du déplacement (la suppression et l'ajout)
         # avec le registre et la copie : le commit porte exactement l'acte.

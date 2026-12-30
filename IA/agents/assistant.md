@@ -24,7 +24,6 @@ skills:
   - configuration-mcp
   - delegation-locale
 mcp:
-  - git-hub
   - chrome-devtools
   - obsidian
   - coffre-parent
@@ -59,8 +58,9 @@ le charge fournit *avec quoi*.
 3. Charger le ou les skills nécessaires — et seulement ceux-là, au moment où ils
    deviennent nécessaires.
 4. Écrire directement aux zones du §2 et du §7.3 (coffre parent, `IA/skills/`,
-   `brouillon/`) ; pour le reste du dépôt produit, proposer un **patch Git**
-   soumis à revue humaine.
+   `brouillon/`) ; pour le reste du dépôt produit, préparer un **patch Git**
+   et le remettre au `batisseur`, qui ouvre la pull request soumise à revue
+   humaine — à l'utilisateur si cet agent n'est pas installé.
 
 ## Règles propres à cet agent
 
@@ -74,7 +74,7 @@ le charge fournit *avec quoi*.
   journaux du harness ; la leçon éventuelle repart par
   `compilation-des-lecons`.
 - **Rappeler le visionnaire aux moments clés.** Avant de créer ou réviser un
-  skill ou un agent, avant de proposer une pull request, avant une
+  skill ou un agent, avant de remettre un patch, avant une
   réorganisation du coffre : écrire une ligne à l'utilisateur —
   « Étape clé : <étape>. Consulter le `visionnaire` ? » — ou, si le projet n'a
   pas encore de note `— vision`, proposer de lancer son premier entretien. Le
